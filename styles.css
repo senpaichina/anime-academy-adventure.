@@ -23,3 +23,11 @@
 .hear-button:active{transform:scale(.97);background:#ffffff25}
 .hear-button:focus-visible,.answer:focus-visible,.primary-button:focus-visible,.icon-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .answer:disabled{cursor:default}
+
+
+/* Clear visual construction: the child sees each selected syllable stay in place. */
+.syllable-builder{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px;margin:2px 0 8px;padding:12px;border:2px dashed #91a6df;border-radius:16px;background:#ffffff0b}
+.syllable-slot{display:grid;place-items:center;min-width:76px;min-height:54px;padding:6px 12px;border-radius:12px;border:2px solid #7183b9;background:#202b52;color:#aebce3;font-size:25px;font-weight:1000}
+.syllable-slot.filled{background:#237b64;border-color:#83e5bb;color:#fff;box-shadow:0 3px 0 #14533f}
+.syllable-answer{min-height:64px}
+@media(max-width:520px){.syllable-builder{padding:9px;gap:9px}.syllable-slot{min-width:68px;min-height:48px;font-size:23px}}
