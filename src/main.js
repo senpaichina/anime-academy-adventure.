@@ -686,6 +686,7 @@ function animate() {
   palmGroups.forEach((palm, i) => { palm.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.045; });
   parrot.position.y = parrotBaseY + Math.sin(elapsed * 4.2) * 0.035;
   parrot.rotation.z = Math.sin(elapsed * 3.1) * 0.055;
+  parrotWings.forEach((wing, index) => { wing.rotation.z = (index === 0 ? -1 : 1) * (0.12 + Math.max(0, Math.sin(elapsed * 9)) * 0.28); });
   if (mood === 'dig') parrot.rotation.y = Math.sin(elapsed * 8) * 0.16;
   hero.position.y = mood === 'cheer' || mood === 'victory' ? Math.abs(Math.sin(elapsed * 8)) * 0.34 : Math.sin(elapsed * 2) * 0.035;
   hero.rotation.y = Math.sin(elapsed * 0.8) * 0.08;
