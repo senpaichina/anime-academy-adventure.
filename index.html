@@ -4,90 +4,163 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10172f">
-  <meta name="description" content="Uma aventura 3D para associar imagens a palavras.">
-  <title>Anime Academy Adventure</title>
-  <link rel="stylesheet" href="./styles.css?v=cef608e">
+  <meta name="description" content="Um jogo simples para aprender palavras e sílabas.">
+  <title>Ilha das Palavras</title>
+  <link rel="stylesheet" href="./styles.css?v=simple-1">
   <link rel="icon" href="data:,">
 </head>
 <body>
   <main id="app">
-    <section id="stage" aria-label="Mundo 3D da aventura">
-      <div class="topbar">
-        <div class="brand"><span class="brand-mark">✦</span><span>ANIME ACADEMY</span></div>
-        <div class="progress-wrap"><span id="world-label">MUNDO 1 · ILHA DAS PALAVRAS</span><div class="progress-track"><div id="progress-fill"></div></div></div><div id="key-progress" class="key-progress hidden" aria-label="Peças da chave encontradas"><span>·</span><span>·</span><span>·</span></div>
-        <button id="sound-toggle" class="icon-button" aria-label="Ligar ou desligar a voz">🔊</button>
-      </div>
-      <div id="three-root"></div>
+    <section id="stage" aria-label="Jogo das palavras">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark">✦</span><span>ILHA DAS PALAVRAS</span></div>
+        <div class="progress-wrap">
+          <span id="world-label">MUNDO 1 · ILHA DAS PALAVRAS</span>
+          <div class="progress-track"><div id="progress-fill"></div></div>
+        </div>
+        <button id="sound-toggle" class="icon-button" type="button" aria-label="Ligar ou desligar a voz">🔊</button>
+      </header>
       <div class="scene-vignette"></div>
-      <div id="scene-caption" class="scene-caption" aria-live="polite">
-        <div id="speaker" class="speaker">CAPITÃO LUFFY</div>
+      <section id="scene-caption" class="scene-caption" aria-live="polite">
+        <div id="speaker" class="speaker">CAPITÃO PERNA DE PAU</div>
         <p id="dialogue">Uma aventura está prestes a começar!</p>
-        <button id="continue-btn" class="primary-button">Vamos a isso! <span>➜</span></button>
-      </div>
-      <div id="challenge" class="challenge hidden" aria-live="polite">
-        <div class="challenge-heading"><span id="challenge-tag">DESAFIO 1 DE 5</span><span id="challenge-kind">LEITURA</span></div>
+        <button id="continue-btn" class="primary-button" type="button">Continuar ➜</button>
+      </section>
+      <section id="challenge" class="challenge hidden" aria-live="polite">
+        <div class="challenge-heading"><span id="challenge-tag">DESAFIO 1 DE 6</span><span id="challenge-kind">IMAGEM E PALAVRA</span></div>
         <h1 id="question">Que palavra corresponde à imagem?</h1>
-        <div id="picture" class="picture" aria-hidden="true"></div>
-        <button id="hear-btn" class="hear-button" type="button" aria-label="Ouvir a palavra novamente">🔊 Ouvir palavra</button>
+        <div id="picture" class="picture" aria-hidden="true">🍎</div>
+        <button id="hear-btn" class="hear-button" type="button">🔊 Ouvir palavra</button>
         <div id="answers" class="answers"></div>
         <div id="feedback" class="feedback" aria-live="assertive"></div>
-      </div>
-      <div id="celebration" class="celebration hidden">
-        <div class="celebration-card"><div class="big-star">★</div><h1>Missão cumprida!</h1><p>A ilha está salva. Aprendeste novas palavras e ajudaste a equipa!</p><button id="restart-btn" class="primary-button">Jogar outra vez ↻</button></div>
-      </div>
+      </section>
+      <section id="celebration" class="celebration hidden">
+        <div class="celebration-card">
+          <div class="big-star">★</div>
+          <h1>Missão cumprida!</h1>
+          <p>Encontraste todas as palavras. Excelente trabalho!</p>
+          <button id="restart-btn" class="primary-button" type="button">Jogar outra vez ↻</button>
+        </div>
+      </section>
       <div class="bottom-hint" id="bottom-hint">Ouve a história e carrega em continuar.</div>
     </section>
   </main>
   <script>
-    // Emergency start fallback: keeps the first activity usable if the 3D module/CDN fails.
     (() => {
-      let fallbackStep = 0;
-      const button = document.getElementById('continue-btn');
-      const caption = document.getElementById('scene-caption');
-      const dialogue = document.getElementById('dialogue');
-      const speaker = document.getElementById('speaker');
-      const challenge = document.getElementById('challenge');
-      const hint = document.getElementById('bottom-hint');
-      const fallbackIntro = [
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const intro = [
         ['CAPITÃO PERNA DE PAU', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
-        ['CAPITÃO PERNA DE PAU', 'Uma tempestade espalhou três peças de uma chave mágica pela ilha. Vamos encontrá-las!'],
-        ['CAPITÃO PERNA DE PAU', 'Observa a imagem e escolhe a palavra certa para começar a aventura!']
+        ['CAPITÃO PERNA DE PAU', 'Uma tempestade espalhou palavras mágicas pela ilha. Precisamos da tua ajuda para as encontrar!'],
+        ['CAPITÃO PERNA DE PAU', 'Observa cada imagem e escolhe a palavra certa. Vamos começar!']
       ];
-      button.addEventListener('click', () => {
-        if (window.__aaaGameReady) return;
-        if (fallbackStep < 2) {
-          fallbackStep++;
-          speaker.textContent = fallbackIntro[fallbackStep][0];
-          dialogue.textContent = fallbackIntro[fallbackStep][1];
-          button.textContent = fallbackStep === 2 ? 'Começar missão ➜' : 'Continuar ➜';
-        } else {
-          caption.classList.add('hidden');
-          challenge.classList.remove('hidden');
-          document.getElementById('challenge-tag').textContent = 'DESAFIO 1';
-          document.getElementById('challenge-kind').textContent = 'IMAGEM E PALAVRA';
-          document.getElementById('question').textContent = 'Que palavra corresponde à imagem?';
-          document.getElementById('picture').textContent = '🍎';
-          const answers = document.getElementById('answers');
-          answers.replaceChildren();
-          ['mesa', 'maçã', 'mala', 'mota'].forEach(word => {
-            const option = document.createElement('button');
-            option.className = 'answer';
-            option.type = 'button';
-            option.textContent = word;
-            option.addEventListener('click', () => {
-              document.getElementById('feedback').textContent = word === 'maçã'
-                ? 'Muito bem! Encontraste a palavra certa!'
-                : 'Boa tentativa! Observa a imagem e tenta outra vez.';
-              option.classList.toggle('correct', word === 'maçã');
-              option.classList.toggle('wrong', word !== 'maçã');
-            });
-            answers.appendChild(option);
-          });
-          hint.textContent = 'Modo simples de segurança: a aventura continua sem a animação 3D.';
+      const tasks = [
+        {pic:'🍎',say:'maçã',opts:['mesa','maçã','mala','mota'],ok:'Muito bem! A imagem mostra uma maçã!'},
+        {pic:'🦆',say:'pato',opts:['gato','pato','rato','sapo'],ok:'Excelente! A imagem mostra um pato!'},
+        {pic:'🌙',say:'lua',opts:['rua','lua','uva','luz'],ok:'Isso mesmo! A imagem mostra a lua!'},
+        {pic:'⚽',say:'bola',opts:['bola','bota','cola','mola'],ok:'Muito bem! A imagem mostra uma bola!'},
+        {pic:'🐱',say:'gato',opts:['pato','gato','rato','galo'],ok:'Fantástico! A imagem mostra um gato!'},
+        {pic:'☀️',say:'sol',opts:['sal','sol','sapo','sino'],ok:'Muito bem! A imagem mostra o sol!'}
+      ];
+      let introIndex=0, taskIndex=0, locked=false, muted=false, advanceTimer=null;
+      const speechAvailable='speechSynthesis' in window;
+      function speak(text, slow=false) {
+        if(muted || !speechAvailable) return;
+        window.speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(text);
+        u.lang='pt-PT'; u.rate=slow?0.78:0.88; u.pitch=1.04;
+        const voices=window.speechSynthesis.getVoices();
+        u.voice=voices.find(v=>v.lang.toLowerCase()==='pt-pt')||voices.find(v=>v.lang.toLowerCase().startsWith('pt'))||null;
+        window.speechSynthesis.speak(u);
+      }
+      function stopSpeech(){if(speechAvailable)window.speechSynthesis.cancel();}
+      function showIntro(){
+        stopSpeech();
+        $('challenge').classList.add('hidden');
+        $('celebration').classList.add('hidden');
+        $('scene-caption').classList.remove('hidden');
+        $('speaker').textContent=intro[introIndex][0];
+        $('dialogue').textContent=intro[introIndex][1];
+        $('continue-btn').textContent=introIndex===intro.length-1?'Começar missão ➜':'Continuar ➜';
+        $('bottom-hint').textContent='A história avança ao teu ritmo.';
+        speak(intro[introIndex][1]);
+      }
+      function shuffled(items){
+        const result=[...items];
+        for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
+        return result;
+      }
+      function renderTask(){
+        stopSpeech(); locked=false;
+        const task=tasks[taskIndex];
+        $('scene-caption').classList.add('hidden');
+        $('challenge').classList.remove('hidden');
+        $('challenge-tag').textContent='DESAFIO '+(taskIndex+1)+' DE '+tasks.length;
+        $('challenge-kind').textContent='IMAGEM E PALAVRA';
+        $('question').textContent='Que palavra corresponde à imagem?';
+        $('picture').textContent=task.pic;
+        $('feedback').textContent='';
+        $('progress-fill').style.width=(taskIndex/tasks.length*100)+'%';
+        $('bottom-hint').textContent='Escolhe a palavra que corresponde à imagem.';
+        const answers=$('answers'); answers.replaceChildren();
+        shuffled(task.opts).forEach(word=>{
+          const button=document.createElement('button');
+          button.type='button'; button.className='answer'; button.textContent=word;
+          button.addEventListener('click',()=>chooseAnswer(word,button));
+          answers.appendChild(button);
+        });
+        speak('Que palavra corresponde à imagem?');
+      }
+      function chooseAnswer(word,button){
+        if(locked)return;
+        const task=tasks[taskIndex];
+        if(word!==task.say){
+          button.classList.add('wrong');
+          $('feedback').textContent='Boa tentativa! Observa a imagem e tenta outra vez.';
+          speak('Boa tentativa. Experimenta outra vez.');
+          return;
         }
-      }, true);
+        locked=true;
+        button.classList.add('correct');
+        [...$('answers').querySelectorAll('button')].forEach(b=>b.disabled=true);
+        $('feedback').textContent=task.ok;
+        $('bottom-hint').textContent='Muito bem! Vamos à próxima palavra.';
+        speak(task.ok);
+        $('progress-fill').style.width=((taskIndex+1)/tasks.length*100)+'%';
+        advanceTimer=window.setTimeout(()=>{
+          advanceTimer=null;
+          taskIndex++;
+          if(taskIndex<tasks.length)renderTask();
+          else finish();
+        },1100);
+      }
+      function finish(){
+        stopSpeech();
+        $('challenge').classList.add('hidden');
+        $('celebration').classList.remove('hidden');
+        $('bottom-hint').textContent='A aventura terminou. Parabéns!';
+        speak('Missão cumprida! Encontraste todas as palavras. Parabéns!');
+      }
+      $('continue-btn').addEventListener('click',()=>{
+        if(introIndex<intro.length-1){introIndex++;showIntro();}
+        else renderTask();
+      });
+      $('hear-btn').addEventListener('click',()=>{if(tasks[taskIndex])speak(tasks[taskIndex].say,true);});
+      $('sound-toggle').addEventListener('click',event=>{
+        muted=!muted;event.currentTarget.textContent=muted?'🔇':'🔊';
+        if(muted)stopSpeech();
+        else if(!$('challenge').classList.contains('hidden')&&tasks[taskIndex])speak(tasks[taskIndex].say);
+        else if(!$('scene-caption').classList.contains('hidden'))speak($('dialogue').textContent);
+      });
+      $('restart-btn').addEventListener('click',()=>{
+        stopSpeech();
+        if(advanceTimer!==null){clearTimeout(advanceTimer);advanceTimer=null;}
+        taskIndex=0;introIndex=0;locked=false;
+        $('progress-fill').style.width='0%';
+        showIntro();
+      });
+      showIntro();
     })();
   </script>
-  <script type="module" src="./src/main.js?v=2a7df7a"></script>
 </body>
 </html>
