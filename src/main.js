@@ -350,7 +350,7 @@ function updateKeyProgress() {
 const intro = [
   ['CAPITÃO PERNA DE PAU', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
   ['CAPITÃO PERNA DE PAU', 'Uma tempestade espalhou três peças de uma chave mágica pela ilha. Ainda não sabemos onde estão!'],
-  ['CAPITÃO NICO', 'Vamos observar imagens e descobrir as palavras certas. Sempre que acertares duas vezes, vou procurar uma peça da chave. Quando encontrarmos as três, abrimos o baú!']
+  ['CAPITÃO PERNA DE PAU', 'Vamos observar imagens e descobrir as palavras certas. Sempre que acertares duas vezes, vou procurar uma peça da chave. Quando encontrarmos as três, abrimos o baú!']
 ];
 const tasks = [
   { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
@@ -559,7 +559,7 @@ function completeTask(button, task) {
     });
     piece.group.scale.setScalar(1.18);
   }
-  hint.textContent = 'O Capitão Nico encontrou algo na areia! Está a escavar…';
+  hint.textContent = 'O Capitão Perna de Pau encontrou algo na areia! Está a escavar…';
   runDigAnimation(advance, piece);
 }
 function chooseAnswer(value, button) {
