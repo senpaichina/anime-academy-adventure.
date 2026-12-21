@@ -316,7 +316,13 @@ function renderTaskOptions(task) {
         delete button.dataset.dragPointer;
         const target = document.elementFromPoint(event.clientX, event.clientY);
         const slot = target?.closest('.syllable-slot');
-        if (slot) placeSyllable(option, Number(slot.dataset.slotIndex), button, task);
+        if (slot) {
+          placeSyllable(option, Number(slot.dataset.slotIndex), button, task);
+        } else {
+          // Touch fallback: tapping a tile fills the next empty slot.
+          // All four choices stay visible; dragging to a slot still works too.
+          placeSyllable(option, chosenSyllables.length, button, task);
+        }
       });
       button.addEventListener('pointercancel', () => {
         button.classList.remove('dragging');
