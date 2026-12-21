@@ -18,7 +18,7 @@ For local development, serve this folder with any static HTTP server. Because th
 - Three.js 3D island scene with a friendly original pirate-adventurer mascot.
 - Story dialogue is presented in separate beats; the child chooses when to continue.
 - Five short activities: word recognition, syllable blending and addition within 20.
-- Correct answers light one of five island crystals and trigger a separate character celebration before the next question.
+- Correct answers recover one of five golden key pieces. The final sequence assembles the key, brings it to the chest, turns the lock and opens the treasure chest.
 - Wrong answers trigger a gentle character reaction and a supportive retry hint.
 - A dedicated audio button replays the complete target word; it does not spell the word letter by letter.
 - Portuguese speech uses browser speech synthesis, preferring a `pt-PT` voice when available.
