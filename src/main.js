@@ -265,6 +265,15 @@ function renderTask() {
   hint.textContent = 'Podes ouvir a palavra outra vez. Depois escolhe a resposta.';
   speak(task.q);
 }
+function shuffledOptions(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 function renderTaskOptions(task) {
   answers.replaceChildren();
   if (task.parts) {
@@ -279,7 +288,7 @@ function renderTaskOptions(task) {
     }
     answers.appendChild(builder);
   }
-  const options = task.parts ? task.parts[syllablePart].opts : task.opts;
+  const options = shuffledOptions(task.parts ? task.parts[syllablePart].opts : task.opts);
   if (task.parts) question.textContent = syllablePart === 0
     ? 'Escolhe a primeira sílaba de ' + task.say.toUpperCase() + '.'
     : 'Muito bem! Agora escolhe a segunda sílaba.';
