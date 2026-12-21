@@ -367,8 +367,8 @@ $('#restart-btn').addEventListener('click', () => {
 
 function animate() {
   requestAnimationFrame(animate);
-  const elapsed = clock.getElapsedTime();
   const delta = Math.min(clock.getDelta(), 0.04);
+  const elapsed = clock.elapsedTime;
   palmGroups.forEach((palm, i) => { palm.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.045; });
   hero.position.y = mood === 'cheer' || mood === 'victory' ? Math.abs(Math.sin(elapsed * 8)) * 0.34 : Math.sin(elapsed * 2) * 0.035;
   hero.rotation.y = Math.sin(elapsed * 0.8) * 0.08;
