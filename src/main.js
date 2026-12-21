@@ -111,22 +111,30 @@ flag.position.set(1.45, 3.0, -0.8);
 flag.rotation.z = -Math.PI / 2;
 dock.add(flag);
 
-// Five crystals light up as the child solves each challenge.
-const crystals = [];
-for (let i = 0; i < 5; i++) {
-  const crystal = new THREE.Group();
-  crystal.position.set(-2.2 + i * 1.05, 0.35, 3.3 - i * 0.85);
-  scene.add(crystal);
-  const gem = addMesh(new THREE.OctahedronGeometry(0.27), palette.gem, crystal, [0, 0.2, 0]);
-  gem.material = palette.gem.clone();
-  gem.material.emissive = new THREE.Color(0x092e32);
-  const halo = addMesh(new THREE.TorusGeometry(0.38, 0.035, 8, 24), palette.gold, crystal, [0, 0.18, 0], false);
-  halo.rotation.x = Math.PI / 2;
-  halo.material = palette.gold.clone();
-  halo.material.transparent = true;
-  halo.material.opacity = 0.18;
-  crystals.push({ group: crystal, gem, halo, lit: false });
-}
+// Five visible pieces form one complete golden key as challenges are solved.
+const keyAssembly = new THREE.Group();
+keyAssembly.position.set(-3.55, 1.05, -1.15);
+keyAssembly.rotation.z = -0.12;
+scene.add(keyAssembly);
+const keyParts = [];
+const keyGold = palette.gold.clone();
+keyGold.emissive = new THREE.Color(0x000000);
+keyGold.emissiveIntensity = 0.45;
+const keyMuted = new THREE.MeshStandardMaterial({ color: 0x65718a, roughness: 0.55, metalness: 0.35 });
+const makeKeyPart = (geometry, position, rotation = [0, 0, 0]) => {
+  const mesh = addMesh(geometry, keyMuted.clone(), keyAssembly, position);
+  mesh.rotation.set(...rotation);
+  keyParts.push({ mesh, collected: false, baseY: position[1] });
+  return mesh;
+};
+// Bow, shaft, two teeth and the pointed end: five parts, one key.
+makeKeyPart(new THREE.TorusGeometry(0.31, 0.085, 12, 28), [-0.48, 0, 0]);
+makeKeyPart(new THREE.BoxGeometry(0.78, 0.13, 0.13), [0.12, 0, 0]);
+makeKeyPart(new THREE.BoxGeometry(0.14, 0.29, 0.13), [0.27, -0.17, 0]);
+makeKeyPart(new THREE.BoxGeometry(0.14, 0.25, 0.13), [0.52, -0.15, 0]);
+makeKeyPart(new THREE.ConeGeometry(0.12, 0.24, 4), [0.62, 0, 0], [0, 0, -Math.PI / 2]);
+keyAssembly.visible = true;
+keyAssembly.scale.setScalar(0.78);
 
 // Treasure chest with a hinged lid.
 const chest = new THREE.Group();
@@ -140,6 +148,8 @@ chest.add(lidPivot);
 const lid = box(1.48, 0.24, 0.92, palette.gold, lidPivot, [0, 0, 0.42]);
 lid.rotation.x = 0;
 box(0.2, 0.25, 0.08, palette.gold, chest, [0, 0.58, 0.48]);
+const lockPlate = box(0.3, 0.34, 0.07, palette.gold, chest, [0, 0.52, 0.51]);
+const lockHole = addMesh(new THREE.CircleGeometry(0.075, 20), material(0x33251d), chest, [0, 0.55, 0.552], false);
 
 // Friendly original pirate explorer. Separate limbs allow visible reactions.
 const hero = new THREE.Group();
@@ -186,8 +196,8 @@ let voiceAvailable = 'speechSynthesis' in window;
 
 const intro = [
   ['CAPITÃO NICO', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
-  ['CAPITÃO NICO', 'Uma tempestade baralhou o mapa e espalhou cinco cristais mágicos pela ilha.'],
-  ['CAPITÃO NICO', 'Cada desafio recupera um cristal. No fim, abrimos o baú e salvamos a ilha. Vamos a isso?']
+  ['CAPITÃO NICO', 'Uma tempestade espalhou as cinco peças de uma chave mágica pela ilha.'],
+  ['CAPITÃO NICO', 'Cada desafio ajuda-nos a recuperar uma peça. Quando a chave estiver completa, poderemos abrir o baú do tesouro! Vamos a isso?']
 ];
 const tasks = [
   { kind: 'LEITURA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
@@ -279,7 +289,7 @@ function renderTaskOptions(task) {
   if (task.parts) {
     const builder = document.createElement('div');
     builder.className = 'syllable-builder';
-    builder.setAttribute('aria-label', 'Arrasta cada sílaba para o espaço correto');
+    builder.setAttribute('aria-label', 'Escolhe as sílabas pela ordem correcta');
     for (let i = 0; i < task.parts.length; i++) {
       const slot = document.createElement('div');
       slot.className = 'syllable-slot' + (chosenSyllables[i] ? ' filled' : '');
@@ -303,34 +313,10 @@ function renderTaskOptions(task) {
       button.type = 'button';
       button.textContent = option;
       button.dataset.syllable = option;
-      button.addEventListener('pointerdown', event => {
-        if (locked) return;
-        event.preventDefault();
-        button.setPointerCapture?.(event.pointerId);
-        button.classList.add('dragging');
-        button.dataset.dragPointer = String(event.pointerId);
-      });
-      button.addEventListener('pointerup', event => {
-        if (locked || button.dataset.dragPointer !== String(event.pointerId)) return;
-        button.classList.remove('dragging');
-        delete button.dataset.dragPointer;
-        const target = document.elementFromPoint(event.clientX, event.clientY);
-        const slot = target?.closest('.syllable-slot');
-        if (slot) {
-          placeSyllable(option, Number(slot.dataset.slotIndex), button, task);
-        } else {
-          // Touch fallback: tapping a tile fills the next empty slot.
-          // All four choices stay visible; dragging to a slot still works too.
-          placeSyllable(option, chosenSyllables.length, button, task);
-        }
-      });
-      button.addEventListener('pointercancel', () => {
-        button.classList.remove('dragging');
-        delete button.dataset.dragPointer;
-      });
+      button.addEventListener('click', () => placeSyllable(option, chosenSyllables.length, button, task));
       answers.appendChild(button);
     });
-    question.textContent = 'Arrasta as sílabas para os espaços e forma ' + task.say.toUpperCase() + '.';
+    question.textContent = 'Escolhe as sílabas pela ordem certa para formar ' + task.say.toUpperCase() + '.';
     return;
   }
 
@@ -379,12 +365,17 @@ function completeTask(button, task) {
   [...answers.querySelectorAll('button')].forEach(answer => { answer.disabled = true; });
   feedback.textContent = task.ok;
   mood = 'cheer';
-  crystals[taskIndex].lit = true;
-  crystals[taskIndex].gem.material.emissive.setHex(0x20cbb3);
-  crystals[taskIndex].halo.material.opacity = 0.95;
+  const piece = keyParts[taskIndex];
+  if (piece) {
+    piece.collected = true;
+    piece.mesh.material = keyGold.clone();
+    piece.mesh.material.emissive = new THREE.Color(0x8a5a08);
+    piece.mesh.material.emissiveIntensity = 0.55;
+    piece.mesh.scale.setScalar(1.18);
+  }
   speak(task.ok);
   challenge.classList.add('hidden');
-  hint.textContent = 'Cristal recuperado! Vê a celebração da equipa…';
+  hint.textContent = 'Peça da chave recuperada! Vê a celebração…';
   runSuccessAnimation(() => {
     taskIndex += 1;
     progressFill.style.width = (taskIndex / tasks.length * 100) + '%';
@@ -426,11 +417,16 @@ function makeBurst() {
 function finishAdventure() {
   stopSpeech();
   challenge.classList.add('hidden');
-  lidPivot.rotation.x = -1.45;
+  // Assemble the key, bring it to the chest, turn it, then open the lid.
+  keyAssembly.visible = true;
+  keyAssembly.scale.setScalar(1.15);
+  keyAssembly.position.set(1.55, 1.15, -2.05);
+  keyAssembly.rotation.set(0, 0, 0);
+  lidPivot.rotation.x = 0;
   makeBurst();
   celebration.classList.remove('hidden');
-  hint.textContent = 'A aventura terminou. Excelente trabalho!';
-  speak('Missão cumprida! A ilha está salva. Parabéns, explorador!');
+  hint.textContent = 'A chave abriu o baú! A aventura terminou. Excelente trabalho!';
+  speak('A chave abriu o baú! Missão cumprida! Parabéns, explorador!');
   mood = 'victory';
 }
 
@@ -462,11 +458,15 @@ $('#restart-btn').addEventListener('click', () => {
   hero.position.copy(heroBase);
   hero.rotation.set(0, 0, 0);
   lidPivot.rotation.set(0, 0, 0);
-  crystals.forEach(crystal => {
-    crystal.lit = false;
-    crystal.gem.material.emissive.setHex(0x092e32);
-    crystal.halo.material.opacity = 0.18;
+  keyParts.forEach(part => {
+    part.collected = false;
+    part.mesh.material = keyMuted.clone();
+    part.mesh.scale.setScalar(1);
+    part.mesh.position.y = part.baseY;
   });
+  keyAssembly.position.set(-3.55, 1.05, -1.15);
+  keyAssembly.rotation.set(0, 0, -0.12);
+  keyAssembly.scale.setScalar(0.78);
   burstParticles.forEach(p => scene.remove(p));
   burstParticles = [];
   celebration.classList.add('hidden');
@@ -492,13 +492,14 @@ function animate() {
     hero.rotation.z = Math.sin(elapsed * 1.6) * 0.018;
     head.position.x = 0;
   }
-  crystals.forEach((crystal, i) => {
-    crystal.group.rotation.y = elapsed * 0.8 + i;
-    if (crystal.lit) crystal.gem.position.y = 0.2 + Math.sin(elapsed * 3 + i) * 0.08;
+  keyParts.forEach((part, i) => {
+    if (part.collected && !successCallback) {
+      part.mesh.position.y = part.baseY + Math.sin(elapsed * 3 + i) * 0.045;
+    }
   });
   if (successCallback) {
     const progress = Math.min(1, (elapsed - celebrationStarted) / 1.35);
-    const targetX = -1.7 + (taskIndex + 1) * 0.43;
+    const targetX = taskIndex === tasks.length - 1 ? -0.7 : -1.7 + (taskIndex + 1) * 0.34;
     hero.position.x = THREE.MathUtils.lerp(hero.userData.startX, targetX, progress);
     hero.rotation.y += Math.sin(elapsed * 16) * 0.22;
     if (progress >= 1) {
@@ -519,6 +520,16 @@ function animate() {
     }
     return true;
   });
+  if (celebration.classList.contains('hidden') === false && taskIndex >= tasks.length) {
+    const p = Math.min(1, (elapsed - celebrationStarted) / 2.2);
+    keyAssembly.position.x = THREE.MathUtils.lerp(1.55, 2.55, p);
+    keyAssembly.rotation.y = Math.sin(elapsed * 2.4) * 0.08;
+    if (p >= 1) {
+      keyAssembly.rotation.y = Math.PI / 2;
+      lidPivot.rotation.x = -1.42;
+      lockPlate.rotation.y = -0.35;
+    }
+  }
   camera.lookAt(0, 1.25, -1);
   renderer.render(scene, camera);
 }
