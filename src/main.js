@@ -193,6 +193,7 @@ let chosenSyllables = [];
 let muted = false;
 let mood = 'idle';
 let celebrationStarted = 0;
+let pendingAdvanceTimer = null;
 let finaleStarted = null;
 let finaleHeroStart = null;
 let successCallback = null;
@@ -363,7 +364,7 @@ function placeSyllable(value, slotIndex, button, task) {
     return;
   }
   feedback.textContent = 'Muito bem! Falta só mais uma sílaba.';
-  mood = 'cheer';
+  mood = 'idle';
   speak('Muito bem! Falta só mais uma sílaba.');
 }
 function completeTask(button, task) {
@@ -386,7 +387,10 @@ function completeTask(button, task) {
   if (taskIndex % 2 === 0) {
     hint.textContent = 'Muito bem! Mais uma resposta certa para encontrar uma peça da chave.';
     mood = 'idle';
-    window.setTimeout(advance, 650);
+    pendingAdvanceTimer = window.setTimeout(() => {
+      pendingAdvanceTimer = null;
+      advance();
+    }, 650);
     return;
   }
   const piece = keyParts[Math.floor(taskIndex / 2)];
@@ -467,6 +471,10 @@ $('#sound-toggle').addEventListener('click', event => {
 });
 $('#restart-btn').addEventListener('click', () => {
   stopSpeech();
+  if (pendingAdvanceTimer !== null) {
+    window.clearTimeout(pendingAdvanceTimer);
+    pendingAdvanceTimer = null;
+  }
   taskIndex = 0;
   introIndex = 0;
   finaleStarted = null;
