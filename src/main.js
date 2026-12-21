@@ -25,15 +25,22 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x82cfee);
 scene.fog = new THREE.Fog(0x82cfee, 19, 46);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+let renderer = null;
 const lowPowerDevice = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 2) <= 2;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPowerDevice ? 1 : 1.5));
-renderer.shadowMap.enabled = !lowPowerDevice;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
-root.appendChild(renderer.domElement);
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: !lowPowerDevice, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPowerDevice ? 1 : 1.5));
+  renderer.shadowMap.enabled = !lowPowerDevice;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  root.appendChild(renderer.domElement);
+} catch (error) {
+  // Keep the learning game usable on devices where WebGL cannot start.
+  root.classList.add('no-3d');
+  console.error('WebGL indisponível; a aventura continua em modo simples.', error);
+}
 
 scene.add(new THREE.HemisphereLight(0xe9f9ff, 0x55745d, 2.1));
 const sun = new THREE.DirectionalLight(0xfff0ce, 2.5);
@@ -388,7 +395,7 @@ function resize() {
   camera.fov = portrait ? 56 : 42;
   camera.position.set(0, portrait ? 7.0 : 5.2, portrait ? 17 : 12.8);
   camera.updateProjectionMatrix();
-  renderer.setSize(width, height, false);
+  if (renderer) renderer.setSize(width, height, false);
 }
 if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage);
 else window.addEventListener('resize', resize);
@@ -859,7 +866,7 @@ function animate() {
     }
   }
   camera.lookAt(0, 1.25, -1);
-  renderer.render(scene, camera);
+  if (renderer) renderer.render(scene, camera);
 }
 showIntro();
 animate();
