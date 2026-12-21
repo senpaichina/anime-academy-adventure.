@@ -145,20 +145,20 @@ animate();
 // Perguntas de iniciação à leitura: palavras curtas e familiares.
 const questions=[
  // Primeiro nível: reconhecimento das vogais, pela sequência usada nos recursos iniciais do 1.º ano.
- {emoji:'🏝️',word:'ILHA',letter:'I',options:['I','U','A']},
- {emoji:'🍇',word:'UVA',letter:'U',options:['I','U','O']},
- {emoji:'🥚',word:'OVO',letter:'O',options:['U','O','A']},
- {emoji:'✈️',word:'AVIÃO',letter:'A',options:['O','A','E']},
- {emoji:'🐘',word:'ELEFANTE',letter:'E',options:['A','E','I']},
+ {emoji:'🏝️',word:'ILHA',letter:'I',options:['I','U','A','E']},
+ {emoji:'🍇',word:'UVA',letter:'U',options:['I','U','O','A']},
+ {emoji:'🥚',word:'OVO',letter:'O',options:['U','O','A','E']},
+ {emoji:'✈️',word:'AVIÃO',letter:'A',options:['O','A','E','I']},
+ {emoji:'🐘',word:'ELEFANTE',letter:'E',options:['A','E','I','U']},
  // Reforço das vogais com imagens simples e palavras familiares.
- {emoji:'🧲',word:'ÍMAN',letter:'I',options:['I','U','E']},
- {emoji:'💅',word:'UNHA',letter:'U',options:['U','O','A']},
- {emoji:'👁️',word:'OLHO',letter:'O',options:['I','O','E']},
- {emoji:'🐝',word:'ABELHA',letter:'A',options:['A','E','U']}
+ {emoji:'🧲',word:'ÍMAN',letter:'I',options:['I','U','E','O']},
+ {emoji:'💅',word:'UNHA',letter:'U',options:['U','O','A','I']},
+ {emoji:'👁️',word:'OLHO',letter:'O',options:['I','O','E','U']},
+ {emoji:'🐝',word:'ABELHA',letter:'A',options:['A','E','U','O']}
 ];
 const $=s=>document.querySelector(s);
 const story=$('#story'),questionCard=$('#question-card'),ending=$('#ending'),answers=$('#answers'),feedback=$('#feedback');
-let current=0,locked=false,started=false,soundOn=false,audioCtx=null;
+let current=0,locked=false,started=false,soundOn=true,audioCtx=null;
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 const digLocations=shuffle([{x:-2.8,z:2.55},{x:2.9,z:2.45},{x:.15,z:3.35}]);let digIndex=0,digTarget=null,digOrigin=null;
 function startDig(done){const spot=digLocations[digIndex++];digOrigin={x:pirate.position.x,z:pirate.position.z};digTarget=spot;digSpot.position.set(spot.x,.52,spot.z);if(digIndex===3){const chestX=spot.x>1?spot.x-1.9:spot.x+1.9;chest.position.set(chestX,-.72,spot.z-.15);chest.rotation.y=spot.x>1?-.22:.22;}playAnimation('dig',2.8,()=>{digTarget=null;digOrigin=null;if(done)done(spot);});}
@@ -175,12 +175,14 @@ function playTone(freq=660,duration=.12){if(!soundOn)return;try{audioCtx??=new(w
 function choose(word,button){if(locked)return;if(soundOn)speak(word);const q=questions[current];if(word!==q.letter){button.classList.add('wrong');feedback.textContent='Quase! Ouve a palavra e tenta outra vez. 💪';playTone(190,.16);return;}
  locked=true;button.classList.add('correct');[...answers.children].forEach(b=>b.disabled=true);feedback.textContent='Muito bem! Encontraste a vogal '+q.letter+'! ⭐';playTone(820,.2);
  current++;updateHud();
+$('#sound-button').textContent='♫';
+$('#sound-button').setAttribute('aria-label','Desligar voz e som');
  if(current===3||current===6){const piece=current===3?mapPiece1:mapPiece2;setTimeout(()=>{say(current===3?'Boa! Vou procurar outro sítio para escavar!':'O mapa está quase completo! Vamos escavar noutro lugar!');startDig((spot)=>{piece.position.set(spot.x,.98,spot.z);piece.scale.setScalar(1);piece.visible=true;if(current===6){$('#map-left').textContent='⌁';$('#map-right').textContent='✕';$('#map-left').classList.add('found');$('#map-right').classList.add('found');showToast('MAPA COMPLETO! Agora vamos ao tesouro!');say('O mapa está completo! Só faltam três palavras para chegarmos ao tesouro!');}else{$('#map-left').textContent='⌁';$('#map-left').classList.add('found');showToast('Encontraste a primeira parte do mapa!');say('Encontrei a primeira parte! Agora vou procurar noutro sítio!');}setTimeout(showQuestion,1500);});},650);return;}
  if(current===9){setTimeout(()=>{say('É aqui! Vou escavar para encontrar o tesouro!');startDig(()=>{say('Conseguimos! O tesouro estava escondido debaixo da areia!');finishGame();});},700);return;}
  setTimeout(showQuestion,950);
 }
 function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.add('hidden');chest.visible=true;chest.position.y=-.72;chest.scale.setScalar(1);chestLid.rotation.x=0;coins.forEach(c=>{c.visible=false;c.position.y=.12;});playAnimation('treasure',3.65,()=>{ending.classList.remove('hidden');playAnimation('celebrate',2.2,()=>{});});$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
-$('#start-button').addEventListener('click',()=>{if(started)return;started=true;$('#start-button').disabled=true;const beginQuestions=()=>{story.classList.add('hidden');questionCard.classList.remove('hidden');showQuestion();};if(soundOn)speak('Olá, marinheiro! Sou o Capitão Perna de Pau. Uma tempestade levou o meu mapa do tesouro e espalhou os pedaços por esta ilha. Preciso da tua ajuda: responde às perguntas, encontra as duas partes do mapa e ajuda-me a descobrir o tesouro!',beginQuestions);else beginQuestions();});
+$('#start-button').addEventListener('click',()=>{if(started)return;started=true;$('#start-button').disabled=true;const beginQuestions=()=>{story.classList.add('hidden');questionCard.classList.remove('hidden');showQuestion();};const intro='Ahoy, marinheiro! Eu sou o Capitão Perna de Pau e este é o meu papagaio. Durante uma grande tempestade, o meu mapa do tesouro rasgou-se e os dois pedaços ficaram escondidos nesta ilha. O tesouro está enterrado na areia, mas sem o mapa não sei onde procurar! A tua missão é responder corretamente às perguntas sobre as vogais. A cada três respostas certas, vou escavar e encontrar uma parte do mapa. Quando juntarmos as duas partes, saberemos onde está o tesouro. No fim, vamos escavar juntos e abrir o baú! Estás pronto para esta aventura?';if(soundOn)speak(intro,beginQuestions);else beginQuestions();});
 $('#restart-button').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();current=0;started=false;locked=false;$('#start-button').disabled=false;digIndex=0;digTarget=null;digOrigin=null;chestLid.rotation.x=0;coins.forEach(c=>c.visible=false);pirate.position.set(-2.2,.72,1.25);mapPiece1.visible=false;mapPiece2.visible=false;chest.visible=false;chest.position.set(0,-.72,0);$('#map-left').textContent='?';$('#map-right').textContent='?';$('#map-left').classList.remove('found');$('#map-right').classList.remove('found');ending.classList.add('hidden');questionCard.classList.add('hidden');story.classList.remove('hidden');say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');updateHud();});
 $('#sound-button').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-button').textContent=soundOn?'♫':'♪';if(soundOn){choosePortugueseVoice();speak('Som e voz ativados.');}else if('speechSynthesis' in window){window.speechSynthesis.cancel();}playTone(600,.1);});
 updateHud();
