@@ -123,7 +123,7 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
  armR.rotation.x=animationMode==='dig'?Math.sin(t*11)*.95:Math.sin(t*1.8)*.07;
  shovel.rotation.x=animationMode==='dig'?Math.sin(t*11)*.65:0;
  pirate.rotation.y=animationMode==='celebrate'?Math.sin(t*8)*.2:Math.sin(t*.5)*.035;
- if(animationMode!=='idle'&&t-animationStart>=animationDuration){const cb=animationDone;animationMode='idle';animationDone=null;if(cb)cb();}
+ if(animationMode==='treasure'){const p=Math.min(1,(t-animationStart)/.9);chest.scale.setScalar(.1+.9*(p*(2-p)));}\n if(animationMode!=='idle'&&t-animationStart>=animationDuration){const cb=animationDone;animationMode='idle';animationDone=null;if(cb)cb();}
  ocean.position.y=-.27+Math.sin(t*1.1)*.025;
  renderer.render(scene,camera);
 }
@@ -157,7 +157,7 @@ function choose(word,button){if(locked)return;const q=questions[current];if(word
  if(current===9){setTimeout(()=>{say('Conseguimos! O tesouro está mesmo ali!');playAnimation('celebrate',1.8,finishGame);},800);return;}
  setTimeout(showQuestion,950);
 }
-function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.remove('hidden');chest.visible=true;chest.scale.setScalar(.1);playAnimation('celebrate',2.2,()=>{});$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
+function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.remove('hidden');chest.visible=true;chest.scale.setScalar(.1);playAnimation('treasure',1.0,()=>playAnimation('celebrate',2.2,()=>{}));$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
 $('#start-button').addEventListener('click',()=>{if(started)return;started=true;story.classList.add('hidden');questionCard.classList.remove('hidden');showQuestion();});
 $('#restart-button').addEventListener('click',()=>{current=0;started=false;locked=false;mapPiece1.visible=false;mapPiece2.visible=false;chest.visible=false;$('#map-left').textContent='?';$('#map-right').textContent='?';$('#map-left').classList.remove('found');$('#map-right').classList.remove('found');ending.classList.add('hidden');questionCard.classList.add('hidden');story.classList.remove('hidden');say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');updateHud();});
 $('#sound-button').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-button').textContent=soundOn?'♫':'♪';playTone(600,.1);});
