@@ -279,32 +279,86 @@ function renderTaskOptions(task) {
   if (task.parts) {
     const builder = document.createElement('div');
     builder.className = 'syllable-builder';
-    builder.setAttribute('aria-label', 'Palavra construída por sílabas');
+    builder.setAttribute('aria-label', 'Arrasta cada sílaba para o espaço correto');
     for (let i = 0; i < task.parts.length; i++) {
-      const slot = document.createElement('span');
+      const slot = document.createElement('div');
       slot.className = 'syllable-slot' + (chosenSyllables[i] ? ' filled' : '');
-      slot.textContent = chosenSyllables[i] || '…';
+      slot.dataset.slotIndex = String(i);
+      slot.textContent = chosenSyllables[i] || (i === 0 ? '1.ª sílaba' : '2.ª sílaba');
       builder.appendChild(slot);
     }
     answers.appendChild(builder);
+
+    const correctParts = task.parts.map(part => part.correct);
+    const distractors = task.parts.flatMap(part => part.opts.filter(option => option !== part.correct));
+    const pool = shuffledOptions([...correctParts, ...distractors.slice(0, 2)]);
+    pool.forEach(option => {
+      if (chosenSyllables.includes(option)) return;
+      const button = document.createElement('button');
+      button.className = 'answer syllable-answer';
+      button.type = 'button';
+      button.textContent = option;
+      button.dataset.syllable = option;
+      button.addEventListener('pointerdown', event => {
+        if (locked) return;
+        event.preventDefault();
+        button.setPointerCapture?.(event.pointerId);
+        button.classList.add('dragging');
+        button.dataset.dragPointer = String(event.pointerId);
+      });
+      button.addEventListener('pointerup', event => {
+        if (locked || button.dataset.dragPointer !== String(event.pointerId)) return;
+        button.classList.remove('dragging');
+        delete button.dataset.dragPointer;
+        const target = document.elementFromPoint(event.clientX, event.clientY);
+        const slot = target?.closest('.syllable-slot');
+        if (slot) placeSyllable(option, Number(slot.dataset.slotIndex), button, task);
+      });
+      button.addEventListener('pointercancel', () => {
+        button.classList.remove('dragging');
+        delete button.dataset.dragPointer;
+      });
+      answers.appendChild(button);
+    });
+    question.textContent = 'Arrasta as sílabas para os espaços e forma ' + task.say.toUpperCase() + '.';
+    return;
   }
-  const options = shuffledOptions(task.parts ? task.parts[syllablePart].opts : task.opts);
-  if (task.parts) question.textContent = syllablePart === 0
-    ? 'Escolhe a primeira sílaba de ' + task.say.toUpperCase() + '.'
-    : 'Muito bem! Agora escolhe a segunda sílaba.';
+
+  const options = shuffledOptions(task.opts);
   options.forEach(option => {
     const button = document.createElement('button');
-    button.className = 'answer' + (task.parts ? ' syllable-answer' : '');
+    button.className = 'answer';
     button.type = 'button';
     button.textContent = option;
     button.addEventListener('click', () => chooseAnswer(option, button));
     answers.appendChild(button);
   });
 }
+function placeSyllable(value, slotIndex, button, task) {
+  if (locked) return;
+  const expectedIndex = chosenSyllables.length;
+  if (slotIndex !== expectedIndex || value !== task.parts[slotIndex]?.correct) {
+    feedback.textContent = 'Quase! Experimenta outra sílaba ou outro espaço.';
+    mood = 'oops';
+    speak('Quase! Experimenta outra vez.');
+    return;
+  }
+  chosenSyllables.push(value);
+  button.classList.add('correct');
+  button.disabled = true;
+  if (chosenSyllables.length === task.parts.length) {
+    completeTask(button, task);
+    return;
+  }
+  feedback.textContent = 'Muito bem! Falta só mais uma sílaba.';
+  mood = 'cheer';
+  speak('Muito bem! Falta só mais uma sílaba.');
+  renderTaskOptions(task);
+}
 function completeTask(button, task) {
   locked = true;
   button.classList.add('correct');
-  [...answers.children].forEach(answer => { answer.disabled = true; });
+  [...answers.querySelectorAll('button')].forEach(answer => { answer.disabled = true; });
   feedback.textContent = task.ok;
   mood = 'cheer';
   crystals[taskIndex].lit = true;
@@ -328,26 +382,13 @@ function completeTask(button, task) {
 function chooseAnswer(value, button) {
   if (locked) return;
   const task = tasks[taskIndex];
-  const expected = task.parts ? task.parts[syllablePart].correct : task.correct;
-  if (value !== expected) {
+  if (value !== task.correct) {
     button.classList.add('wrong');
     feedback.textContent = task.no;
     mood = 'oops';
     speak(task.no);
     return;
   }
-  if (task.parts && syllablePart === 0) {
-    button.classList.add('correct');
-    chosenSyllables.push(value);
-    [...answers.querySelectorAll('.answer')].forEach(answer => { answer.disabled = true; });
-    syllablePart = 1;
-    feedback.textContent = 'Boa! Agora falta a segunda sílaba.';
-    mood = 'cheer';
-    speak('Muito bem! Agora escolhe a segunda sílaba.');
-    renderTaskOptions(task);
-    return;
-  }
-  if (task.parts) chosenSyllables.push(value);
   completeTask(button, task);
 }
 function runSuccessAnimation(callback) {
