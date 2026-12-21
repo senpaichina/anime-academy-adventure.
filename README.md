@@ -18,9 +18,11 @@ For local development, serve this folder with any static HTTP server. Because th
 - Three.js 3D island scene with a friendly original pirate-adventurer mascot.
 - Story dialogue is presented in separate beats; the child chooses when to continue.
 - Five short activities: word recognition, syllable blending and addition within 20.
-- Correct answers trigger a separate celebration animation before the next question.
-- Wrong answers give a supportive hint and can be retried.
+- Correct answers light one of five island crystals and trigger a separate character celebration before the next question.
+- Wrong answers trigger a gentle character reaction and a supportive retry hint.
+- A dedicated audio button replays the complete target word; it does not spell the word letter by letter.
 - Portuguese speech uses browser speech synthesis, preferring a `pt-PT` voice when available.
+- The 3D scene reduces pixel density and disables real-time shadows on lower-powered devices, with wider camera framing in portrait mode.
 - Responsive layout for portrait and landscape mobile screens.
 
 ## Project structure
