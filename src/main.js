@@ -176,6 +176,7 @@ let introIndex = 0;
 let taskIndex = 0;
 let locked = false;
 let syllablePart = 0;
+let chosenSyllables = [];
 let muted = false;
 let mood = 'idle';
 let celebrationStarted = 0;
@@ -252,6 +253,7 @@ function startTask() {
 function renderTask() {
   locked = false;
   syllablePart = 0;
+  chosenSyllables = [];
   const task = tasks[taskIndex];
   challengeTag.textContent = 'DESAFIO ' + (taskIndex + 1) + ' DE ' + tasks.length;
   challengeKind.textContent = task.kind;
@@ -265,13 +267,25 @@ function renderTask() {
 }
 function renderTaskOptions(task) {
   answers.replaceChildren();
+  if (task.parts) {
+    const builder = document.createElement('div');
+    builder.className = 'syllable-builder';
+    builder.setAttribute('aria-label', 'Palavra construída por sílabas');
+    for (let i = 0; i < task.parts.length; i++) {
+      const slot = document.createElement('span');
+      slot.className = 'syllable-slot' + (chosenSyllables[i] ? ' filled' : '');
+      slot.textContent = chosenSyllables[i] || '…';
+      builder.appendChild(slot);
+    }
+    answers.appendChild(builder);
+  }
   const options = task.parts ? task.parts[syllablePart].opts : task.opts;
   if (task.parts) question.textContent = syllablePart === 0
     ? 'Escolhe a primeira sílaba de ' + task.say.toUpperCase() + '.'
     : 'Muito bem! Agora escolhe a segunda sílaba.';
   options.forEach(option => {
     const button = document.createElement('button');
-    button.className = 'answer';
+    button.className = 'answer' + (task.parts ? ' syllable-answer' : '');
     button.type = 'button';
     button.textContent = option;
     button.addEventListener('click', () => chooseAnswer(option, button));
@@ -315,7 +329,8 @@ function chooseAnswer(value, button) {
   }
   if (task.parts && syllablePart === 0) {
     button.classList.add('correct');
-    [...answers.children].forEach(answer => { answer.disabled = true; });
+    chosenSyllables.push(value);
+    [...answers.querySelectorAll('.answer')].forEach(answer => { answer.disabled = true; });
     syllablePart = 1;
     feedback.textContent = 'Boa! Agora falta a segunda sílaba.';
     mood = 'cheer';
@@ -323,6 +338,7 @@ function chooseAnswer(value, button) {
     renderTaskOptions(task);
     return;
   }
+  if (task.parts) chosenSyllables.push(value);
   completeTask(button, task);
 }
 function runSuccessAnimation(callback) {
