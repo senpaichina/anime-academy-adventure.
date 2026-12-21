@@ -142,6 +142,7 @@ keyAssembly.scale.setScalar(0.78);
 
 
 
+let sandMound = null;
 const digSites = [
   new THREE.Vector3(-2.6, 0, 0.35),
   new THREE.Vector3(0.1, 0, 1.0),
@@ -246,7 +247,7 @@ let finaleStarted = null;
 let finaleHeroStart = null;
 let successCallback = null;
 let digSequence = null;
-let sandMound = null;
+
 let burstParticles = [];
 let voiceAvailable = 'speechSynthesis' in window;
 function updateKeyProgress() {
