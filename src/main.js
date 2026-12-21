@@ -289,10 +289,14 @@ function renderTaskOptions(task) {
     }
     answers.appendChild(builder);
 
-    const correctParts = task.parts.map(part => part.correct);
-    const distractors = task.parts.flatMap(part => part.opts.filter(option => option !== part.correct));
-    const pool = shuffledOptions([...correctParts, ...distractors.slice(0, 2)]);
-    pool.forEach(option => {
+    const correctParts = shuffledOptions(task.parts.map(part => part.correct));
+    const distractors = shuffledOptions(task.parts.flatMap(part => part.opts.filter(option => option !== part.correct)).slice(0, 2));
+    // Keep the two correct syllables separated diagonally in the 2x2 grid.
+    // The decoys occupy the other diagonal; rotate the pattern at random.
+    const tiles = Math.random() < 0.5
+      ? [correctParts[0], distractors[0], distractors[1], correctParts[1]]
+      : [distractors[0], correctParts[0], correctParts[1], distractors[1]];
+    tiles.forEach(option => {
       if (chosenSyllables.includes(option)) return;
       const button = document.createElement('button');
       button.className = 'answer syllable-answer';
