@@ -111,7 +111,7 @@ flag.position.set(1.45, 3.0, -0.8);
 flag.rotation.z = -Math.PI / 2;
 dock.add(flag);
 
-// Five visible pieces form one complete golden key as challenges are solved.
+// Three visible pieces make one complete golden key.
 const keyAssembly = new THREE.Group();
 keyAssembly.position.set(-3.55, 1.05, -1.15);
 keyAssembly.rotation.z = -0.12;
@@ -121,18 +121,21 @@ const keyGold = palette.gold.clone();
 keyGold.emissive = new THREE.Color(0x000000);
 keyGold.emissiveIntensity = 0.45;
 const keyMuted = new THREE.MeshStandardMaterial({ color: 0x65718a, roughness: 0.55, metalness: 0.35 });
-const makeKeyPart = (geometry, position, rotation = [0, 0, 0]) => {
-  const mesh = addMesh(geometry, keyMuted.clone(), keyAssembly, position);
-  mesh.rotation.set(...rotation);
-  keyParts.push({ mesh, collected: false, baseY: position[1] });
-  return mesh;
+const makeKeyPiece = build => {
+  const group = new THREE.Group();
+  keyAssembly.add(group);
+  build(group);
+  keyParts.push({ group, collected: false });
 };
-// Bow, shaft, two teeth and the pointed end: five parts, one key.
-makeKeyPart(new THREE.TorusGeometry(0.31, 0.085, 12, 28), [-0.48, 0, 0]);
-makeKeyPart(new THREE.BoxGeometry(0.78, 0.13, 0.13), [0.12, 0, 0]);
-makeKeyPart(new THREE.BoxGeometry(0.14, 0.29, 0.13), [0.27, -0.17, 0]);
-makeKeyPart(new THREE.BoxGeometry(0.14, 0.25, 0.13), [0.52, -0.15, 0]);
-makeKeyPart(new THREE.ConeGeometry(0.12, 0.24, 4), [0.62, 0, 0], [0, 0, -Math.PI / 2]);
+makeKeyPiece(group => addMesh(new THREE.TorusGeometry(0.31, 0.085, 12, 28), keyMuted.clone(), group, [-0.48, 0, 0]));
+makeKeyPiece(group => {
+  addMesh(new THREE.BoxGeometry(0.78, 0.13, 0.13), keyMuted.clone(), group, [0.12, 0, 0]);
+  addMesh(new THREE.BoxGeometry(0.14, 0.29, 0.13), keyMuted.clone(), group, [0.27, -0.17, 0]);
+  addMesh(new THREE.BoxGeometry(0.14, 0.25, 0.13), keyMuted.clone(), group, [0.52, -0.15, 0]);
+});
+makeKeyPiece(group => {
+  addMesh(new THREE.ConeGeometry(0.12, 0.24, 4), keyMuted.clone(), group, [0.62, 0, 0]).rotation.z = -Math.PI / 2;
+});
 keyAssembly.visible = true;
 keyAssembly.scale.setScalar(0.78);
 
@@ -198,8 +201,8 @@ let voiceAvailable = 'speechSynthesis' in window;
 
 const intro = [
   ['CAPITÃO NICO', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
-  ['CAPITÃO NICO', 'Uma tempestade espalhou as cinco peças de uma chave mágica pela ilha.'],
-  ['CAPITÃO NICO', 'Cada desafio ajuda-nos a recuperar uma peça. Quando a chave estiver completa, poderemos abrir o baú do tesouro! Vamos a isso?']
+  ['CAPITÃO NICO', 'Uma tempestade espalhou as três peças de uma chave mágica pela ilha.'],
+  ['CAPITÃO NICO', 'Temos seis desafios pela frente. De duas em duas respostas certas, recuperamos uma peça. Quando tivermos as três, abrimos o baú do tesouro!']
 ];
 const tasks = [
   { kind: 'LEITURA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
@@ -211,7 +214,9 @@ const tasks = [
   { kind: 'MATEMÁTICA', q: 'O capitão encontrou 7 moedas e depois mais 5. Quantas tem?', pic: '🪙', say: 'sete mais cinco são quantas moedas', opts: ['10', '11', '12', '13'], correct: '12',
     ok: 'Doze moedas! A conta está certa!', no: 'Conta comigo: sete mais cinco são doze.' },
   { kind: 'SÍLABAS', q: 'Vamos construir a palavra BOLA. Escolhe a primeira sílaba.', pic: '⚽', say: 'bola', parts: [{ label: 'Primeira sílaba', opts: ['BO', 'BA', 'BU'], correct: 'BO' }, { label: 'Agora escolhe a segunda sílaba.', opts: ['LA', 'LO', 'LE'], correct: 'LA' }],
-    ok: 'Conseguimos! BO com LA forma BOLA!', no: 'Ouve com atenção: bola. Experimenta outra vez.' }
+    ok: 'Conseguimos! BO com LA forma BOLA!', no: 'Ouve com atenção: bola. Experimenta outra vez.' },
+  { kind: 'LEITURA', q: 'Que palavra corresponde à imagem?', pic: '☀️', say: 'sol', opts: ['sal', 'sol', 'sapo', 'sino'], correct: 'sol',
+    ok: 'Muito bem! A palavra é SOL!', no: 'Ouve a palavra outra vez: sol. Tenta novamente.' }
 ];
 
 function speak(text, options = {}) {
@@ -367,28 +372,37 @@ function completeTask(button, task) {
   [...answers.querySelectorAll('button')].forEach(answer => { answer.disabled = true; });
   feedback.textContent = task.ok;
   mood = 'cheer';
-  const piece = keyParts[taskIndex];
-  if (piece) {
-    piece.collected = true;
-    piece.mesh.material = keyGold.clone();
-    piece.mesh.material.emissive = new THREE.Color(0x8a5a08);
-    piece.mesh.material.emissiveIntensity = 0.55;
-    piece.mesh.scale.setScalar(1.18);
-  }
   speak(task.ok);
   challenge.classList.add('hidden');
-  hint.textContent = 'Peça da chave recuperada! Vê a celebração…';
-  runSuccessAnimation(() => {
+  const advance = () => {
     taskIndex += 1;
     progressFill.style.width = (taskIndex / tasks.length * 100) + '%';
     if (taskIndex < tasks.length) {
       challenge.classList.remove('hidden');
       mood = 'idle';
       renderTask();
-    } else {
-      finishAdventure();
-    }
-  });
+    } else finishAdventure();
+  };
+  if (taskIndex % 2 === 0) {
+    hint.textContent = 'Muito bem! Mais uma resposta certa para encontrar uma peça da chave.';
+    mood = 'idle';
+    window.setTimeout(advance, 650);
+    return;
+  }
+  const piece = keyParts[Math.floor(taskIndex / 2)];
+  if (piece) {
+    piece.collected = true;
+    piece.group.traverse(object => {
+      if (object.isMesh) {
+        object.material = keyGold.clone();
+        object.material.emissive = new THREE.Color(0x8a5a08);
+        object.material.emissiveIntensity = 0.55;
+      }
+    });
+    piece.group.scale.setScalar(1.18);
+  }
+  hint.textContent = 'Encontrámos uma peça da chave! O Capitão Nico vai buscá-la…';
+  runSuccessAnimation(advance);
 }
 function chooseAnswer(value, button) {
   if (locked) return;
@@ -464,9 +478,11 @@ $('#restart-btn').addEventListener('click', () => {
   lidPivot.rotation.set(0, 0, 0);
   keyParts.forEach(part => {
     part.collected = false;
-    part.mesh.material = keyMuted.clone();
-    part.mesh.scale.setScalar(1);
-    part.mesh.position.y = part.baseY;
+    part.group.scale.setScalar(1);
+    part.group.position.y = 0;
+    part.group.traverse(object => {
+      if (object.isMesh) object.material = keyMuted.clone();
+    });
   });
   keyAssembly.position.set(-3.55, 1.05, -1.15);
   keyAssembly.rotation.set(0, 0, -0.12);
@@ -498,7 +514,7 @@ function animate() {
   }
   keyParts.forEach((part, i) => {
     if (part.collected && !successCallback) {
-      part.mesh.position.y = part.baseY + Math.sin(elapsed * 3 + i) * 0.045;
+      part.group.position.y = Math.sin(elapsed * 3 + i) * 0.045;
     }
   });
   if (successCallback) {
