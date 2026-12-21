@@ -64,7 +64,7 @@ const addMesh = (geometry, mat, parent, position, cast = true) => {
   return mesh;
 };
 const sphere = (radius, mat, parent, position, scale = [1, 1, 1]) => {
-  const mesh = addMesh(new THREE.SphereGeometry(radius, 24, 18), mat, parent, position);
+  const mesh = addMesh(new THREE.SphereGeometry(radius, 40, 28), mat, parent, position);
   mesh.scale.set(...scale);
   return mesh;
 };
@@ -111,7 +111,7 @@ flag.position.set(1.45, 3.0, -0.8);
 flag.rotation.z = -Math.PI / 2;
 dock.add(flag);
 
-// Three visible pieces make one complete golden key.
+// Three hidden pieces are revealed one by one as the child earns them.
 const keyAssembly = new THREE.Group();
 keyAssembly.position.set(-3.55, 1.05, -1.15);
 keyAssembly.rotation.z = -0.12;
@@ -125,6 +125,7 @@ const makeKeyPiece = build => {
   const group = new THREE.Group();
   keyAssembly.add(group);
   build(group);
+  group.visible = false;
   keyParts.push({ group, collected: false });
 };
 makeKeyPiece(group => addMesh(new THREE.TorusGeometry(0.31, 0.085, 12, 28), keyMuted.clone(), group, [-0.48, 0, 0]));
@@ -136,7 +137,7 @@ makeKeyPiece(group => {
 makeKeyPiece(group => {
   addMesh(new THREE.ConeGeometry(0.12, 0.24, 4), keyMuted.clone(), group, [0.62, 0, 0]).rotation.z = -Math.PI / 2;
 });
-keyAssembly.visible = true;
+keyAssembly.visible = false;
 keyAssembly.scale.setScalar(0.78);
 
 // Treasure chest with a hinged lid.
@@ -160,18 +161,40 @@ scene.add(hero);
 hero.position.set(-1.7, 0, 1.2);
 const body = new THREE.Group();
 hero.add(body);
-const torso = addMesh(new THREE.CapsuleGeometry(0.42, 0.72, 5, 14), palette.red, body, [0, 1.34, 0]);
+const torso = addMesh(new THREE.CapsuleGeometry(0.42, 0.72, 8, 24), palette.red, body, [0, 1.34, 0]);
 const head = sphere(0.47, palette.skin, body, [0, 2.22, 0.02]);
 const hatBrim = cylinder(0.66, 0.66, 0.12, palette.gold, body, [0, 2.62, 0], 32);
 const hatTop = cylinder(0.42, 0.48, 0.42, palette.red, body, [0, 2.88, 0], 24);
 const eyeMat = material(0x20243b, 0.45);
 const eyes = [-0.16, 0.16].map(x => sphere(0.055, eyeMat, body, [x, 2.25, 0.44]));
 const mouth = box(0.15, 0.035, 0.035, eyeMat, body, [0, 2.03, 0.455]);
+const brows = [-0.16, 0.16].map(x => {
+  const brow = box(0.14, 0.035, 0.045, palette.wood, body, [x, 2.34, 0.45]);
+  brow.rotation.z = x < 0 ? 0.12 : -0.12;
+  return brow;
+});
+sphere(0.075, palette.skin, body, [0, 2.13, 0.48], [0.8, 0.65, 0.65]);
+const ears = [-1, 1].map(side => sphere(0.105, palette.skin, body, [side * 0.46, 2.19, 0.02], [0.72, 1, 0.7]));
+// Layered hair tufts, neck scarf, waist sash and boots give the mascot a clearer silhouette.
+for (let i = 0; i < 7; i++) {
+  const a = (i / 7) * Math.PI * 2;
+  sphere(0.16, palette.wood, body, [Math.cos(a) * 0.34, 2.48 + Math.sin(a) * 0.07, Math.sin(a) * 0.28], [1, 0.85, 0.9]);
+}
+const scarf = box(0.72, 0.16, 0.48, palette.gold, body, [0, 1.82, 0.02]);
+const scarfTail = box(0.16, 0.42, 0.12, palette.gold, body, [0.34, 1.58, -0.04]);
+scarfTail.rotation.z = -0.22;
+const belt = box(0.76, 0.13, 0.48, palette.wood, body, [0, 0.94, 0]);
+box(0.18, 0.17, 0.08, palette.gold, body, [0, 0.94, 0.25]);
+for (const side of [-1, 1]) {
+  const boot = sphere(0.2, palette.wood, body, [side * 0.2, 0.13, 0.12], [1.25, 0.72, 1.45]);
+  boot.rotation.y = side * -0.12;
+}
+
 const arms = [-1, 1].map(side => {
   const pivot = new THREE.Group();
   pivot.position.set(side * 0.43, 1.72, 0);
   body.add(pivot);
-  addMesh(new THREE.CapsuleGeometry(0.13, 0.56, 4, 10), palette.skin, pivot, [side * 0.12, -0.35, 0]);
+  addMesh(new THREE.CapsuleGeometry(0.13, 0.56, 8, 18), palette.skin, pivot, [side * 0.12, -0.35, 0]);
   sphere(0.15, palette.skin, pivot, [side * 0.14, -0.68, 0]);
   return pivot;
 });
@@ -179,7 +202,7 @@ const legs = [-1, 1].map(side => {
   const pivot = new THREE.Group();
   pivot.position.set(side * 0.2, 0.62, 0);
   body.add(pivot);
-  addMesh(new THREE.CapsuleGeometry(0.15, 0.5, 4, 10), palette.blue, pivot, [0, -0.2, 0]);
+  addMesh(new THREE.CapsuleGeometry(0.15, 0.5, 8, 18), palette.blue, pivot, [0, -0.2, 0]);
   return pivot;
 });
 const heroBase = hero.position.clone();
@@ -199,25 +222,36 @@ let finaleHeroStart = null;
 let successCallback = null;
 let burstParticles = [];
 let voiceAvailable = 'speechSynthesis' in window;
+function updateKeyProgress() {
+  const progress = document.querySelector('#key-progress');
+  if (!progress) return;
+  const found = keyParts.filter(part => part.collected).length;
+  progress.classList.toggle('hidden', found === 0);
+  progress.setAttribute('aria-label', found + ' de 3 peças da chave encontradas');
+  [...progress.children].forEach((piece, index) => {
+    piece.classList.toggle('found', index < found);
+    piece.textContent = index < found ? '✦' : '·';
+  });
+}
 
 const intro = [
   ['CAPITÃO NICO', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
-  ['CAPITÃO NICO', 'Uma tempestade espalhou as três peças de uma chave mágica pela ilha.'],
-  ['CAPITÃO NICO', 'Temos seis desafios pela frente. De duas em duas respostas certas, recuperamos uma peça. Quando tivermos as três, abrimos o baú do tesouro!']
+  ['CAPITÃO NICO', 'Uma tempestade espalhou três peças de uma chave mágica pela ilha. Ainda não sabemos onde estão!'],
+  ['CAPITÃO NICO', 'Vamos observar imagens e descobrir as palavras certas. Sempre que acertares duas vezes, vou procurar uma peça da chave. Quando encontrarmos as três, abrimos o baú!']
 ];
 const tasks = [
-  { kind: 'LEITURA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
-    ok: 'Muito bem! Encontraste a palavra maçã!', no: 'Boa tentativa. Escuta a palavra outra vez e tenta novamente.' },
-  { kind: 'SÍLABAS', q: 'Vamos construir a palavra PATO. Escolhe a primeira sílaba.', pic: '🦆', say: 'pato', parts: [{ label: 'Primeira sílaba', opts: ['PA', 'PE', 'PO'], correct: 'PA' }, { label: 'Agora escolhe a segunda sílaba.', opts: ['TO', 'TA', 'TU'], correct: 'TO' }],
-    ok: 'Excelente! PA com TO forma PATO!', no: 'Boa tentativa! Ouve a palavra inteira: pato. Experimenta outra vez.' },
-  { kind: 'LEITURA', q: 'Que palavra está representada na imagem?', pic: '🌙', say: 'lua', opts: ['lata', 'lua', 'lupa', 'lobo'], correct: 'lua',
-    ok: 'Isso mesmo! A palavra é LUA!', no: 'Vamos ouvir a palavra completa: lua. Tenta mais uma vez.' },
-  { kind: 'MATEMÁTICA', q: 'O capitão encontrou 7 moedas e depois mais 5. Quantas tem?', pic: '🪙', say: 'sete mais cinco são quantas moedas', opts: ['10', '11', '12', '13'], correct: '12',
-    ok: 'Doze moedas! A conta está certa!', no: 'Conta comigo: sete mais cinco são doze.' },
-  { kind: 'SÍLABAS', q: 'Vamos construir a palavra BOLA. Escolhe a primeira sílaba.', pic: '⚽', say: 'bola', parts: [{ label: 'Primeira sílaba', opts: ['BO', 'BA', 'BU'], correct: 'BO' }, { label: 'Agora escolhe a segunda sílaba.', opts: ['LA', 'LO', 'LE'], correct: 'LA' }],
-    ok: 'Conseguimos! BO com LA forma BOLA!', no: 'Ouve com atenção: bola. Experimenta outra vez.' },
-  { kind: 'LEITURA', q: 'Que palavra corresponde à imagem?', pic: '☀️', say: 'sol', opts: ['sal', 'sol', 'sapo', 'sino'], correct: 'sol',
-    ok: 'Muito bem! A palavra é SOL!', no: 'Ouve a palavra outra vez: sol. Tenta novamente.' }
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
+    ok: 'Muito bem! A imagem mostra uma maçã!', no: 'Boa tentativa. Olha bem para a imagem e ouve a palavra outra vez.' },
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🦆', say: 'pato', opts: ['gato', 'pato', 'rato', 'pato'], correct: 'pato',
+    ok: 'Excelente! A imagem mostra um pato!', no: 'Boa tentativa. Escuta a palavra outra vez e tenta novamente.' },
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🌙', say: 'lua', opts: ['rua', 'lua', 'uva', 'luz'], correct: 'lua',
+    ok: 'Isso mesmo! A imagem mostra a lua!', no: 'Vamos ouvir a palavra completa: lua. Tenta mais uma vez.' },
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '⚽', say: 'bola', opts: ['bola', 'bota', 'cola', 'mola'], correct: 'bola',
+    ok: 'Muito bem! A imagem mostra uma bola!', no: 'Boa tentativa! Observa a imagem e ouve a palavra.' },
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🐱', say: 'gato', opts: ['pato', 'gato', 'rato', 'galo'], correct: 'gato',
+    ok: 'Fantástico! A imagem mostra um gato!', no: 'Ouve com atenção: gato. Experimenta outra vez.' },
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '☀️', say: 'sol', opts: ['sal', 'sol', 'sapo', 'sino'], correct: 'sol',
+    ok: 'Muito bem! A imagem mostra o sol!', no: 'Ouve a palavra outra vez: sol. Tenta novamente.' }
 ];
 
 function speak(text, options = {}) {
@@ -395,7 +429,10 @@ function completeTask(button, task) {
   }
   const piece = keyParts[Math.floor(taskIndex / 2)];
   if (piece) {
+    keyAssembly.visible = true;
+    piece.group.visible = true;
     piece.collected = true;
+    updateKeyProgress();
     piece.group.traverse(object => {
       if (object.isMesh) {
         object.material = keyGold.clone();
@@ -439,6 +476,7 @@ function finishAdventure() {
   challenge.classList.add('hidden');
   // A short finale: the hero carries the assembled key to the chest.
   keyAssembly.visible = true;
+  keyParts.forEach(part => { part.group.visible = true; });
   keyAssembly.scale.setScalar(1.15);
   keyAssembly.position.set(-2.2, 1.35, 0.15);
   keyAssembly.rotation.set(0, 0, 0);
@@ -477,6 +515,7 @@ $('#restart-btn').addEventListener('click', () => {
   }
   taskIndex = 0;
   introIndex = 0;
+  keyParts.forEach(part => { part.collected = false; });
   finaleStarted = null;
   finaleHeroStart = null;
   locked = false;
@@ -486,12 +525,15 @@ $('#restart-btn').addEventListener('click', () => {
   lidPivot.rotation.set(0, 0, 0);
   keyParts.forEach(part => {
     part.collected = false;
+    part.group.visible = false;
     part.group.scale.setScalar(1);
     part.group.position.y = 0;
     part.group.traverse(object => {
       if (object.isMesh) object.material = keyMuted.clone();
     });
   });
+  keyAssembly.visible = false;
+  updateKeyProgress();
   keyAssembly.position.set(-3.55, 1.05, -1.15);
   keyAssembly.rotation.set(0, 0, -0.12);
   keyAssembly.scale.setScalar(0.78);
@@ -499,6 +541,7 @@ $('#restart-btn').addEventListener('click', () => {
   burstParticles = [];
   celebration.classList.add('hidden');
   progressFill.style.width = '0%';
+  updateKeyProgress();
   showIntro();
 });
 
