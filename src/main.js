@@ -249,6 +249,8 @@ function startTask() {
   renderTask();
 }
 function renderTask() {
+  // Every new question must accept input; the previous correct answer locks its buttons.
+  locked = false;
   const task = tasks[taskIndex];
   challengeTag.textContent = 'DESAFIO ' + (taskIndex + 1) + ' DE ' + tasks.length;
   challengeKind.textContent = task.kind;
