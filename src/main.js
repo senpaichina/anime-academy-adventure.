@@ -472,7 +472,7 @@ function renderTaskOptions(task) {
       button.type = 'button';
       button.textContent = option;
       button.dataset.syllable = option;
-      button.addEventListener('click', () => placeSyllable(option, chosenSyllables.length, button, task));
+      button.addEventListener('pointerup', (event) => { event.preventDefault(); placeSyllable(option, chosenSyllables.length, button, task); });
       answers.appendChild(button);
     });
     question.textContent = 'Escolhe as sílabas pela ordem certa para formar ' + task.say.toUpperCase() + '.';
@@ -485,7 +485,7 @@ function renderTaskOptions(task) {
     button.className = 'answer';
     button.type = 'button';
     button.textContent = option;
-    button.addEventListener('click', () => chooseAnswer(option, button));
+    button.addEventListener('pointerup', (event) => { event.preventDefault(); chooseAnswer(option, button); });
     answers.appendChild(button);
   });
 }
