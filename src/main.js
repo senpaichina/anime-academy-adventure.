@@ -141,6 +141,7 @@ keyAssembly.visible = false;
 keyAssembly.scale.setScalar(0.78);
 
 
+
 const digSites = [
   new THREE.Vector3(-2.6, 0, 0.35),
   new THREE.Vector3(0.1, 0, 1.0),
