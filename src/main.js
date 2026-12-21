@@ -123,7 +123,8 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
  armR.rotation.x=animationMode==='dig'?Math.sin(t*11)*.95:Math.sin(t*1.8)*.07;
  shovel.rotation.x=animationMode==='dig'?Math.sin(t*11)*.65:0;
  pirate.rotation.y=animationMode==='celebrate'?Math.sin(t*8)*.2:Math.sin(t*.5)*.035;
- if(animationMode==='treasure'){const p=Math.min(1,(t-animationStart)/.9);chest.scale.setScalar(.1+.9*(p*(2-p)));}\n if(animationMode!=='idle'&&t-animationStart>=animationDuration){const cb=animationDone;animationMode='idle';animationDone=null;if(cb)cb();}
+ if(animationMode==='treasure'){const p=Math.min(1,(t-animationStart)/.9);chest.scale.setScalar(.1+.9*(p*(2-p)));}
+ if(animationMode!=='idle'&&t-animationStart>=animationDuration){const cb=animationDone;animationMode='idle';animationDone=null;if(cb)cb();}
  ocean.position.y=-.27+Math.sin(t*1.1)*.025;
  renderer.render(scene,camera);
 }
