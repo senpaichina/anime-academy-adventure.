@@ -19,3 +19,7 @@
 .hidden{display:none!important}
 @media(max-width:520px){.brand{font-size:10px}.brand-mark{font-size:17px;margin-right:3px}.topbar{gap:8px;padding-left:10px;padding-right:10px}.icon-button{width:36px;height:36px}.challenge{padding:16px}.picture{height:78px;font-size:60px}.scene-caption{padding:15px 15px 14px}.bottom-hint{font-size:10px}}
 @media(orientation:landscape) and (max-height:520px){.scene-caption{bottom:12px;left:14px;transform:none;width:min(410px,44%);padding:12px}.scene-caption p{font-size:16px;margin:6px 0 8px}.challenge{top:54%;max-height:calc(100% - 76px);padding:13px}.challenge h1{margin:8px 0}.picture{height:52px;font-size:45px}.answer{min-height:44px}.bottom-hint{display:none}}
+.hear-button{border:1px solid #ffe27b;background:#ffffff12;color:#ffe995;border-radius:999px;padding:8px 17px;font-size:14px;font-weight:900;margin:2px auto 10px;min-height:40px}
+.hear-button:active{transform:scale(.97);background:#ffffff25}
+.hear-button:focus-visible,.answer:focus-visible,.primary-button:focus-visible,.icon-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.answer:disabled{cursor:default}
