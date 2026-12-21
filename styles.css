@@ -34,10 +34,10 @@
 
 
 
-/* Drag-and-drop syllable construction, with touch support on phones/tablets. */
+/* Large, clear tap targets for syllable choices on phones and tablets. */
 .syllable-builder{display:flex;justify-content:center;align-items:center;gap:12px;min-height:82px}
 .syllable-slot{flex:1;max-width:180px;min-width:0;min-height:62px;border:2px dashed #a9b8e8;background:#ffffff12;color:#dce5ff;font-size:clamp(14px,3vw,19px);text-align:center;transition:background .15s,border-color .15s}
 .syllable-slot.filled{border-style:solid;font-size:25px}
-.syllable-answer{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.syllable-answer.dragging{opacity:.55;transform:scale(.96);border-color:#ffe66d}
+.syllable-answer{touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.syllable-answer:focus-visible{outline:3px solid #ffe66d;outline-offset:3px}
 @media(max-width:520px){.syllable-builder{gap:8px;min-height:72px}.syllable-slot{min-height:58px;padding:5px}.syllable-slot.filled{font-size:23px}}
