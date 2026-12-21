@@ -293,6 +293,10 @@ function speak(text, options = {}) {
   const voice = voices.find(v => v.lang.toLowerCase() === 'pt-pt') ||
     voices.find(v => v.lang.toLowerCase().startsWith('pt'));
   if (voice) utterance.voice = voice;
+  if (typeof options.onEnd === 'function') {
+    utterance.onend = options.onEnd;
+    utterance.onerror = options.onEnd;
+  }
   window.speechSynthesis.speak(utterance);
 }
 function stopSpeech() {
@@ -497,7 +501,10 @@ function runDigAnimation(callback, piece) {
   const site = digSites[siteIndex] || digSites[0];
   const displayPosition = new THREE.Vector3(-3.55, 1.05, -1.15);
   const start = clock.getElapsedTime();
-  digSequence = { callback, piece, site, displayPosition, start, phase: 'walk', revealed: false };
+  digSequence = {
+    callback, piece, site, displayPosition, start,
+    phase: 'walk', revealed: false, voiceDone: false
+  };
   hero.userData.startX = hero.position.x;
   hero.userData.startZ = hero.position.z;
   sandMound.position.copy(site);
@@ -617,9 +624,9 @@ function animate() {
   if (digSequence) {
     const d = digSequence;
     const t = elapsed - d.start;
-    const walkEnd = 1.0;
-    const digEnd = 3.15;
-    const revealEnd = 4.35;
+    const walkEnd = 1.5;
+    const digEnd = 4.7;
+    const revealEnd = 6.8;
     if (t < walkEnd) {
       const p = THREE.MathUtils.clamp(t / walkEnd, 0, 1);
       hero.position.x = THREE.MathUtils.lerp(hero.userData.startX, d.site.x - 0.72, p);
@@ -661,7 +668,11 @@ function animate() {
           }
         });
         makeBurst();
-        speak('Encontrei uma peça da chave!');
+        speak('Encontrei uma peça da chave!', {
+          onEnd: () => {
+            if (digSequence === d) d.voiceDone = true;
+          }
+        });
       }
       const p = THREE.MathUtils.clamp((t - digEnd) / (revealEnd - digEnd), 0, 1);
       d.piece.group.scale.setScalar(THREE.MathUtils.lerp(0.05, 1.18, p));
@@ -681,7 +692,7 @@ function animate() {
       hero.position.z = THREE.MathUtils.lerp(d.site.z + 0.35, d.displayPosition.z + 1.3, p);
       arms[0].rotation.z = -Math.sin(elapsed * 9) * 0.65 - 0.65;
       arms[1].rotation.z = Math.sin(elapsed * 9) * 0.65 + 0.65;
-      if (p >= 1) {
+      if (p >= 1 && d.voiceDone) {
         keyAssembly.position.copy(d.displayPosition);
         keyAssembly.rotation.set(0, 0, -0.12);
         d.piece.group.position.y = 0;
