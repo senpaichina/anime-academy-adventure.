@@ -61,12 +61,16 @@ palm(-5.3,-2.2,1.05,-.3);palm(5.2,-2.5,1.15,.35);palm(-4.4,1.4,.78,.2);palm(4.5,
 for(let i=0;i<5;i++){const r=ball(island,'pedra',new THREE.DodecahedronGeometry(.8,0),mat(0x829b91),[-1.8+i*.85,.6,-3.8],[1.4,1.1,1]);}
 const waterfall=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.1),new THREE.MeshBasicMaterial({color:0x9be8ed,transparent:true,opacity:.65}));waterfall.position.set(1.1,.8,-4.05);scene.add(waterfall);
 
-// Baú no fundo, escondido até ao fim
+// Baú do tesouro: tampa articulada e moedas escondidas no interior
 const chest=new THREE.Group();chest.position.set(2.6,.65,-2.35);chest.visible=false;island.add(chest);
 ball(chest,'corpo',new THREE.BoxGeometry(1.35,.75,.9),darkWood,[0,0,0],[1,1,1]);
-ball(chest,'tampa',new THREE.BoxGeometry(1.4,.22,.94),wood,[0,.43,0],[1,1,1]);
-for(let x of [-.42,.42]){const strip=ball(chest,'faixa',new THREE.BoxGeometry(.13,.78,.96),gold,[x,.2,0],[1,1,1]);}
-ball(chest,'fecho',new THREE.BoxGeometry(.22,.3,.08),gold,[0,.08,.49],[1,1,1]);
+for(let x of [-.43,.43])ball(chest,'reforco',new THREE.BoxGeometry(.13,.78,.96),gold,[x,.05,0],[1,1,1]);
+const chestLid=new THREE.Group();chestLid.position.set(0,.37,-.43);chest.add(chestLid);
+ball(chestLid,'tampa',new THREE.BoxGeometry(1.4,.22,.94),wood,[0,.11,.43],[1,1,1]);
+for(let x of [-.43,.43])ball(chestLid,'faixa',new THREE.BoxGeometry(.13,.25,.96),gold,[x,.11,.43],[1,1,1]);
+ball(chest,'fecho',new THREE.BoxGeometry(.22,.3,.08),gold,[0,.12,.49],[1,1,1]);
+const coins=[];
+for(let i=0;i<18;i++){const coin=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.045,16),gold);coin.rotation.x=Math.PI/2;coin.position.set((Math.random()-.5)*.8,.12+(i%3)*.035,(Math.random()-.5)*.48);coin.castShadow=true;coin.visible=false;chest.add(coin);coins.push(coin);}
 
 // Pirata 3D articulado
 const pirate=new THREE.Group();pirate.position.set(-2.2,.72,1.25);island.add(pirate);
@@ -124,7 +128,14 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
  armR.rotation.x=animationMode==='dig'?Math.sin(t*11)*.95:Math.sin(t*1.8)*.07;
  shovel.rotation.x=animationMode==='dig'?Math.sin(t*11)*.65:0;
  pirate.rotation.y=animationMode==='celebrate'?Math.sin(t*8)*.2:Math.sin(t*.5)*.035;
- if(animationMode==='treasure'){const p=Math.min(1,(t-animationStart)/1.35);const eased=p*(2-p);chest.position.y=-.72+1.32*eased;chest.rotation.y=Math.sin(p*Math.PI)*.08;}
+ if(animationMode==='treasure'){
+  const elapsed=t-animationStart;
+  const rise=Math.min(1,Math.max(0,elapsed/1.35));const eased=rise*(2-rise);
+  chest.position.y=-.72+1.32*eased;
+  const lidProgress=Math.min(1,Math.max(0,(elapsed-1.25)/.95));
+  chestLid.rotation.x=-1.72*(lidProgress*lidProgress*(3-2*lidProgress));
+  coins.forEach((coin,i)=>{const delay=1.75+(i%6)*.055;const p=Math.min(1,Math.max(0,(elapsed-delay)/1.25));coin.visible=p>0;coin.position.y=.12+p*(.55+(i%4)*.12);coin.position.x=((i%6)-2.5)*.19+Math.sin(elapsed*5+i)*.035;coin.position.z=(Math.floor(i/6)-1)*.19+Math.cos(elapsed*4+i)*.035;coin.rotation.y=elapsed*5+i;});
+}
  if(animationMode!=='idle'&&t-animationStart>=animationDuration){const cb=animationDone;animationMode='idle';animationDone=null;if(cb)cb();}
  ocean.position.y=-.27+Math.sin(t*1.1)*.025;
  renderer.render(scene,camera);
@@ -148,10 +159,15 @@ const story=$('#story'),questionCard=$('#question-card'),ending=$('#ending'),ans
 let current=0,locked=false,started=false,soundOn=false,audioCtx=null;
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 const digLocations=shuffle([{x:-2.8,z:2.55},{x:2.9,z:2.45},{x:.15,z:3.35}]);let digIndex=0,digTarget=null,digOrigin=null;
-function startDig(done){const spot=digLocations[digIndex++];digOrigin={x:pirate.position.x,z:pirate.position.z};digTarget=spot;digSpot.position.set(spot.x,.52,spot.z);if(digIndex===3)chest.position.set(spot.x,-.72,spot.z);playAnimation('dig',2.8,()=>{digTarget=null;digOrigin=null;if(done)done(spot);});}
+function startDig(done){const spot=digLocations[digIndex++];digOrigin={x:pirate.position.x,z:pirate.position.z};digTarget=spot;digSpot.position.set(spot.x,.52,spot.z);if(digIndex===3){const chestX=spot.x>1?spot.x-1.9:spot.x+1.9;chest.position.set(chestX,-.72,spot.z-.15);chest.rotation.y=spot.x>1?-.22:.22;}playAnimation('dig',2.8,()=>{digTarget=null;digOrigin=null;if(done)done(spot);});}
 function updateHud(){$('#count-label').textContent=current+' / 9';$('#progress-fill').style.width=(current/9*100)+'%';$('#question-number').textContent='PERGUNTA '+(current+1)+' DE 9';$('#map-count').textContent=Math.min(2,Math.floor(current/3))+'/2';$('#stage-label').textContent=current<3?'À procura do mapa':current<6?'A encontrar o mapa':current<9?'Rumo ao tesouro':'Tesouro encontrado';$('#map-panel').classList.toggle('hidden',current===0);}
-function showQuestion(){locked=false;const q=questions[current];$('#question-picture').textContent=q.emoji;answers.innerHTML='';feedback.textContent='Escolhe a palavra certa!';shuffle(q.options).forEach(word=>{const b=document.createElement('button');b.className='answer';b.textContent=word;b.addEventListener('click',()=>choose(word,b));answers.appendChild(b);});updateHud();}
-function say(text){$('#story-text').textContent=text;}
+function showQuestion(){locked=false;const q=questions[current];$('#question-picture').textContent=q.emoji;answers.innerHTML='';feedback.textContent='Escolhe a palavra certa!';if(soundOn)speak('Pergunta '+(current+1)+'. Que palavra corresponde à imagem? As opções são: '+q.options.join(', ')+'.');shuffle(q.options).forEach(word=>{const b=document.createElement('button');b.className='answer';b.textContent=word;b.addEventListener('click',()=>choose(word,b));answers.appendChild(b);});updateHud();}
+function say(text){$('#story-text').textContent=text;if(soundOn)speak(text);}
+let selectedVoice=null;
+function choosePortugueseVoice(){if(!('speechSynthesis' in window))return;const voices=window.speechSynthesis.getVoices();selectedVoice=voices.find(v=>/^pt-PT$/i.test(v.lang))||voices.find(v=>/^pt/i.test(v.lang))||null;}
+if('speechSynthesis' in window){choosePortugueseVoice();window.speechSynthesis.addEventListener('voiceschanged',choosePortugueseVoice);}
+function speak(text){if(!soundOn||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='pt-PT';utterance.rate=.88;utterance.pitch=1.02;if(selectedVoice)utterance.voice=selectedVoice;window.speechSynthesis.speak(utterance);}
+
 function showToast(text){const el=$('#toast');el.textContent=text;el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2100);}
 function playTone(freq=660,duration=.12){if(!soundOn)return;try{audioCtx??=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.08,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.start();o.stop(audioCtx.currentTime+duration);}catch{}}
 function choose(word,button){if(locked)return;const q=questions[current];if(word!==q.word){button.classList.add('wrong');feedback.textContent='Quase! Tenta outra vez. 💪';playTone(190,.16);return;}
@@ -161,8 +177,8 @@ function choose(word,button){if(locked)return;const q=questions[current];if(word
  if(current===9){setTimeout(()=>{say('É aqui! Vou escavar para encontrar o tesouro!');startDig(()=>{say('Conseguimos! O tesouro estava escondido debaixo da areia!');finishGame();});},700);return;}
  setTimeout(showQuestion,950);
 }
-function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.add('hidden');chest.visible=true;chest.position.y=-.72;chest.scale.setScalar(1);playAnimation('treasure',1.5,()=>{ending.classList.remove('hidden');playAnimation('celebrate',2.2,()=>{});});$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
-$('#start-button').addEventListener('click',()=>{if(started)return;started=true;story.classList.add('hidden');questionCard.classList.remove('hidden');showQuestion();});
-$('#restart-button').addEventListener('click',()=>{current=0;started=false;locked=false;digIndex=0;digTarget=null;digOrigin=null;pirate.position.set(-2.2,.72,1.25);mapPiece1.visible=false;mapPiece2.visible=false;chest.visible=false;chest.position.set(0,-.72,0);$('#map-left').textContent='?';$('#map-right').textContent='?';$('#map-left').classList.remove('found');$('#map-right').classList.remove('found');ending.classList.add('hidden');questionCard.classList.add('hidden');story.classList.remove('hidden');say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');updateHud();});
-$('#sound-button').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-button').textContent=soundOn?'♫':'♪';playTone(600,.1);});
+function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.add('hidden');chest.visible=true;chest.position.y=-.72;chest.scale.setScalar(1);chestLid.rotation.x=0;coins.forEach(c=>{c.visible=false;c.position.y=.12;});playAnimation('treasure',3.65,()=>{ending.classList.remove('hidden');playAnimation('celebrate',2.2,()=>{});});$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
+$('#start-button').addEventListener('click',()=>{if(started)return;started=true;story.classList.add('hidden');questionCard.classList.remove('hidden');if(soundOn)speak('Olá, marinheiro! Sou o Capitão Perna de Pau. Uma tempestade levou o meu mapa do tesouro e espalhou os pedaços por esta ilha. Preciso da tua ajuda: responde às perguntas, encontra as duas partes do mapa e ajuda-me a descobrir o tesouro!');showQuestion();});
+$('#restart-button').addEventListener('click',()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();current=0;started=false;locked=false;digIndex=0;digTarget=null;digOrigin=null;chestLid.rotation.x=0;coins.forEach(c=>c.visible=false);pirate.position.set(-2.2,.72,1.25);mapPiece1.visible=false;mapPiece2.visible=false;chest.visible=false;chest.position.set(0,-.72,0);$('#map-left').textContent='?';$('#map-right').textContent='?';$('#map-left').classList.remove('found');$('#map-right').classList.remove('found');ending.classList.add('hidden');questionCard.classList.add('hidden');story.classList.remove('hidden');say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');updateHud();});
+$('#sound-button').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-button').textContent=soundOn?'♫':'♪';if(soundOn){choosePortugueseVoice();speak('Som e voz ativados.');}else if('speechSynthesis' in window){window.speechSynthesis.cancel();}playTone(600,.1);});
 updateHud();
