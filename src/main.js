@@ -310,7 +310,6 @@ const shovelCollar = cylinder(0.07, 0.07, 0.12, pirateLeather, shovel, [0, -0.78
 shovel.visible = false;
 
 const heroBase = hero.position.clone();
-const heroBase = hero.position.clone();
 
 const clock = new THREE.Clock();
 let introIndex = 0;
