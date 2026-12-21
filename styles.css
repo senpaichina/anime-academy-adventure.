@@ -41,3 +41,10 @@
 .syllable-answer{touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 .syllable-answer:focus-visible{outline:3px solid #ffe66d;outline-offset:3px}
 @media(max-width:520px){.syllable-builder{gap:8px;min-height:72px}.syllable-slot{min-height:58px;padding:5px}.syllable-slot.filled{font-size:23px}}
+
+
+/* The key tracker only appears after the first piece has been discovered. */
+.key-progress{display:flex;align-items:center;justify-content:center;gap:5px;padding:5px 9px;border:1px solid #ffffff55;border-radius:999px;background:#172044aa;min-width:76px}
+.key-progress span{display:grid;place-items:center;width:18px;height:20px;color:#aab5d0;font-size:20px;font-weight:900;line-height:1}
+.key-progress span.found{color:#ffe66d;text-shadow:0 0 9px #ffd24d;font-size:17px}
+@media(max-width:520px){.key-progress{min-width:64px;gap:2px;padding:4px 6px}.key-progress span{width:15px}}
