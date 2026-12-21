@@ -38,6 +38,56 @@
       <div class="bottom-hint" id="bottom-hint">Ouve a história e carrega em continuar.</div>
     </section>
   </main>
-  <script type="module" src="./src/main.js?v=70ff4f2"></script>
+  <script>
+    // Emergency start fallback: keeps the first activity usable if the 3D module/CDN fails.
+    (() => {
+      let fallbackStep = 0;
+      const button = document.getElementById('continue-btn');
+      const caption = document.getElementById('scene-caption');
+      const dialogue = document.getElementById('dialogue');
+      const speaker = document.getElementById('speaker');
+      const challenge = document.getElementById('challenge');
+      const hint = document.getElementById('bottom-hint');
+      const fallbackIntro = [
+        ['CAPITÃO PERNA DE PAU', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
+        ['CAPITÃO PERNA DE PAU', 'Uma tempestade espalhou três peças de uma chave mágica pela ilha. Vamos encontrá-las!'],
+        ['CAPITÃO PERNA DE PAU', 'Observa a imagem e escolhe a palavra certa para começar a aventura!']
+      ];
+      button.addEventListener('click', () => {
+        if (window.__aaaGameReady) return;
+        if (fallbackStep < 2) {
+          fallbackStep++;
+          speaker.textContent = fallbackIntro[fallbackStep][0];
+          dialogue.textContent = fallbackIntro[fallbackStep][1];
+          button.textContent = fallbackStep === 2 ? 'Começar missão ➜' : 'Continuar ➜';
+        } else {
+          caption.classList.add('hidden');
+          challenge.classList.remove('hidden');
+          document.getElementById('challenge-tag').textContent = 'DESAFIO 1';
+          document.getElementById('challenge-kind').textContent = 'IMAGEM E PALAVRA';
+          document.getElementById('question').textContent = 'Que palavra corresponde à imagem?';
+          document.getElementById('picture').textContent = '🍎';
+          const answers = document.getElementById('answers');
+          answers.replaceChildren();
+          ['mesa', 'maçã', 'mala', 'mota'].forEach(word => {
+            const option = document.createElement('button');
+            option.className = 'answer';
+            option.type = 'button';
+            option.textContent = word;
+            option.addEventListener('click', () => {
+              document.getElementById('feedback').textContent = word === 'maçã'
+                ? 'Muito bem! Encontraste a palavra certa!'
+                : 'Boa tentativa! Observa a imagem e tenta outra vez.';
+              option.classList.toggle('correct', word === 'maçã');
+              option.classList.toggle('wrong', word !== 'maçã');
+            });
+            answers.appendChild(option);
+          });
+          hint.textContent = 'Modo simples de segurança: a aventura continua sem a animação 3D.';
+        }
+      }, true);
+    })();
+  </script>
+  <script type="module" src="./src/main.js?v=2a7df7a"></script>
 </body>
 </html>
