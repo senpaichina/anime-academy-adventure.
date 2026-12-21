@@ -192,7 +192,7 @@ const pirateLeather = material(0x553321, 0.78);
 const pirateGold = material(0xe9b94e, 0.35, 0.35);
 const pirateMetal = material(0x9aa8b8, 0.32, 0.72);
 const parrotGreen = material(0x19a96b, 0.58);
-const parrotWing = material(0x087b57, 0.62);
+const parrotWingMat = material(0x087b57, 0.62);
 const parrotBlue = material(0x238fca, 0.58);
 const parrotYellow = material(0xffd34d, 0.48);
 const parrotBeak = material(0xff8a28, 0.5);
@@ -279,7 +279,7 @@ sphere(0.035, eyeMat, parrot, [0.11, 0.39, 0.14]);
 const beak = addMesh(new THREE.ConeGeometry(0.09, 0.2, 5), parrotBeak, parrot, [0.02, 0.28, 0.17]);
 beak.rotation.x = Math.PI / 2;
 for (const side of [-1, 1]) {
-  const wing = sphere(0.16, parrotWing, parrot, [side * 0.17, 0.12, 0.015], [0.55, 1.05, 0.42]);
+  const wing = sphere(0.16, parrotWingMat, parrot, [side * 0.17, 0.12, 0.015], [0.55, 1.05, 0.42]);
   wing.rotation.z = side * -0.25;
 }
 const tailFeathers = [parrotBlue, parrotYellow, parrotRed].map((mat, i) => {
@@ -288,7 +288,7 @@ const tailFeathers = [parrotBlue, parrotYellow, parrotRed].map((mat, i) => {
   feather.rotation.z = (i - 1) * 0.2;
   return feather;
 });
-const parrotWing = parrot.children.filter(child => child.geometry?.type === 'SphereGeometry').slice(-2);
+const parrotWings = parrot.children.filter(child => child.geometry?.type === 'SphereGeometry').slice(-2);
 const parrotBaseY = parrot.position.y;
 
 const shovel = new THREE.Group();
