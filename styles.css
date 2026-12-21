@@ -31,3 +31,21 @@
 .syllable-slot.filled{background:#237b64;border-color:#83e5bb;color:#fff;box-shadow:0 3px 0 #14533f}
 .syllable-answer{min-height:64px}
 @media(max-width:520px){.syllable-builder{padding:9px;gap:9px}.syllable-slot{min-width:68px;min-height:48px;font-size:23px}}
+
+
+/* Keep both syllable positions visible on one horizontal line at every stage. */
+.syllable-builder{
+  display:flex;
+  flex-direction:row;
+  flex-wrap:nowrap;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  box-sizing:border-box;
+}
+.syllable-slot{
+  flex:0 1 88px;
+  width:88px;
+  min-width:0;
+  box-sizing:border-box;
+}
