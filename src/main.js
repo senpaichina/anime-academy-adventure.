@@ -116,6 +116,7 @@ const clock=new THREE.Clock();
 function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w/h;camera.fov=w/h<.85?49:42;camera.position.set(w/h<.85?0:0, w/h<.85?10:8.8, w/h<.85?22:17.5);camera.lookAt(0,1.8,0);camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 window.addEventListener('resize',resize);resize();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();const delta=clock.getDelta();
+ if(animationMode==='dig'&&digTarget&&digOrigin){const move=Math.min(1,(t-animationStart)/.9);pirate.position.x=digOrigin.x+(digTarget.x-digOrigin.x)*move;pirate.position.z=digOrigin.z+(digTarget.z-digOrigin.z)*move;}
  pirate.position.y=.72+Math.sin(t*2.1)*.035;
  torso.rotation.z=animationMode==='dig'?Math.sin(t*11)*.13:Math.sin(t*1.7)*.025;
  head.rotation.y=Math.sin(t*1.1)*.08;
@@ -123,7 +124,7 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
  armR.rotation.x=animationMode==='dig'?Math.sin(t*11)*.95:Math.sin(t*1.8)*.07;
  shovel.rotation.x=animationMode==='dig'?Math.sin(t*11)*.65:0;
  pirate.rotation.y=animationMode==='celebrate'?Math.sin(t*8)*.2:Math.sin(t*.5)*.035;
- if(animationMode==='treasure'){const p=Math.min(1,(t-animationStart)/.9);chest.scale.setScalar(.1+.9*(p*(2-p)));}
+ if(animationMode==='treasure'){const p=Math.min(1,(t-animationStart)/1.35);const eased=p*(2-p);chest.position.y=-.72+1.32*eased;chest.rotation.y=Math.sin(p*Math.PI)*.08;}
  if(animationMode!=='idle'&&t-animationStart>=animationDuration){const cb=animationDone;animationMode='idle';animationDone=null;if(cb)cb();}
  ocean.position.y=-.27+Math.sin(t*1.1)*.025;
  renderer.render(scene,camera);
@@ -146,6 +147,8 @@ const $=s=>document.querySelector(s);
 const story=$('#story'),questionCard=$('#question-card'),ending=$('#ending'),answers=$('#answers'),feedback=$('#feedback');
 let current=0,locked=false,started=false,soundOn=false,audioCtx=null;
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+const digLocations=shuffle([{x:-2.8,z:2.55},{x:2.9,z:2.45},{x:.15,z:3.35}]);let digIndex=0,digTarget=null,digOrigin=null;
+function startDig(done){const spot=digLocations[digIndex++];digOrigin={x:pirate.position.x,z:pirate.position.z};digTarget=spot;digSpot.position.set(spot.x,.52,spot.z);if(digIndex===3)chest.position.set(spot.x,-.72,spot.z);playAnimation('dig',2.8,()=>{digTarget=null;digOrigin=null;if(done)done(spot);});}
 function updateHud(){$('#count-label').textContent=current+' / 9';$('#progress-fill').style.width=(current/9*100)+'%';$('#question-number').textContent='PERGUNTA '+(current+1)+' DE 9';$('#map-count').textContent=Math.min(2,Math.floor(current/3))+'/2';$('#stage-label').textContent=current<3?'À procura do mapa':current<6?'A encontrar o mapa':current<9?'Rumo ao tesouro':'Tesouro encontrado';$('#map-panel').classList.toggle('hidden',current===0);}
 function showQuestion(){locked=false;const q=questions[current];$('#question-picture').textContent=q.emoji;answers.innerHTML='';feedback.textContent='Escolhe a palavra certa!';shuffle(q.options).forEach(word=>{const b=document.createElement('button');b.className='answer';b.textContent=word;b.addEventListener('click',()=>choose(word,b));answers.appendChild(b);});updateHud();}
 function say(text){$('#story-text').textContent=text;}
@@ -154,12 +157,12 @@ function playTone(freq=660,duration=.12){if(!soundOn)return;try{audioCtx??=new(w
 function choose(word,button){if(locked)return;const q=questions[current];if(word!==q.word){button.classList.add('wrong');feedback.textContent='Quase! Tenta outra vez. 💪';playTone(190,.16);return;}
  locked=true;button.classList.add('correct');[...answers.children].forEach(b=>b.disabled=true);feedback.textContent='Muito bem! Palavra certa! ⭐';playTone(820,.2);
  current++;updateHud();
- if(current===3||current===6){const piece=current===3?mapPiece1:mapPiece2;setTimeout(()=>{say(current===3?'Boa! Vou escavar aqui... talvez encontre uma parte do mapa!':'Encontrámos a segunda parte! O mapa está completo!');playAnimation('dig',2.8,()=>{piece.visible=true;piece.position.y=1.05;piece.scale.setScalar(.2);piece.visible=true;piece.scale.setScalar(1);if(current===6){$('#map-left').textContent='🧭';$('#map-right').textContent='✖';$('#map-left').classList.add('found');$('#map-right').classList.add('found');showToast('MAPA COMPLETO! Agora vamos ao tesouro!');say('O mapa está completo! Só faltam três palavras para chegarmos ao tesouro!');}else{$('#map-left').textContent='🧭';$('#map-left').classList.add('found');showToast('Encontraste a primeira parte do mapa!');say('Encontrei uma parte do mapa! Vamos procurar a outra!');}if(current===9)finishGame();else setTimeout(showQuestion,1600);});},700);return;}
- if(current===9){setTimeout(()=>{say('Conseguimos! O tesouro está mesmo ali!');playAnimation('celebrate',1.8,finishGame);},800);return;}
+ if(current===3||current===6){const piece=current===3?mapPiece1:mapPiece2;setTimeout(()=>{say(current===3?'Boa! Vou procurar outro sítio para escavar!':'O mapa está quase completo! Vamos escavar noutro lugar!');startDig((spot)=>{piece.position.set(spot.x,.98,spot.z);piece.scale.setScalar(1);piece.visible=true;if(current===6){$('#map-left').textContent='⌁';$('#map-right').textContent='✕';$('#map-left').classList.add('found');$('#map-right').classList.add('found');showToast('MAPA COMPLETO! Agora vamos ao tesouro!');say('O mapa está completo! Só faltam três palavras para chegarmos ao tesouro!');}else{$('#map-left').textContent='⌁';$('#map-left').classList.add('found');showToast('Encontraste a primeira parte do mapa!');say('Encontrei a primeira parte! Agora vou procurar noutro sítio!');}setTimeout(showQuestion,1500);});},650);return;}
+ if(current===9){setTimeout(()=>{say('É aqui! Vou escavar para encontrar o tesouro!');startDig(()=>{say('Conseguimos! O tesouro estava escondido debaixo da areia!');finishGame();});},700);return;}
  setTimeout(showQuestion,950);
 }
-function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.remove('hidden');chest.visible=true;chest.scale.setScalar(.1);playAnimation('treasure',1.0,()=>playAnimation('celebrate',2.2,()=>{}));$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
+function finishGame(){questionCard.classList.add('hidden');story.classList.add('hidden');ending.classList.remove('hidden');chest.visible=true;chest.position.y=-.72;chest.scale.setScalar(1);playAnimation('treasure',1.5,()=>playAnimation('celebrate',2.2,()=>{}));$('#progress-fill').style.width='100%';$('#count-label').textContent='9 / 9';showToast('TESOURO DESCOBERTO! 🏆');}
 $('#start-button').addEventListener('click',()=>{if(started)return;started=true;story.classList.add('hidden');questionCard.classList.remove('hidden');showQuestion();});
-$('#restart-button').addEventListener('click',()=>{current=0;started=false;locked=false;mapPiece1.visible=false;mapPiece2.visible=false;chest.visible=false;$('#map-left').textContent='?';$('#map-right').textContent='?';$('#map-left').classList.remove('found');$('#map-right').classList.remove('found');ending.classList.add('hidden');questionCard.classList.add('hidden');story.classList.remove('hidden');say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');updateHud();});
+$('#restart-button').addEventListener('click',()=>{current=0;started=false;locked=false;digIndex=0;digTarget=null;digOrigin=null;pirate.position.set(-2.2,.72,1.25);mapPiece1.visible=false;mapPiece2.visible=false;chest.visible=false;chest.position.set(0,-.72,0);$('#map-left').textContent='?';$('#map-right').textContent='?';$('#map-left').classList.remove('found');$('#map-right').classList.remove('found');ending.classList.add('hidden');questionCard.classList.add('hidden');story.classList.remove('hidden');say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');updateHud();});
 $('#sound-button').addEventListener('click',()=>{soundOn=!soundOn;$('#sound-button').textContent=soundOn?'♫':'♪';playTone(600,.1);});
 updateHud();
