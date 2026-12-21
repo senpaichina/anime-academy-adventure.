@@ -1,20 +1,22 @@
-# Ilha das Palavras
+# Ilha das Palavras — aventura 3D
 
-Jogo educativo simples, sem animações, em português europeu.
+Jogo educativo em português europeu, com uma ilha 3D construída em Three.js e o Capitão Perna de Pau acompanhado pelo seu papagaio.
 
 ## Como jogar
-- Abre o jogo no navegador.
-- Avança pelos três diálogos iniciais.
-- Em cada desafio, escolhe a palavra correspondente à imagem.
-- Uma resposta errada permite tentar novamente.
-- Uma resposta certa confirma a escolha e avança automaticamente.
-- No fim, podes recomeçar.
+- Abre o jogo no navegador e avança pelos diálogos iniciais.
+- Associa cada imagem à palavra correcta.
+- Depois de duas respostas certas, o capitão desloca-se até à areia, escava e encontra uma peça da chave.
+- Quando encontra as três peças, leva a chave ao baú e abre-o.
+- As respostas podem ser ouvidas em português europeu quando a voz do dispositivo está disponível.
+
+## Animações
+- Movimento contínuo do capitão, do papagaio e das palmeiras.
+- Caminhada até aos locais de escavação.
+- Animação de escavação com pá, areia e partículas.
+- Revelação e montagem das peças da chave.
+- Deslocação final até ao baú e abertura do tesouro.
 
 ## Implementação
-- HTML, CSS e JavaScript nativos.
-- Sem dependências externas, módulos 3D ou carregamento de bibliotecas.
-- Controlos por clique e toque.
-- Voz em português europeu quando suportada pelo dispositivo.
-- Se a voz não estiver disponível, o jogo continua normalmente.
-
-O jogo é publicado pelo GitHub Pages a partir da raiz do repositório.
+- HTML e CSS.
+- JavaScript com Three.js 0.161.
+- O GitHub Pages publica o jogo a partir da raiz do repositório.
