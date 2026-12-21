@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#123c56">
+  <title>O Tesouro do Capitão Perna de Pau</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <div id="world" aria-label="Ilha tropical em 3D"></div>
+    <header class="hud">
+      <div class="brand"><span class="brand-icon">☠</span><span>AVENTURA DO TESOURO</span></div>
+      <div class="progress-area">
+        <div class="progress-label"><span id="stage-label">A ilha misteriosa</span><span id="count-label">0 / 9</span></div>
+        <div class="progress-track"><div id="progress-fill"></div></div>
+      </div>
+      <button id="sound-button" class="sound-button" aria-label="Ligar ou desligar som">♫</button>
+    </header>
+
+    <section id="story" class="story-card">
+      <div class="story-avatar">🏴‍☠️</div>
+      <div class="story-copy">
+        <span class="eyebrow">CAPITÃO PERNA DE PAU</span>
+        <p id="story-text">Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!</p>
+        <button id="start-button" class="main-button">COMEÇAR A AVENTURA <span>➜</span></button>
+      </div>
+    </section>
+
+    <section id="question-card" class="question-card hidden" aria-live="polite">
+      <div class="question-top"><span id="question-number">PERGUNTA 1 DE 9</span><span class="treasure-mini">🗺️ <b id="map-count">0/2</b></span></div>
+      <h1>Que palavra corresponde à imagem?</h1>
+      <div class="picture-frame"><div id="question-picture" class="question-picture">🍎</div></div>
+      <div id="answers" class="answers"></div>
+      <p id="feedback" class="feedback" aria-live="polite">Escolhe a palavra certa!</p>
+    </section>
+
+    <section id="map-panel" class="map-panel hidden">
+      <div class="map-title">MAPA DO TESOURO</div>
+      <div class="map-pieces"><div id="map-left" class="map-piece">?</div><div id="map-right" class="map-piece">?</div></div>
+    </section>
+
+    <section id="ending" class="ending hidden">
+      <div class="ending-card">
+        <div class="ending-icon">🏆</div>
+        <span class="eyebrow">MISSÃO CUMPRIDA!</span>
+        <h2>O tesouro é teu!</h2>
+        <p>Conseguiste ajudar o Capitão Perna de Pau a encontrar o tesouro. És um verdadeiro explorador!</p>
+        <button id="restart-button" class="main-button">JOGAR OUTRA VEZ ↻</button>
+      </div>
+    </section>
+    <div id="toast" class="toast hidden"></div>
+    <div class="scene-hint">🌴 Explora a ilha e encontra o mapa!</div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
