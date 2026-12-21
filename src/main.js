@@ -668,11 +668,19 @@ function animate() {
           }
         });
         makeBurst();
-        speak('Encontrei uma peça da chave!', {
-          onEnd: () => {
+        if (muted || !voiceAvailable) {
+          d.voiceDone = true;
+        } else {
+          const voiceFallback = window.setTimeout(() => {
             if (digSequence === d) d.voiceDone = true;
-          }
-        });
+          }, 5000);
+          speak('Encontrei uma peça da chave!', {
+            onEnd: () => {
+              window.clearTimeout(voiceFallback);
+              if (digSequence === d) d.voiceDone = true;
+            }
+          });
+        }
       }
       const p = THREE.MathUtils.clamp((t - digEnd) / (revealEnd - digEnd), 0, 1);
       d.piece.group.scale.setScalar(THREE.MathUtils.lerp(0.05, 1.18, p));
