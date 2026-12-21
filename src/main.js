@@ -190,6 +190,8 @@ let chosenSyllables = [];
 let muted = false;
 let mood = 'idle';
 let celebrationStarted = 0;
+let finaleStarted = null;
+let finaleHeroStart = null;
 let successCallback = null;
 let burstParticles = [];
 let voiceAvailable = 'speechSynthesis' in window;
@@ -417,16 +419,16 @@ function makeBurst() {
 function finishAdventure() {
   stopSpeech();
   challenge.classList.add('hidden');
-  // Assemble the key, bring it to the chest, turn it, then open the lid.
+  // A short finale: the hero carries the assembled key to the chest.
   keyAssembly.visible = true;
   keyAssembly.scale.setScalar(1.15);
-  keyAssembly.position.set(1.55, 1.15, -2.05);
+  keyAssembly.position.set(-2.2, 1.35, 0.15);
   keyAssembly.rotation.set(0, 0, 0);
   lidPivot.rotation.x = 0;
-  makeBurst();
-  celebration.classList.remove('hidden');
-  hint.textContent = 'A chave abriu o baú! A aventura terminou. Excelente trabalho!';
-  speak('A chave abriu o baú! Missão cumprida! Parabéns, explorador!');
+  finaleHeroStart = hero.position.clone();
+  finaleStarted = clock.getElapsedTime();
+  celebration.classList.add('hidden');
+  hint.textContent = 'A chave está completa! Vamos abrir o baú…';
   mood = 'victory';
 }
 
@@ -453,6 +455,8 @@ $('#restart-btn').addEventListener('click', () => {
   stopSpeech();
   taskIndex = 0;
   introIndex = 0;
+  finaleStarted = null;
+  finaleHeroStart = null;
   locked = false;
   mood = 'idle';
   hero.position.copy(heroBase);
@@ -520,14 +524,31 @@ function animate() {
     }
     return true;
   });
-  if (celebration.classList.contains('hidden') === false && taskIndex >= tasks.length) {
-    const p = Math.min(1, (elapsed - celebrationStarted) / 2.2);
-    keyAssembly.position.x = THREE.MathUtils.lerp(1.55, 2.55, p);
-    keyAssembly.rotation.y = Math.sin(elapsed * 2.4) * 0.08;
+  if (finaleStarted !== null) {
+    const p = Math.min(1, (elapsed - finaleStarted) / 3.4);
+    const travel = Math.min(1, p / 0.68);
+    keyAssembly.position.set(
+      THREE.MathUtils.lerp(-2.2, 2.78, travel),
+      THREE.MathUtils.lerp(1.35, 0.98, travel) + Math.sin(elapsed * 8) * 0.035,
+      THREE.MathUtils.lerp(0.15, -2.62, travel)
+    );
+    hero.position.x = THREE.MathUtils.lerp(finaleHeroStart.x, 2.0, Math.min(1, p / 0.82));
+    hero.position.z = THREE.MathUtils.lerp(finaleHeroStart.z, -1.65, Math.min(1, p / 0.82));
+    if (p > 0.68) {
+      const turn = Math.min(1, (p - 0.68) / 0.16);
+      keyAssembly.rotation.y = turn * Math.PI / 2;
+    }
+    if (p > 0.82) {
+      const open = Math.min(1, (p - 0.82) / 0.18);
+      lidPivot.rotation.x = -1.42 * open;
+      lockPlate.rotation.y = -0.35 * open;
+    }
     if (p >= 1) {
-      keyAssembly.rotation.y = Math.PI / 2;
-      lidPivot.rotation.x = -1.42;
-      lockPlate.rotation.y = -0.35;
+      finaleStarted = null;
+      makeBurst();
+      celebration.classList.remove('hidden');
+      hint.textContent = 'A chave abriu o baú! A aventura terminou. Excelente trabalho!';
+      speak('A chave abriu o baú! Missão cumprida! Parabéns, explorador!');
     }
   }
   camera.lookAt(0, 1.25, -1);
