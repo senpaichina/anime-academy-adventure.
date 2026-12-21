@@ -83,8 +83,11 @@ beach.scale.set(1.65, 1, 0.72);
 const palmGroups = [];
 for (let i = 0; i < 7; i++) {
   const angle = (i / 7) * Math.PI * 2;
-  const x = Math.cos(angle) * 8.6;
-  const z = -1.5 + Math.sin(angle) * 6.1;
+  let x = Math.cos(angle) * 8.6;
+  let z = -1.5 + Math.sin(angle) * 6.1;
+  // Keep the two nearest palms at the outer edges so they never cover the digging scene.
+  if (i === 1) { x = 7.7; z = 3.8; }
+  if (i === 2) { x = -7.7; z = 3.8; }
   const tree = new THREE.Group();
   tree.position.set(x, 0, z);
   scene.add(tree);
@@ -154,6 +157,11 @@ const moundMat = material(0xdcb96f);
 const moundBase = sphere(0.52, moundMat, sandMound, [0, 0.13, 0], [1.35, 0.48, 0.9]);
 const moundTop = sphere(0.34, material(0xe9ca83), sandMound, [0, 0.22, -0.08], [1.1, 0.58, 0.82]);
 sandMound.visible = false;
+const dugSandPile = new THREE.Group();
+scene.add(dugSandPile);
+sphere(0.28, moundMat, dugSandPile, [0, 0.09, 0], [1.35, 0.5, 0.9]);
+sphere(0.18, material(0xe9ca83), dugSandPile, [0.02, 0.15, -0.04], [1.1, 0.58, 0.82]);
+dugSandPile.visible = false;
 
 // Treasure chest with a hinged lid.
 const chest = new THREE.Group();
@@ -170,46 +178,85 @@ box(0.2, 0.25, 0.08, palette.gold, chest, [0, 0.58, 0.48]);
 const lockPlate = box(0.3, 0.34, 0.07, palette.gold, chest, [0, 0.52, 0.51]);
 const lockHole = addMesh(new THREE.CircleGeometry(0.075, 20), material(0x33251d), chest, [0, 0.55, 0.552], false);
 
-// Friendly original pirate explorer. Separate limbs allow visible reactions.
+// Capitão Perna de Pau: an original, detailed storybook pirate with a parrot companion.
 const hero = new THREE.Group();
 scene.add(hero);
 hero.position.set(-1.7, 0, 1.2);
 const body = new THREE.Group();
 hero.add(body);
-const torso = addMesh(new THREE.CapsuleGeometry(0.42, 0.72, 8, 24), palette.red, body, [0, 1.34, 0]);
-const head = sphere(0.47, palette.skin, body, [0, 2.22, 0.02]);
-const hatBrim = cylinder(0.66, 0.66, 0.12, palette.gold, body, [0, 2.62, 0], 32);
-const hatTop = cylinder(0.42, 0.48, 0.42, palette.red, body, [0, 2.88, 0], 24);
-const eyeMat = material(0x20243b, 0.45);
-const eyes = [-0.16, 0.16].map(x => sphere(0.055, eyeMat, body, [x, 2.25, 0.44]));
-const mouth = box(0.15, 0.035, 0.035, eyeMat, body, [0, 2.03, 0.455]);
-const brows = [-0.16, 0.16].map(x => {
-  const brow = box(0.14, 0.035, 0.045, palette.wood, body, [x, 2.34, 0.45]);
-  brow.rotation.z = x < 0 ? 0.12 : -0.12;
-  return brow;
-});
-sphere(0.075, palette.skin, body, [0, 2.13, 0.48], [0.8, 0.65, 0.65]);
-const ears = [-1, 1].map(side => sphere(0.105, palette.skin, body, [side * 0.46, 2.19, 0.02], [0.72, 1, 0.7]));
-// Layered hair tufts, neck scarf, waist sash and boots give the mascot a clearer silhouette.
-for (let i = 0; i < 7; i++) {
-  const a = (i / 7) * Math.PI * 2;
-  sphere(0.16, palette.wood, body, [Math.cos(a) * 0.34, 2.48 + Math.sin(a) * 0.07, Math.sin(a) * 0.28], [1, 0.85, 0.9]);
+
+const pirateBlack = material(0x171d2b, 0.72);
+const pirateRed = material(0x9f2938, 0.72);
+const pirateCream = material(0xf1dfb8, 0.88);
+const pirateLeather = material(0x553321, 0.78);
+const pirateGold = material(0xe9b94e, 0.35, 0.35);
+const pirateMetal = material(0x9aa8b8, 0.32, 0.72);
+const parrotGreen = material(0x19a96b, 0.58);
+const parrotWing = material(0x087b57, 0.62);
+const parrotBlue = material(0x238fca, 0.58);
+const parrotYellow = material(0xffd34d, 0.48);
+const parrotBeak = material(0xff8a28, 0.5);
+
+const torso = addMesh(new THREE.CapsuleGeometry(0.47, 0.72, 10, 32), pirateRed, body, [0, 1.36, 0]);
+const shirt = addMesh(new THREE.CapsuleGeometry(0.37, 0.62, 10, 28), pirateCream, body, [0, 1.38, 0.035]);
+shirt.scale.set(0.82, 0.94, 0.88);
+const coatLeft = box(0.22, 0.88, 0.16, pirateRed, body, [-0.29, 1.22, 0.29]);
+const coatRight = box(0.22, 0.88, 0.16, pirateRed, body, [0.29, 1.22, 0.29]);
+coatLeft.rotation.z = -0.12;
+coatRight.rotation.z = 0.12;
+const head = sphere(0.47, palette.skin, body, [0, 2.25, 0.03], [0.98, 1.04, 0.92]);
+const ears = [-1, 1].map(side => sphere(0.105, palette.skin, body, [side * 0.45, 2.23, 0.02], [0.75, 1, 0.75]));
+const eyeMat = material(0x20243b, 0.4);
+sphere(0.055, eyeMat, body, [0.16, 2.28, 0.445]);
+const eyePatch = sphere(0.13, pirateBlack, body, [-0.16, 2.29, 0.44], [1.12, 1.12, 0.28]);
+const patchStrap = cylinder(0.018, 0.018, 0.9, pirateBlack, body, [0, 2.43, 0.03], 10);
+patchStrap.rotation.z = Math.PI / 2;
+const nose = sphere(0.075, palette.skin, body, [0, 2.12, 0.46], [0.85, 0.72, 0.72]);
+const moustacheL = sphere(0.12, pirateBlack, body, [-0.105, 2.04, 0.45], [1.25, 0.55, 0.55]);
+const moustacheR = sphere(0.12, pirateBlack, body, [0.105, 2.04, 0.45], [1.25, 0.55, 0.55]);
+moustacheL.rotation.z = -0.2;
+moustacheR.rotation.z = 0.2;
+const beard = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.35, 24), pirateBlack);
+beard.position.set(0, 1.91, 0.16);
+body.add(beard);
+
+// Wide, curved-looking tricorn silhouette with raised side points and a skull badge.
+const hatBrim = addMesh(new THREE.TorusGeometry(0.48, 0.12, 12, 40), pirateBlack, body, [0, 2.67, 0]);
+hatBrim.scale.set(1.42, 0.58, 1);
+const hatCrown = sphere(0.43, pirateBlack, body, [0, 2.82, 0], [1.12, 0.65, 0.9]);
+const hatLeft = box(0.42, 0.09, 0.3, pirateBlack, body, [-0.55, 2.66, 0]);
+const hatRight = box(0.42, 0.09, 0.3, pirateBlack, body, [0.55, 2.66, 0]);
+hatLeft.rotation.z = -0.32;
+hatRight.rotation.z = 0.32;
+sphere(0.13, pirateGold, body, [0, 2.75, 0.43]);
+const skull = sphere(0.07, pirateCream, body, [0, 2.76, 0.49], [1, 1.1, 0.35]);
+const skullEyes = [-0.035, 0.035].map(x => sphere(0.018, pirateBlack, body, [x, 2.77, 0.52]));
+for (let i = 0; i < 3; i++) {
+  const bone = box(0.18, 0.025, 0.025, pirateCream, body, [0, 2.69 - i * 0.015, 0.5]);
+  bone.rotation.z = i * 0.45;
 }
-const scarf = box(0.72, 0.16, 0.48, palette.gold, body, [0, 1.82, 0.02]);
-const scarfTail = box(0.16, 0.42, 0.12, palette.gold, body, [0.34, 1.58, -0.04]);
-scarfTail.rotation.z = -0.22;
-const belt = box(0.76, 0.13, 0.48, palette.wood, body, [0, 0.94, 0]);
-box(0.18, 0.17, 0.08, palette.gold, body, [0, 0.94, 0.25]);
-for (const side of [-1, 1]) {
-  const boot = sphere(0.2, palette.wood, body, [side * 0.2, 0.13, 0.12], [1.25, 0.72, 1.45]);
-  boot.rotation.y = side * -0.12;
-}
+
+// Neck scarf, cross-body sash, broad belt and brass buckle.
+const scarf = cylinder(0.28, 0.3, 0.18, pirateRed, body, [0, 1.88, 0]);
+const sash = box(0.16, 1.12, 0.5, pirateGold, body, [0.12, 1.38, 0.25]);
+sash.rotation.z = -0.38;
+const belt = box(0.83, 0.15, 0.5, pirateLeather, body, [0, 0.97, 0]);
+const buckle = box(0.2, 0.2, 0.08, pirateGold, body, [0, 0.97, 0.28]);
+const beltGem = sphere(0.055, pirateBlack, body, [0, 0.97, 0.33]);
+
+// One sturdy boot and one wooden peg leg: the captain's signature silhouette.
+const boot = sphere(0.21, pirateLeather, body, [-0.2, 0.14, 0.16], [1.4, 0.72, 1.55]);
+boot.rotation.y = -0.12;
+const trouserLeg = addMesh(new THREE.CapsuleGeometry(0.16, 0.45, 8, 20), pirateBlack, body, [0.2, 0.39, 0]);
+const pegTop = cylinder(0.13, 0.16, 0.16, pirateLeather, body, [0.2, 0.12, 0.02], 18);
+const peg = addMesh(new THREE.CylinderGeometry(0.075, 0.11, 0.55, 20), pirateLeather, body, [0.2, -0.2, 0.02]);
+const pegFoot = addMesh(new THREE.CylinderGeometry(0.12, 0.17, 0.12, 20), pirateGold, body, [0.2, -0.49, 0.02]);
 
 const arms = [-1, 1].map(side => {
   const pivot = new THREE.Group();
   pivot.position.set(side * 0.43, 1.72, 0);
   body.add(pivot);
-  addMesh(new THREE.CapsuleGeometry(0.13, 0.56, 8, 18), palette.skin, pivot, [side * 0.12, -0.35, 0]);
+  addMesh(new THREE.CapsuleGeometry(0.15, 0.58, 10, 24), pirateRed, pivot, [side * 0.12, -0.35, 0]);
   sphere(0.15, palette.skin, pivot, [side * 0.14, -0.68, 0]);
   return pivot;
 });
@@ -217,20 +264,52 @@ const legs = [-1, 1].map(side => {
   const pivot = new THREE.Group();
   pivot.position.set(side * 0.2, 0.62, 0);
   body.add(pivot);
-  addMesh(new THREE.CapsuleGeometry(0.15, 0.5, 8, 18), palette.blue, pivot, [0, -0.2, 0]);
+  if (side < 0) addMesh(new THREE.CapsuleGeometry(0.15, 0.5, 8, 18), pirateBlack, pivot, [0, -0.2, 0]);
+  else addMesh(new THREE.CylinderGeometry(0.075, 0.11, 0.55, 20), pirateLeather, pivot, [0, -0.38, 0]);
   return pivot;
 });
+
+// A colourful shoulder parrot, with a beak, eye, wings and tail feathers.
+const parrot = new THREE.Group();
+parrot.position.set(-0.55, 1.98, 0.08);
+body.add(parrot);
+sphere(0.23, parrotGreen, parrot, [0, 0.12, 0], [0.82, 1.12, 0.72]);
+sphere(0.17, parrotYellow, parrot, [0.015, 0.36, 0.015], [0.95, 0.9, 0.88]);
+sphere(0.035, eyeMat, parrot, [0.11, 0.39, 0.14]);
+const beak = addMesh(new THREE.ConeGeometry(0.09, 0.2, 5), parrotBeak, parrot, [0.02, 0.28, 0.17]);
+beak.rotation.x = Math.PI / 2;
+for (const side of [-1, 1]) {
+  const wing = sphere(0.16, parrotWing, parrot, [side * 0.17, 0.12, 0.015], [0.55, 1.05, 0.42]);
+  wing.rotation.z = side * -0.25;
+}
+const tailFeathers = [parrotBlue, parrotYellow, parrotRed].map((mat, i) => {
+  const feather = addMesh(new THREE.ConeGeometry(0.055, 0.48, 8), mat, parrot, [(i - 1) * 0.09, -0.18, -0.13]);
+  feather.rotation.x = -0.9;
+  feather.rotation.z = (i - 1) * 0.2;
+  return feather;
+});
+const parrotWing = parrot.children.filter(child => child.geometry?.type === 'SphereGeometry').slice(-2);
+const parrotBaseY = parrot.position.y;
 
 const shovel = new THREE.Group();
 shovel.position.set(0.14, -0.73, 0.06);
 shovel.rotation.z = -0.28;
 arms[1].add(shovel);
-const shovelHandle = cylinder(0.035, 0.045, 0.78, palette.woodLight, shovel, [0, -0.38, 0], 12);
-const shovelBlade = addMesh(new THREE.SphereGeometry(0.19, 20, 12), material(0x9aa8b8, 0.42, 0.55), shovel, [0, -0.79, 0]);
-shovelBlade.scale.set(0.72, 0.95, 0.22);
-const shovelCollar = cylinder(0.06, 0.06, 0.1, palette.wood, shovel, [0, -0.72, 0], 12);
+const shovelHandle = cylinder(0.035, 0.045, 0.92, pirateLeather, shovel, [0, -0.43, 0], 16);
+const shovelGrip = cylinder(0.075, 0.075, 0.22, pirateGold, shovel, [0, 0.05, 0], 16);
+const bladeShape = new THREE.Shape();
+bladeShape.moveTo(-0.11, -0.79);
+bladeShape.quadraticCurveTo(-0.25, -1.02, -0.19, -1.2);
+bladeShape.quadraticCurveTo(0, -1.34, 0.19, -1.2);
+bladeShape.quadraticCurveTo(0.25, -1.02, 0.11, -0.79);
+bladeShape.lineTo(-0.11, -0.79);
+const bladeGeometry = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.055, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 12 });
+const shovelBlade = addMesh(bladeGeometry, pirateMetal, shovel, [0, 0, 0.015]);
+const bladeRidge = box(0.035, 0.38, 0.07, pirateGold, shovel, [0, -1.05, 0.09]);
+const shovelCollar = cylinder(0.07, 0.07, 0.12, pirateLeather, shovel, [0, -0.78, 0], 16);
 shovel.visible = false;
 
+const heroBase = hero.position.clone();
 const heroBase = hero.position.clone();
 
 const clock = new THREE.Clock();
@@ -263,8 +342,8 @@ function updateKeyProgress() {
 }
 
 const intro = [
-  ['CAPITÃO NICO', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
-  ['CAPITÃO NICO', 'Uma tempestade espalhou três peças de uma chave mágica pela ilha. Ainda não sabemos onde estão!'],
+  ['CAPITÃO PERNA DE PAU', 'Olá, explorador! Bem-vindo à Ilha das Palavras!'],
+  ['CAPITÃO PERNA DE PAU', 'Uma tempestade espalhou três peças de uma chave mágica pela ilha. Ainda não sabemos onde estão!'],
   ['CAPITÃO NICO', 'Vamos observar imagens e descobrir as palavras certas. Sempre que acertares duas vezes, vou procurar uma peça da chave. Quando encontrarmos as três, abrimos o baú!']
 ];
 const tasks = [
@@ -509,6 +588,7 @@ function runDigAnimation(callback, piece) {
   hero.userData.startZ = hero.position.z;
   sandMound.position.copy(site);
   sandMound.visible = true;
+  dugSandPile.visible = false;
   sandMound.scale.setScalar(1);
   shovel.visible = true;
   mood = 'dig';
@@ -570,6 +650,7 @@ $('#restart-btn').addEventListener('click', () => {
   finaleHeroStart = null;
   digSequence = null;
   sandMound.visible = false;
+  dugSandPile.visible = false;
   shovel.visible = false;
   locked = false;
   mood = 'idle';
@@ -603,6 +684,9 @@ function animate() {
   const delta = Math.min(clock.getDelta(), 0.04);
   const elapsed = clock.elapsedTime;
   palmGroups.forEach((palm, i) => { palm.rotation.z = Math.sin(elapsed * 1.1 + i) * 0.045; });
+  parrot.position.y = parrotBaseY + Math.sin(elapsed * 4.2) * 0.035;
+  parrot.rotation.z = Math.sin(elapsed * 3.1) * 0.055;
+  if (mood === 'dig') parrot.rotation.y = Math.sin(elapsed * 8) * 0.16;
   hero.position.y = mood === 'cheer' || mood === 'victory' ? Math.abs(Math.sin(elapsed * 8)) * 0.34 : Math.sin(elapsed * 2) * 0.035;
   hero.rotation.y = Math.sin(elapsed * 0.8) * 0.08;
   arms[0].rotation.z = mood === 'cheer' || mood === 'victory' ? Math.sin(elapsed * 10) * 0.75 - 0.8 : mood === 'oops' ? 0.65 : Math.sin(elapsed * 1.8) * 0.08;
@@ -668,6 +752,10 @@ function animate() {
           }
         });
         makeBurst();
+        // Leave a little displaced pile beside the shallow hole while the captain announces the find.
+        dugSandPile.position.copy(d.site).add(new THREE.Vector3(0.72, 0.015, 0.16));
+        dugSandPile.visible = true;
+        sandMound.scale.setScalar(0.28);
         if (muted || !voiceAvailable) {
           d.voiceDone = true;
         } else {
