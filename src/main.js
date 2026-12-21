@@ -870,3 +870,6 @@ function animate() {
 }
 showIntro();
 animate();
+
+// Mark the full game as ready so the HTML fallback stays dormant.
+window.__aaaGameReady = true;
