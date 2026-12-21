@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10172f">
   <meta name="description" content="Uma aventura 3D para associar imagens a palavras.">
   <title>Anime Academy Adventure</title>
-  <link rel="stylesheet" href="./styles.css?v=restored-20261221">
+  <link rel="stylesheet" href="./styles.css?v=full-3d-final-20261221">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -38,95 +38,6 @@
       <div class="bottom-hint" id="bottom-hint">Ouve a história e carrega em continuar.</div>
     </section>
   </main>
-  <script>
-    // Modo de segurança completo: continua a aventura se o módulo 3D não iniciar.
-    (() => {
-      let step = 0;
-      let started = false;
-      const button = document.getElementById('continue-btn');
-      const caption = document.getElementById('scene-caption');
-      const challenge = document.getElementById('challenge');
-      const hint = document.getElementById('bottom-hint');
-      const tasks = [
-        {pic:'🍎',word:'maçã',opts:['mesa','maçã','mala','mota']},
-        {pic:'🦆',word:'pato',opts:['gato','pato','rato','sapo']},
-        {pic:'🌙',word:'lua',opts:['rua','lua','uva','luz']},
-        {pic:'⚽',word:'bola',opts:['bola','bota','cola','mola']},
-        {pic:'🐱',word:'gato',opts:['pato','gato','rato','galo']},
-        {pic:'☀️',word:'sol',opts:['sal','sol','sapo','sino']}
-      ];
-      const intro = [
-        ['CAPITÃO PERNA DE PAU','Olá, explorador! Bem-vindo à Ilha das Palavras!'],
-        ['CAPITÃO PERNA DE PAU','Uma tempestade espalhou três peças de uma chave mágica pela ilha. Vamos encontrá-las!'],
-        ['CAPITÃO PERNA DE PAU','Observa as imagens e escolhe as palavras certas. A aventura começa agora!']
-      ];
-      function render() {
-        if (step >= tasks.length) {
-          challenge.classList.add('hidden');
-          document.getElementById('celebration').classList.remove('hidden');
-          hint.textContent = 'Missão cumprida! Encontraste todas as palavras!';
-          return;
-        }
-        const task=tasks[step];
-        document.getElementById('challenge-tag').textContent='DESAFIO '+(step+1)+' DE '+tasks.length;
-        document.getElementById('challenge-kind').textContent='IMAGEM E PALAVRA';
-        document.getElementById('question').textContent='Que palavra corresponde à imagem?';
-        document.getElementById('picture').textContent=task.pic;
-        document.getElementById('feedback').textContent='';
-        const answers=document.getElementById('answers');
-        answers.replaceChildren();
-        [...task.opts].sort(()=>Math.random()-.5).forEach(word=>{
-          const option=document.createElement('button');
-          option.className='answer'; option.type='button'; option.textContent=word;
-          option.addEventListener('click',()=>{
-            if(option.disabled) return;
-            if(word!==task.word){
-              option.classList.add('wrong');
-              document.getElementById('feedback').textContent='Boa tentativa! Experimenta outra vez.';
-              document.getElementById('fallback-pirate')?.classList.remove('celebrate');
-              return;
-            }
-            [...answers.querySelectorAll('button')].forEach(b=>b.disabled=true);
-            option.classList.add('correct');
-            document.getElementById('feedback').textContent='Muito bem! Acertaste!';
-            document.getElementById('fallback-pirate')?.classList.add('celebrate');
-            step++;
-            window.setTimeout(render,850);
-          });
-          answers.appendChild(option);
-        });
-        document.getElementById('progress-fill').style.width=(step/tasks.length*100)+'%';
-        hint.textContent='Escolhe a palavra certa para continuares a aventura.';
-      }
-      button.addEventListener('click',()=>{
-        if(window.__aaaGameReady) return;
-        if(!started){
-          const speaker=document.getElementById('speaker');
-          const dialogue=document.getElementById('dialogue');
-          let introStep=Number(button.dataset.introStep||0);
-          if(introStep<2){
-            introStep++;
-            button.dataset.introStep=String(introStep);
-            speaker.textContent=intro[introStep][0];
-            dialogue.textContent=intro[introStep][1];
-            button.textContent=introStep===2?'Começar missão ➜':'Continuar ➜';
-          } else {
-            started=true; caption.classList.add('hidden'); challenge.classList.remove('hidden'); render();
-          }
-        }
-      },true);
-      document.getElementById('restart-btn').addEventListener('click',()=>{
-        step=0; started=true;
-        document.getElementById('celebration').classList.add('hidden');
-        challenge.classList.remove('hidden'); render();
-      });
-      // A tiny animated captain keeps the scene alive if WebGL is unavailable.
-      const pirate=document.createElement('div');
-      pirate.id='fallback-pirate'; pirate.className='fallback-pirate';
-      pirate.innerHTML='<span class="pirate-emoji">🏴‍☠️</span><span class="parrot-emoji">🦜</span>';
-      document.getElementById('three-root').appendChild(pirate);
-    })();
-  </script>
-  <script type="module" src="./src/main.js?v=restored-20261221"></script>
+  <script type="module" src="./src/main.js?v=full-3d-final-20261221"></script>
 </body>
 </html>
