@@ -350,6 +350,15 @@ function placeSyllable(value, slotIndex, button, task) {
   chosenSyllables.push(value);
   button.classList.add('correct');
   button.disabled = true;
+
+  // Keep the original four syllable tiles in place throughout the task.
+  // Only fill the matching slot; never rebuild or reshuffle the options.
+  const slot = answers.querySelector(`.syllable-slot[data-slot-index="${slotIndex}"]`);
+  if (slot) {
+    slot.textContent = value;
+    slot.classList.add('filled');
+  }
+
   if (chosenSyllables.length === task.parts.length) {
     completeTask(button, task);
     return;
@@ -357,7 +366,6 @@ function placeSyllable(value, slotIndex, button, task) {
   feedback.textContent = 'Muito bem! Falta só mais uma sílaba.';
   mood = 'cheer';
   speak('Muito bem! Falta só mais uma sílaba.');
-  renderTaskOptions(task);
 }
 function completeTask(button, task) {
   locked = true;
