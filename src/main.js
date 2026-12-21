@@ -26,8 +26,9 @@ scene.background = new THREE.Color(0x82cfee);
 scene.fog = new THREE.Fog(0x82cfee, 19, 46);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-renderer.shadowMap.enabled = true;
+const lowPowerDevice = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 2) <= 2;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPowerDevice ? 1 : 1.5));
+renderer.shadowMap.enabled = !lowPowerDevice;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -220,7 +221,8 @@ function resize() {
   const height = Math.max(1, stage.clientHeight);
   const portrait = width / height < 0.82;
   camera.aspect = width / height;
-  camera.position.set(0, portrait ? 6.5 : 5.2, portrait ? 15.5 : 12.8);
+  camera.fov = portrait ? 56 : 42;
+  camera.position.set(0, portrait ? 7.0 : 5.2, portrait ? 17 : 12.8);
   camera.updateProjectionMatrix();
   renderer.setSize(width, height, false);
 }
