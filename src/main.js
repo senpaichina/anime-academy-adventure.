@@ -242,7 +242,7 @@ const intro = [
 const tasks = [
   { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
     ok: 'Muito bem! A imagem mostra uma maçã!', no: 'Boa tentativa. Olha bem para a imagem e ouve a palavra outra vez.' },
-  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🦆', say: 'pato', opts: ['gato', 'pato', 'rato', 'pato'], correct: 'pato',
+  { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🦆', say: 'pato', opts: ['gato', 'pato', 'rato', 'sapo'], correct: 'pato',
     ok: 'Excelente! A imagem mostra um pato!', no: 'Boa tentativa. Escuta a palavra outra vez e tenta novamente.' },
   { kind: 'IMAGEM E PALAVRA', q: 'Que palavra corresponde à imagem?', pic: '🌙', say: 'lua', opts: ['rua', 'lua', 'uva', 'luz'], correct: 'lua',
     ok: 'Isso mesmo! A imagem mostra a lua!', no: 'Vamos ouvir a palavra completa: lua. Tenta mais uma vez.' },
