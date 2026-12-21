@@ -140,6 +140,19 @@ makeKeyPiece(group => {
 keyAssembly.visible = false;
 keyAssembly.scale.setScalar(0.78);
 
+
+const digSites = [
+  new THREE.Vector3(-2.6, 0, 0.35),
+  new THREE.Vector3(0.1, 0, 1.0),
+  new THREE.Vector3(1.7, 0, -0.2)
+];
+sandMound = new THREE.Group();
+scene.add(sandMound);
+const moundMat = material(0xdcb96f);
+const moundBase = sphere(0.52, moundMat, sandMound, [0, 0.13, 0], [1.35, 0.48, 0.9]);
+const moundTop = sphere(0.34, material(0xe9ca83), sandMound, [0, 0.22, -0.08], [1.1, 0.58, 0.82]);
+sandMound.visible = false;
+
 // Treasure chest with a hinged lid.
 const chest = new THREE.Group();
 scene.add(chest);
@@ -205,6 +218,17 @@ const legs = [-1, 1].map(side => {
   addMesh(new THREE.CapsuleGeometry(0.15, 0.5, 8, 18), palette.blue, pivot, [0, -0.2, 0]);
   return pivot;
 });
+
+const shovel = new THREE.Group();
+shovel.position.set(0.14, -0.73, 0.06);
+shovel.rotation.z = -0.28;
+arms[1].add(shovel);
+const shovelHandle = cylinder(0.035, 0.045, 0.78, palette.woodLight, shovel, [0, -0.38, 0], 12);
+const shovelBlade = addMesh(new THREE.SphereGeometry(0.19, 20, 12), material(0x9aa8b8, 0.42, 0.55), shovel, [0, -0.79, 0]);
+shovelBlade.scale.set(0.72, 0.95, 0.22);
+const shovelCollar = cylinder(0.06, 0.06, 0.1, palette.wood, shovel, [0, -0.72, 0], 12);
+shovel.visible = false;
+
 const heroBase = hero.position.clone();
 
 const clock = new THREE.Clock();
@@ -220,6 +244,8 @@ let pendingAdvanceTimer = null;
 let finaleStarted = null;
 let finaleHeroStart = null;
 let successCallback = null;
+let digSequence = null;
+let sandMound = null;
 let burstParticles = [];
 let voiceAvailable = 'speechSynthesis' in window;
 function updateKeyProgress() {
@@ -442,8 +468,8 @@ function completeTask(button, task) {
     });
     piece.group.scale.setScalar(1.18);
   }
-  hint.textContent = 'Encontrámos uma peça da chave! O Capitão Nico vai buscá-la…';
-  runSuccessAnimation(advance);
+  hint.textContent = 'O Capitão Nico encontrou algo na areia! Está a escavar…';
+  runDigAnimation(advance, piece);
 }
 function chooseAnswer(value, button) {
   if (locked) return;
@@ -463,6 +489,21 @@ function runSuccessAnimation(callback) {
   mood = 'cheer';
   hero.userData.startX = hero.position.x;
   hero.userData.startZ = hero.position.z;
+}
+function runDigAnimation(callback, piece) {
+  const siteIndex = keyParts.indexOf(piece);
+  const site = digSites[siteIndex] || digSites[0];
+  const displayPosition = new THREE.Vector3(-3.55, 1.05, -1.15);
+  const start = clock.getElapsedTime();
+  digSequence = { callback, piece, site, displayPosition, start, phase: 'walk', revealed: false };
+  hero.userData.startX = hero.position.x;
+  hero.userData.startZ = hero.position.z;
+  sandMound.position.copy(site);
+  sandMound.visible = true;
+  sandMound.scale.setScalar(1);
+  shovel.visible = true;
+  mood = 'dig';
+  speak('Vou procurar aqui na areia. Vamos escavar!');
 }
 function makeBurst() {
   for (let i = 0; i < 24; i++) {
@@ -518,6 +559,9 @@ $('#restart-btn').addEventListener('click', () => {
   keyParts.forEach(part => { part.collected = false; });
   finaleStarted = null;
   finaleHeroStart = null;
+  digSequence = null;
+  sandMound.visible = false;
+  shovel.visible = false;
   locked = false;
   mood = 'idle';
   hero.position.copy(heroBase);
@@ -568,7 +612,94 @@ function animate() {
       part.group.position.y = Math.sin(elapsed * 3 + i) * 0.045;
     }
   });
-  if (successCallback) {
+  if (digSequence) {
+    const d = digSequence;
+    const t = elapsed - d.start;
+    const walkEnd = 1.0;
+    const digEnd = 3.15;
+    const revealEnd = 4.35;
+    if (t < walkEnd) {
+      const p = THREE.MathUtils.clamp(t / walkEnd, 0, 1);
+      hero.position.x = THREE.MathUtils.lerp(hero.userData.startX, d.site.x - 0.72, p);
+      hero.position.z = THREE.MathUtils.lerp(hero.userData.startZ, d.site.z + 0.35, p);
+      hero.rotation.y = THREE.MathUtils.lerp(0, -0.42, p);
+      legs[0].rotation.x = Math.sin(t * 13) * 0.42;
+      legs[1].rotation.x = -Math.sin(t * 13) * 0.42;
+      arms[1].rotation.z = -0.45;
+    } else if (t < digEnd) {
+      const swing = Math.sin((t - walkEnd) * 11);
+      hero.position.x = d.site.x - 0.72;
+      hero.position.z = d.site.z + 0.35;
+      hero.rotation.y = -0.42;
+      legs[0].rotation.x = 0;
+      legs[1].rotation.x = 0;
+      arms[1].rotation.z = -0.9 + Math.max(0, swing) * 0.9;
+      hero.position.y = Math.max(0, swing) * 0.045;
+      if (Math.floor((t - walkEnd) * 3.2) !== Math.floor((t - walkEnd - delta) * 3.2)) {
+        for (let i = 0; i < 4; i++) {
+          const dust = addMesh(new THREE.SphereGeometry(0.045, 8, 8), moundMat, scene,
+            [d.site.x + (Math.random() - 0.5) * 0.7, 0.15 + Math.random() * 0.2, d.site.z + (Math.random() - 0.5) * 0.5]);
+          dust.userData.velocity = new THREE.Vector3((Math.random() - 0.5) * 0.8, Math.random() * 1.0, (Math.random() - 0.5) * 0.8);
+          burstParticles.push(dust);
+        }
+      }
+      sandMound.scale.setScalar(1 - 0.18 * Math.max(0, (t - walkEnd) / (digEnd - walkEnd)));
+    } else if (t < revealEnd) {
+      if (!d.revealed) {
+        d.revealed = true;
+        keyAssembly.visible = true;
+        keyAssembly.position.copy(d.site).add(new THREE.Vector3(0, 0.34, -0.15));
+        d.piece.group.visible = true;
+        d.piece.group.scale.setScalar(0.05);
+        d.piece.group.traverse(object => {
+          if (object.isMesh) {
+            object.material = keyGold.clone();
+            object.material.emissive = new THREE.Color(0x8a5a08);
+            object.material.emissiveIntensity = 0.65;
+          }
+        });
+        makeBurst();
+        speak('Encontrei uma peça da chave!');
+      }
+      const p = THREE.MathUtils.clamp((t - digEnd) / (revealEnd - digEnd), 0, 1);
+      d.piece.group.scale.setScalar(THREE.MathUtils.lerp(0.05, 1.18, p));
+      d.piece.group.position.y = p * 0.35 + Math.sin(elapsed * 7) * 0.035;
+      hero.rotation.y = -0.42;
+      arms[1].rotation.z = -1.25;
+      arms[0].rotation.z = -0.8;
+      sandMound.scale.setScalar(Math.max(0.05, 0.82 - p * 0.77));
+    } else {
+      const p = THREE.MathUtils.clamp((t - revealEnd) / 0.8, 0, 1);
+      keyAssembly.position.lerpVectors(
+        d.site.clone().add(new THREE.Vector3(0, 0.34, -0.15)),
+        d.displayPosition,
+        p
+      );
+      hero.position.x = THREE.MathUtils.lerp(d.site.x - 0.72, d.displayPosition.x + 1.15, p);
+      hero.position.z = THREE.MathUtils.lerp(d.site.z + 0.35, d.displayPosition.z + 1.3, p);
+      arms[0].rotation.z = -Math.sin(elapsed * 9) * 0.65 - 0.65;
+      arms[1].rotation.z = Math.sin(elapsed * 9) * 0.65 + 0.65;
+      if (p >= 1) {
+        keyAssembly.position.copy(d.displayPosition);
+        keyAssembly.rotation.set(0, 0, -0.12);
+        d.piece.group.position.y = 0;
+        sandMound.visible = false;
+        shovel.visible = false;
+        hero.position.y = 0;
+        hero.rotation.set(0, 0, 0);
+        arms[0].rotation.set(0, 0, 0);
+        arms[1].rotation.set(0, 0, 0);
+        legs[0].rotation.set(0, 0, 0);
+        legs[1].rotation.set(0, 0, 0);
+        mood = 'idle';
+        const done = d.callback;
+        digSequence = null;
+        done();
+      }
+    }
+  }
+
+  if (successCallback && !digSequence) {
     const progress = Math.min(1, (elapsed - celebrationStarted) / 1.35);
     const targetX = taskIndex === tasks.length - 1 ? -0.7 : -1.7 + (taskIndex + 1) * 0.34;
     hero.position.x = THREE.MathUtils.lerp(hero.userData.startX, targetX, progress);
