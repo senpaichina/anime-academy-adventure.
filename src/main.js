@@ -175,6 +175,7 @@ const clock = new THREE.Clock();
 let introIndex = 0;
 let taskIndex = 0;
 let locked = false;
+let syllablePart = 0;
 let muted = false;
 let mood = 'idle';
 let celebrationStarted = 0;
@@ -190,14 +191,14 @@ const intro = [
 const tasks = [
   { kind: 'LEITURA', q: 'Que palavra corresponde à imagem?', pic: '🍎', say: 'maçã', opts: ['maçã', 'mesa', 'mala', 'mota'], correct: 'maçã',
     ok: 'Muito bem! Encontraste a palavra maçã!', no: 'Boa tentativa. Escuta a palavra outra vez e tenta novamente.' },
-  { kind: 'SÍLABAS', q: 'Escolhe as sílabas que formam PATO.', pic: '🦆', say: 'pato', opts: ['PA · TO', 'PE · TA', 'PO · TU', 'TA · PA'], correct: 'PA · TO',
-    ok: 'Excelente! PA com TO forma PATO!', no: 'Quase! Ouve a palavra inteira: pato. Que sílabas a formam?' },
+  { kind: 'SÍLABAS', q: 'Vamos construir a palavra PATO. Escolhe a primeira sílaba.', pic: '🦆', say: 'pato', parts: [{ label: 'Primeira sílaba', opts: ['PA', 'PE', 'PO'], correct: 'PA' }, { label: 'Agora escolhe a segunda sílaba.', opts: ['TO', 'TA', 'TU'], correct: 'TO' }],
+    ok: 'Excelente! PA com TO forma PATO!', no: 'Boa tentativa! Ouve a palavra inteira: pato. Experimenta outra vez.' },
   { kind: 'LEITURA', q: 'Que palavra está representada na imagem?', pic: '🌙', say: 'lua', opts: ['lata', 'lua', 'lupa', 'lobo'], correct: 'lua',
     ok: 'Isso mesmo! A palavra é LUA!', no: 'Vamos ouvir a palavra completa: lua. Tenta mais uma vez.' },
   { kind: 'MATEMÁTICA', q: 'O capitão encontrou 7 moedas e depois mais 5. Quantas tem?', pic: '🪙', say: 'sete mais cinco são quantas moedas', opts: ['10', '11', '12', '13'], correct: '12',
     ok: 'Doze moedas! A conta está certa!', no: 'Conta comigo: sete mais cinco são doze.' },
-  { kind: 'SÍLABAS', q: 'Que palavra se forma com BO + LA?', pic: '⚽', say: 'bola', opts: ['BOTA', 'BALA', 'BOLA', 'BULE'], correct: 'BOLA',
-    ok: 'Conseguimos! Recuperámos o último cristal!', no: 'Ouve com atenção: BO… LA… BOLA. Tenta outra vez.' }
+  { kind: 'SÍLABAS', q: 'Vamos construir a palavra BOLA. Escolhe a primeira sílaba.', pic: '⚽', say: 'bola', parts: [{ label: 'Primeira sílaba', opts: ['BO', 'BA', 'BU'], correct: 'BO' }, { label: 'Agora escolhe a segunda sílaba.', opts: ['LA', 'LO', 'LE'], correct: 'LA' }],
+    ok: 'Conseguimos! BO com LA forma BOLA!', no: 'Ouve com atenção: bola. Experimenta outra vez.' }
 ];
 
 function speak(text, options = {}) {
@@ -249,16 +250,26 @@ function startTask() {
   renderTask();
 }
 function renderTask() {
-  // Every new question must accept input; the previous correct answer locks its buttons.
   locked = false;
+  syllablePart = 0;
   const task = tasks[taskIndex];
   challengeTag.textContent = 'DESAFIO ' + (taskIndex + 1) + ' DE ' + tasks.length;
   challengeKind.textContent = task.kind;
   question.textContent = task.q;
   picture.textContent = task.pic;
   feedback.textContent = '';
+  renderTaskOptions(task);
+  progressFill.style.width = (taskIndex / tasks.length * 100) + '%';
+  hint.textContent = 'Podes ouvir a palavra outra vez. Depois escolhe a resposta.';
+  speak(task.q);
+}
+function renderTaskOptions(task) {
   answers.replaceChildren();
-  task.opts.forEach(option => {
+  const options = task.parts ? task.parts[syllablePart].opts : task.opts;
+  if (task.parts) question.textContent = syllablePart === 0
+    ? 'Escolhe a primeira sílaba de ' + task.say.toUpperCase() + '.'
+    : 'Muito bem! Agora escolhe a segunda sílaba.';
+  options.forEach(option => {
     const button = document.createElement('button');
     button.className = 'answer';
     button.type = 'button';
@@ -266,20 +277,8 @@ function renderTask() {
     button.addEventListener('click', () => chooseAnswer(option, button));
     answers.appendChild(button);
   });
-  progressFill.style.width = (taskIndex / tasks.length * 100) + '%';
-  hint.textContent = 'Podes ouvir a palavra outra vez. Depois escolhe a resposta.';
-  speak(task.q);
 }
-function chooseAnswer(value, button) {
-  if (locked) return;
-  const task = tasks[taskIndex];
-  if (value !== task.correct) {
-    button.classList.add('wrong');
-    feedback.textContent = task.no;
-    mood = 'oops';
-    speak(task.no);
-    return;
-  }
+function completeTask(button, task) {
   locked = true;
   button.classList.add('correct');
   [...answers.children].forEach(answer => { answer.disabled = true; });
@@ -289,7 +288,6 @@ function chooseAnswer(value, button) {
   crystals[taskIndex].gem.material.emissive.setHex(0x20cbb3);
   crystals[taskIndex].halo.material.opacity = 0.95;
   speak(task.ok);
-  // Hide the question completely so the reward animation is unobstructed.
   challenge.classList.add('hidden');
   hint.textContent = 'Cristal recuperado! Vê a celebração da equipa…';
   runSuccessAnimation(() => {
@@ -303,6 +301,29 @@ function chooseAnswer(value, button) {
       finishAdventure();
     }
   });
+}
+function chooseAnswer(value, button) {
+  if (locked) return;
+  const task = tasks[taskIndex];
+  const expected = task.parts ? task.parts[syllablePart].correct : task.correct;
+  if (value !== expected) {
+    button.classList.add('wrong');
+    feedback.textContent = task.no;
+    mood = 'oops';
+    speak(task.no);
+    return;
+  }
+  if (task.parts && syllablePart === 0) {
+    button.classList.add('correct');
+    [...answers.children].forEach(answer => { answer.disabled = true; });
+    syllablePart = 1;
+    feedback.textContent = 'Boa! Agora falta a segunda sílaba.';
+    mood = 'cheer';
+    speak('Muito bem! Agora escolhe a segunda sílaba.');
+    renderTaskOptions(task);
+    return;
+  }
+  completeTask(button, task);
 }
 function runSuccessAnimation(callback) {
   celebrationStarted = clock.getElapsedTime();
