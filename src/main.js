@@ -40,14 +40,6 @@ const scenes = [
       speaker: "CAPITÃO BUGGY",
       text: "Muito bem, Carlinhos! Esta é a primeira zona que vamos explorar. Estás a ver aquelas palmeiras? São as palmeiras das vogais! Vamos conhecê-las uma a uma!"
     }]
-  },
-  {
-    image: "./file_0000000048b08210bd799fd9a070527c.png",
-    alt: "Carlinhos descobre um papiro mágico que apresenta a primeira pergunta",
-    lines: [{
-      speaker: "CAPITÃO BUGGY",
-      text: "Chegámos ao papiro dos desafios! Cada pergunta vai aparecer aqui. Vamos começar: observa bem a imagem e escolhe a vogal certa!"
-    }]
   }
 ];
 
