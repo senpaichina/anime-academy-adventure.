@@ -37,3 +37,20 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .next-button{width:min(100%,680px);min-height:52px;font-size:15px}
 @media (orientation:landscape){.full-image{height:100%;width:68%;left:16%;object-fit:contain;background:#102c3b}.story-ui{padding:0 5vw 14px}.dialogue-box{min-height:100px;padding:12px 17px}.scene-shade{inset:30% 0 0}}
 @media(max-height:620px){.story-ui{gap:8px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.dialogue-box{min-height:0;padding:11px 15px}.dialogue-heading{font-size:11px}.voice-button{width:32px;height:32px;flex-basis:32px}#story-line{font-size:15px;margin-top:5px}.next-button{min-height:43px}}
+
+/* Primeiro desafio: pergunta e respostas desenhadas por cima do papiro da ilha. */
+.quiz-screen{background:#102c3b;display:flex;align-items:center;justify-content:center}
+.quiz-art{position:relative;width:min(100vw,94dvh);aspect-ratio:1216/1280;max-height:100%;flex:none}
+.quiz-background{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.parchment-quiz{position:absolute;left:38%;top:7%;width:58%;height:48%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4% 4% 2%;color:#653b16;text-align:center}
+.parchment-quiz h2{width:100%;margin:0 0 2%;font-family:Georgia,serif;font-size:clamp(11px,2.7vw,21px);line-height:1.15;font-weight:900;color:#713d13;text-shadow:0 1px 0 #fff0c8}
+.airplane-picture{width:68%;height:27%;object-fit:contain;display:block;margin:0 auto 2%;filter:drop-shadow(0 3px 2px #74420a33)}
+.vowel-options{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;margin-top:1%}
+.vowel-option{min-height:clamp(27px,6.3vw,49px);border:2px solid #a96928;border-radius:12px;background:linear-gradient(#fff0bd,#f3c66e);color:#623a19;font-size:clamp(17px,4vw,27px);font-weight:1000;box-shadow:0 3px 0 #a15e23}
+.vowel-option:active{transform:translateY(2px);box-shadow:0 1px 0 #a15e23}
+.vowel-option:disabled{opacity:.72}
+.vowel-option.correct{background:linear-gradient(#d9f6b6,#8fce64);border-color:#4c8b37;color:#214b1d}
+.vowel-option.wrong{background:linear-gradient(#ffd2b8,#f08a66);border-color:#b94a2d;color:#6b2118}
+.quiz-feedback{min-height:1.25em;margin:4% 0 0;font-size:clamp(10px,2.5vw,17px);font-weight:900;color:#6a3b15}
+@media(min-width:700px){.quiz-art{height:100%;width:auto}.parchment-quiz h2{font-size:clamp(18px,2vw,26px)}.airplane-picture{height:30%}.vowel-option{min-height:52px;font-size:28px}}
+@media(max-height:500px){.quiz-art{height:100%;width:auto}.parchment-quiz{top:6%;height:50%}.parchment-quiz h2{font-size:clamp(10px,2.4vh,16px)}.airplane-picture{height:25%}.vowel-option{min-height:25px;font-size:17px}.quiz-feedback{font-size:11px}}
