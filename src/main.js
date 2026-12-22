@@ -178,6 +178,6 @@ function completeLevel(){
  $('#back-to-menu').textContent=level===3?'VOLTAR ÀS AVENTURAS':'CONTINUAR A AVENTURA';showScreen('complete-screen');
 }
 $('#start-adventure').addEventListener('click',()=>{const n=Math.min(3,Math.max(1,save.currentLevel||1));if(n===1&&!save.completed.includes(1))startStory();else startLevel(n);});
-document.querySelectorAll('.level-card[data-level]').forEach(card=>card.addEventListener('click',()=>{const n=Number(card.dataset.level);if(n===1||save.completed.includes(n-1)){if(n===1&&!save.completed.includes(1))startStory();else startLevel(n);}}));
+document.querySelectorAll('.level-card[data-level]').forEach(card=>card.addEventListener('click',()=>{const n=Number(card.dataset.level);if(n===1||save.completed.includes(n-1)){if(n===1&&!save.completed.includes(1))startStory();else startLevel(n);}else{speak(n===2?'Esta aventura ainda está bloqueada. Primeiro termina O Mapa Perdido!':'Esta aventura ainda está bloqueada. Primeiro termina O Segredo das Sílabas!');card.setAttribute('aria-label',card.querySelector('.level-copy b').textContent+'. Ainda bloqueada.');}}));
 $('#back-to-menu').addEventListener('click',()=>{showScreen('menu-screen');renderLevels();});
 renderLevels();showScreen('menu-screen');
