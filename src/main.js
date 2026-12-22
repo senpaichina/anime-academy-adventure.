@@ -118,8 +118,7 @@ function showLine() {
 }
 
 function isLastLine() {
-  return currentLineScene === scenes.length - 1 &&
-    currentLine === scenes[currentLineScene].lines.length - 1;
+  return currentLine === scenes[currentLineScene].lines.length - 1;
 }
 
 function startAdventure() {
