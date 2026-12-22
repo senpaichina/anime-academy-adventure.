@@ -46,36 +46,31 @@ const scenes = [
   }
 ];
 
-// Cada personagem tem uma voz preferida. Primeiro tentamos vozes reais diferentes
-// em português de Portugal; se o telemóvel só tiver uma, diferenciamos a interpretação.
+// Todas as falas usam Português Europeu. Mantemos a interpretação masculina
+// e distinguimos as personagens com registos masculinos, sem elevar a voz do Carlinhos.
 const voiceStyles = {
-  "NARRADOR": { rate: 0.88, pitch: 0.94, voiceIndex: 0 },
-  "CARLINHOS": { rate: 1.02, pitch: 1.22, voiceIndex: 1 },
-  "CAPITÃO BUGGY": { rate: 0.88, pitch: 0.72, voiceIndex: 2 },
-  "IA": { rate: 0.96, pitch: 1.08, voiceIndex: 1 }
+  "NARRADOR": { rate: 0.90, pitch: 0.88 },
+  "CARLINHOS": { rate: 1.00, pitch: 0.98 },
+  "CAPITÃO BUGGY": { rate: 0.86, pitch: 0.78 },
+  "IA": { rate: 0.94, pitch: 0.92 }
 };
 
 function choosePortugueseVoices() {
   if (!("speechSynthesis" in window)) return;
 
+  // Não aceitar vozes brasileiras nem outras variantes: apenas pt-PT.
   const available = window.speechSynthesis.getVoices();
-  const portuguese = available.filter((voice) => /^pt-PT$/i.test(voice.lang));
-  const otherPortuguese = available.filter(
-    (voice) => /^pt/i.test(voice.lang) && !/^pt-PT$/i.test(voice.lang)
-  );
-  const preferred = [...portuguese, ...otherPortuguese];
+  const europeanPortuguese = available.filter((voice) => /^pt-PT$/i.test(voice.lang));
 
-  // Elimina duplicados e conserva a ordem das vozes portuguesas preferidas.
-  const unique = preferred.filter(
+  // Quando o dispositivo disponibiliza várias vozes PT-PT, distribui-as pelas
+  // personagens. Caso só exista uma, conserva-a e diferencia a interpretação.
+  const unique = europeanPortuguese.filter(
     (voice, index, list) => list.findIndex((item) => item.voiceURI === voice.voiceURI) === index
   );
-
   voicesBySpeaker = {};
-  Object.entries(voiceStyles).forEach(([speaker, style]) => {
-    if (unique.length > 0) {
-      // Quando há poucas vozes, reutilizamos a mais próxima e mudamos a interpretação.
-      voicesBySpeaker[speaker] = unique[Math.min(style.voiceIndex, unique.length - 1)];
-    }
+  const speakers = ["NARRADOR", "CARLINHOS", "CAPITÃO BUGGY", "IA"];
+  speakers.forEach((speaker, index) => {
+    if (unique.length) voicesBySpeaker[speaker] = unique[index % unique.length];
   });
 }
 
