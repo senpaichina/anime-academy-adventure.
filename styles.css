@@ -26,8 +26,8 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .world-arrow{font-size:22px;color:#a86a2b}
 .world-card:active{transform:translateY(2px);box-shadow:0 2px 0 #e1cf9f}
 .story-screen{background:#102c3b}
-.scene-shade{position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(4,20,30,.82) 20%,rgba(4,20,30,.9))}
-.story-ui{position:absolute;left:0;right:0;bottom:0;padding:0 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
+.scene-shade{position:absolute;pointer-events:none;inset:48% 0 0;background:linear-gradient(transparent,rgba(4,20,30,.82) 20%,rgba(4,20,30,.9))}
+.story-ui{position:absolute;z-index:20;pointer-events:auto;left:0;right:0;bottom:0;padding:0 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
 .dialogue-box{width:min(100%,680px);min-height:132px;padding:17px 19px 16px;border:2px solid #f6d895;border-radius:19px;background:rgba(13,43,59,.96);box-shadow:0 8px 26px #0007}
 .dialogue-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#ffd77d;font-size:13px;font-weight:1000;letter-spacing:1.6px}
 .voice-button{width:39px;height:39px;flex:0 0 39px;border:1px solid #f5d28c;border-radius:50%;background:#fff1cf;color:#19394a;font-size:18px}
