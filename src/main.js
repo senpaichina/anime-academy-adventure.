@@ -239,6 +239,8 @@ function chooseAnswer(button) {
         $("#vowel-picture").classList.add("hidden");
         $(".vowel-options").classList.add("hidden");
         $("#map-reward").classList.remove("hidden");
+        $("#map-reward").classList.toggle("second-piece", isConsonants);
+        $("#map-reward").setAttribute("aria-label", isConsonants ? "Segunda parte do mapa do tesouro" : "Primeira parte do mapa do tesouro");
         $("#continue-consonants").classList.toggle("hidden", isConsonants);
         $("#quiz-feedback").textContent = isConsonants
           ? "Excelente! Encontraste a segunda parte do mapa do tesouro!"
