@@ -55,6 +55,51 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 @media(min-width:700px){.quiz-art{height:100%;width:auto}.parchment-quiz h2{font-size:clamp(18px,2vw,26px)}.vowel-picture{font-size:clamp(76px,10vh,112px)}.vowel-option{min-height:52px;font-size:28px}}
 @media(max-height:500px){.quiz-art{height:100%;width:auto}.parchment-quiz{top:5%;height:84%}.parchment-quiz h2{font-size:clamp(10px,2.4vh,16px)}.vowel-picture{height:25%;font-size:clamp(38px,12vh,66px)}.vowel-option{min-height:25px;font-size:17px}.quiz-feedback{font-size:11px}}
 
+/* Ajuste dedicado ao pergaminho das consoantes: tudo fica dentro da zona de papel. */
+.quiz-screen.consonant-mode .parchment-quiz{
+  top:7%;
+  height:78%;
+  padding:3% 5% 0;
+  justify-content:flex-start;
+  gap:0;
+}
+.quiz-screen.consonant-mode .parchment-quiz h2{
+  margin:0 0 1%;
+  font-size:clamp(11px,2.35vw,18px);
+  line-height:1.08;
+}
+.quiz-screen.consonant-mode .vowel-picture{
+  height:23%;
+  min-height:38px;
+  margin:0 auto 1%;
+  font-size:clamp(42px,11vw,76px);
+}
+.quiz-screen.consonant-mode .vowel-options{
+  gap:3%;
+  margin-top:0;
+}
+.quiz-screen.consonant-mode .vowel-option{
+  min-height:clamp(27px,5.3vw,40px);
+  font-size:clamp(16px,3.5vw,24px);
+  border-width:1.5px;
+  border-radius:10px;
+  box-shadow:0 2px 0 #a15e23;
+}
+.quiz-screen.consonant-mode .quiz-feedback{
+  width:100%;
+  min-height:0;
+  margin:2% 0 0;
+  font-size:clamp(9px,1.9vw,13px);
+  line-height:1.1;
+  text-align:center;
+}
+@media(max-aspect-ratio:1/1){
+  .quiz-screen.consonant-mode .parchment-quiz{top:7%;height:78%;padding:3% 5% 0}
+  .quiz-screen.consonant-mode .vowel-picture{height:22%;font-size:clamp(40px,10vw,70px)}
+  .quiz-screen.consonant-mode .vowel-option{min-height:clamp(25px,5vw,36px);font-size:clamp(15px,3.3vw,22px)}
+  .quiz-screen.consonant-mode .quiz-feedback{font-size:clamp(9px,1.8vw,12px);margin-top:1.5%}
+}
+
 
 /* Recompensa: primeira peça do mapa do tesouro. */
 .map-reward{width:88%;height:43%;max-height:150px;margin:2% auto 0;display:grid;place-items:center;filter:drop-shadow(0 5px 3px #74420a55);animation:map-arrive .8s cubic-bezier(.2,.8,.2,1) both}
