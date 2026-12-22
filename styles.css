@@ -25,3 +25,11 @@
 .question-paper.waiting #question-prompt,.question-paper.waiting #question-image,.question-paper.waiting #question-options{opacity:.55}
 .level-card{font:inherit}
 @media(max-width:680px){.game-controls{top:48%;flex-direction:column;gap:6px}.game-controls p{font-size:11px}.game-controls .primary-button{min-height:39px}.scene-shipwreck{left:1%;bottom:12%}}
+
+
+/* Renderização da ilha 3D e personagens */
+.island-3d{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1}
+.scene-caption{z-index:2}
+.map-reward{z-index:3;pointer-events:none}
+.game-controls{z-index:4}
+.question-paper{z-index:5}
