@@ -12,3 +12,16 @@
 .complete-screen{display:grid;place-items:center;padding:20px;background:linear-gradient(#80cfe0,#e6d39c)}.completion-card{width:min(520px,100%);padding:28px;border:2px solid #fff0c8;border-radius:26px;background:#fff9e8;color:#4b3b2b;text-align:center;box-shadow:0 15px 35px #26445135}.completion-trophy{font-size:66px}.completion-card h2{font-size:clamp(25px,5vw,36px);line-height:1.05;margin:7px 0 12px}.completion-card>p:not(.eyebrow){font-weight:700;color:#765b3c}.completion-card .primary-button{width:100%}
 @media(max-width:680px){.menu-screen{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;padding:20px 17px 12px;gap:2px}.menu-heading{align-self:end;text-align:center}.menu-heading h1{font-size:clamp(39px,11vw,57px)}.menu-subtitle{margin:7px 0 0;font-size:13px}.hero-art{grid-row:2;width:min(66vw,260px);max-height:27vh}.hero-art svg{max-height:27vh}.menu-actions{grid-row:3;align-self:start;gap:12px;max-width:520px;justify-self:center}.primary-button{min-height:49px;padding:11px 16px}.level-panel{padding:10px}.level-card{min-height:48px}.menu-footer{font-size:10px;margin-top:3px}.story-screen{gap:11px;padding:14px}.story-art{height:39vh}.story-dialogue{padding:11px}.speaker-avatar{flex-basis:45px;height:45px}.question-paper{padding:13px}.question-image{min-height:56px;font-size:45px}.answer-option{min-height:43px}.island-scene{inset:0 0 48% 0}.palm{transform:scale(.75);transform-origin:bottom}.palm-two{transform:scale(.8);transform-origin:bottom}}
 @media(max-height:700px) and (min-width:681px){.menu-screen{padding:15px 28px}.hero-art svg{max-height:38vh}.menu-heading h1{font-size:48px}.level-panel{padding:9px}.level-card{min-height:45px}}
+
+/* Nova camada de aventura: palmeiras, naufrágio e pergaminho */
+.game-controls{position:absolute;z-index:3;top:52%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(640px,calc(100% - 24px));justify-content:center}
+.game-controls p{margin:0;padding:9px 13px;border-radius:20px;background:#16445bdc;color:#fff;font-weight:800;font-size:12px;text-align:center}
+.game-controls .primary-button{min-height:42px;padding:8px 14px;white-space:nowrap;font-size:11px}
+.scene-shipwreck{position:absolute;left:5%;bottom:14%;font-size:clamp(54px,9vw,100px);transform:rotate(-16deg);filter:drop-shadow(0 7px 3px #4c453766)}
+.map-reward{position:absolute;left:50%;bottom:19%;font-size:48px;opacity:0;transform:translate(-50%,25px) scale(.5);transition:.5s}
+.map-reward.visible{opacity:1;transform:translate(-50%,0) scale(1.2)}
+.palm.shaking{animation:palmshake .55s ease-in-out}
+@keyframes palmshake{0%,100%{rotate:0deg}20%{rotate:-9deg}45%{rotate:8deg}70%{rotate:-5deg}}
+.question-paper.waiting #question-prompt,.question-paper.waiting #question-image,.question-paper.waiting #question-options{opacity:.55}
+.level-card{font:inherit}
+@media(max-width:680px){.game-controls{top:48%;flex-direction:column;gap:6px}.game-controls p{font-size:11px}.game-controls .primary-button{min-height:39px}.scene-shipwreck{left:1%;bottom:12%}}
