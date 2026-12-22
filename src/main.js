@@ -2,6 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const menu = $("#menu-screen");
 const levelsScreen = $("#levels-screen");
 const storyScreen = $("#story-screen");
+const quizScreen = $("#quiz-screen");
 const sceneImage = $("#scene-image");
 const speakerName = $("#speaker-name");
 const storyLine = $("#story-line");
@@ -10,6 +11,7 @@ const nextButton = $("#story-next");
 let currentLine = 0;
 let currentLineScene = 0;
 let portugueseVoice = null;
+let quizAnswered = false;
 
 const scenes = [
   {
@@ -34,16 +36,13 @@ const scenes = [
   {
     image: "./file_00000000e5b081f4a4440b0246d80872.png",
     alt: "Capitão Buggy apresenta a ilha e as cinco palmeiras das vogais",
-    lines: [
-      {
-        speaker: "CAPITÃO BUGGY",
-        text: "Muito bem, Carlinhos! Esta é a primeira zona que vamos explorar. Estás a ver aquelas palmeiras? São as palmeiras das vogais! Vamos conhecê-las uma a uma!"
-      }
-    ]
+    lines: [{
+      speaker: "CAPITÃO BUGGY",
+      text: "Muito bem, Carlinhos! Esta é a primeira zona que vamos explorar. Estás a ver aquelas palmeiras? São as palmeiras das vogais! Vamos conhecê-las uma a uma!"
+    }]
   }
 ];
 
-// Pré-carrega as imagens para que a última cena (palmeiras das vogais) esteja pronta.
 scenes.forEach((scene) => {
   const preload = new Image();
   preload.src = scene.image;
@@ -81,7 +80,7 @@ function showLine() {
   const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? "TERMINAR　➜" : "CONTINUAR　➜";
+  nextButton.textContent = isLastLine() ? "COMEÇAR DESAFIO　➜" : "CONTINUAR　➜";
   speak(line.text);
 }
 
@@ -93,6 +92,7 @@ function isLastLine() {
 function startAdventure() {
   currentLineScene = 0;
   currentLine = 0;
+  quizScreen.classList.add("hidden");
   menu.classList.add("hidden");
   levelsScreen.classList.add("hidden");
   storyScreen.classList.remove("hidden");
@@ -107,6 +107,18 @@ function showScene() {
   showLine();
 }
 
+function showQuiz() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  storyScreen.classList.add("hidden");
+  quizScreen.classList.remove("hidden");
+  quizAnswered = false;
+  $("#quiz-feedback").textContent = "Escolhe a vogal certa!";
+  document.querySelectorAll(".vowel-option").forEach((button) => {
+    button.disabled = false;
+    button.classList.remove("correct", "wrong");
+  });
+}
+
 function advance() {
   const scene = scenes[currentLineScene];
   if (currentLine < scene.lines.length - 1) {
@@ -119,9 +131,24 @@ function advance() {
     showScene();
     return;
   }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  storyScreen.classList.add("hidden");
-  menu.classList.remove("hidden");
+  showQuiz();
+}
+
+function chooseVowel(button) {
+  if (quizAnswered) return;
+  const isCorrect = button.dataset.vowel === "A";
+  if (isCorrect) {
+    quizAnswered = true;
+    button.classList.add("correct");
+    document.querySelectorAll(".vowel-option").forEach((option) => option.disabled = true);
+    $("#quiz-feedback").textContent = "Muito bem! Avião começa pela vogal A!";
+    speak("Muito bem! Avião começa pela vogal A!");
+  } else {
+    button.classList.add("wrong");
+    $("#quiz-feedback").textContent = "Quase! Ouve com atenção e tenta outra vez.";
+    speak("Quase! Tenta outra vez.");
+    window.setTimeout(() => button.classList.remove("wrong"), 650);
+  }
 }
 
 $("#start-adventure").addEventListener("click", startAdventure);
@@ -138,6 +165,9 @@ nextButton.addEventListener("click", advance);
 $("#replay-voice").addEventListener("click", () => {
   const line = scenes[currentLineScene].lines[currentLine];
   speak(line.text);
+});
+document.querySelectorAll(".vowel-option").forEach((button) => {
+  button.addEventListener("click", () => chooseVowel(button));
 });
 
 document.addEventListener("visibilitychange", () => {
