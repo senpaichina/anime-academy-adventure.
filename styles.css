@@ -131,3 +131,7 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
  .syllable-row{min-height:24px;padding:1px 5px}
  .lesson-start{min-height:28px}
 }
+
+.map-piece-two{display:none}
+.map-reward.second-piece .map-piece-one{display:none}
+.map-reward.second-piece .map-piece-two{display:block}
