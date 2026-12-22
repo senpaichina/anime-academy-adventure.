@@ -167,10 +167,10 @@ function renderConsonantQuestion() {
   $("#vowel-picture").classList.remove("hidden");
   $(".vowel-options").classList.remove("hidden");
   $("#map-reward").classList.add("hidden");
-  $("#quiz-question").textContent = "Que consoante começa esta palavra?";
+  $("#quiz-question").textContent = "Que consoante inicia a palavra?";
   $("#vowel-picture").textContent = question.emoji;
   $("#vowel-picture").setAttribute("aria-label", "Imagem para descobrir a palavra");
-  $("#quiz-feedback").textContent = "Ouve a palavra e escolhe a primeira consoante!";
+  $("#quiz-feedback").textContent = "Ouve a palavra e escolhe a consoante inicial.";
   const buttons = [...document.querySelectorAll(".vowel-option")];
   buttons.forEach((button, index) => {
     button.dataset.answer = question.choices[index];
@@ -186,6 +186,7 @@ function showQuiz(stage = "vowels") {
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
   quizStage = stage;
+  quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   currentQuestionIndex = 0;
   if (stage === "consonants") renderConsonantQuestion(); else renderVowelQuestion();
 }
