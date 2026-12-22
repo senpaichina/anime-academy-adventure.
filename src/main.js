@@ -120,6 +120,9 @@ function showScene() {
 function renderVowelQuestion() {
   const question = vowelQuestions[currentQuestionIndex];
   quizAnswered = false;
+  $("#vowel-picture").classList.remove("hidden");
+  $(".vowel-options").classList.remove("hidden");
+  $("#map-reward").classList.add("hidden");
   $("#quiz-question").textContent = "Que vogal começa esta palavra?";
   $("#vowel-picture").textContent = question.emoji;
   $("#vowel-picture").setAttribute("aria-label", question.word);
