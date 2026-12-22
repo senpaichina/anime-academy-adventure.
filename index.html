@@ -10,10 +10,22 @@
 <body>
   <main id="app">
     <section id="menu-screen" class="screen menu-screen">
-      <img class="full-image menu-image" src="./file_0000000065348210ad5c329177a6eb2b.png" alt="Carlinhos pronto para a aventura">
-      <div class="menu-shade"></div>
-      <div class="menu-actions">
-        <button id="start-adventure" class="action-button">JOGAR</button>
+      <div class="menu-art">
+        <img class="menu-image" src="./file_0000000065348210ad5c329177a6eb2b.png" alt="Menu As Aventuras do Carlinhos">
+        <button id="start-adventure" class="image-hotspot play-hotspot" aria-label="Jogar"></button>
+        <button id="open-levels" class="image-hotspot levels-hotspot" aria-label="Níveis"></button>
+      </div>
+    </section>
+
+    <section id="levels-screen" class="screen levels-screen hidden">
+      <div class="levels-panel">
+        <button id="levels-back" class="back-button" aria-label="Voltar">←</button>
+        <h1>ESCOLHE A TUA AVENTURA</h1>
+        <button id="buggy-world" class="world-card">
+          <span class="world-number">1</span>
+          <span class="world-copy"><strong>O Tesouro do Capitão Buggy</strong><small>As cinco vogais</small></span>
+          <span class="world-arrow">▶</span>
+        </button>
       </div>
     </section>
 
