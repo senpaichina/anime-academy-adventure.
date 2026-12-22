@@ -37,9 +37,8 @@ const scenes = [
     lines: [
       {
         speaker: "CAPITÃO BUGGY",
-        text: "HAHAHAHA! Sabes, Carlinhos, há muito tempo escondi um tesouro nesta ilha! Mas tenho um pequeno problema... já não me lembro onde o escondi! Esta ilha é enorme e está cheia de segredos. Preciso da tua ajuda para encontrar o meu tesouro!"
-      },
-      { speaker: "CARLINHOS", text: "Um tesouro?! Claro que te vou ajudar! Vamos encontrá-lo!" }
+        text: "Muito bem, Carlinhos! Esta é a primeira zona que vamos explorar. Estás a ver aquelas palmeiras? São as palmeiras das vogais! Vamos conhecê-las uma a uma!"
+      }
     ]
   }
 ];
