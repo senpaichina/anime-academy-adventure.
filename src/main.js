@@ -42,11 +42,11 @@ const scenes = [
     }]
   },
   {
-    image: "./cena5_buggy_palmeiras.png",
-    alt: "Capitão Buggy aponta as cinco palmeiras das vogais enquanto Carlinhos observa",
+    image: "./file_0000000048b08210bd799fd9a070527c.png",
+    alt: "Carlinhos descobre um papiro mágico que apresenta a primeira pergunta",
     lines: [{
       speaker: "CAPITÃO BUGGY",
-      text: "Muito bem, Carlinhos! Estas são as cinco vogais: A, E, I, O e U. Vamos começar a descobri-las!"
+      text: "Chegámos ao papiro dos desafios! Cada pergunta vai aparecer aqui. Vamos começar: observa bem a imagem e escolhe a vogal certa!"
     }]
   }
 ];
