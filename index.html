@@ -3,57 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#123c56">
-  <title>O Tesouro do Capitão Perna de Pau</title>
+  <meta name="theme-color" content="#183c52">
+  <title>As Aventuras do Carlinhos</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
   </script>
 </head>
 <body>
-  <main id="game">
-    <div id="world" aria-label="Ilha tropical em 3D"></div>
-    <header class="hud">
-      <div class="brand"><span class="brand-icon">☠</span><span>AVENTURA DO TESOURO</span></div>
-      <div class="progress-area">
-        <div class="progress-label"><span id="stage-label">A ilha misteriosa</span><span id="count-label">0 / 9</span></div>
-        <div class="progress-track"><div id="progress-fill"></div></div>
+  <main id="app">
+    <section id="menu-screen" class="screen menu-screen">
+      <div class="menu-sky"></div>
+      <header class="menu-heading">
+        <p class="eyebrow">UM MUNDO DE DESCOBERTAS</p>
+        <h1>As Aventuras<br><span>do Carlinhos</span></h1>
+        <p class="menu-subtitle">Grandes aventuras para pequenos exploradores.</p>
+      </header>
+      <div class="hero-art" aria-label="Carlinhos com armadura de cartão">
+        <svg viewBox="0 0 430 390" role="img" aria-label="Rapaz loiro de olhos azuis com armadura, espada, escudo e capacete feitos de cartão">
+          <ellipse cx="220" cy="359" rx="135" ry="19" fill="#163e4b" opacity=".17"/>
+          <path d="M75 310 Q40 260 65 205 L105 183 L145 206 L137 330Z" fill="#b8793e" stroke="#714629" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M83 226 L133 210 L132 291 L80 304Z" fill="#d9a36b" stroke="#8b592f" stroke-width="7"/>
+          <path d="M80 239 L131 223 M79 267 L132 251 M78 292 L132 277" stroke="#9c6739" stroke-width="5"/>
+          <path d="M100 210 L122 185 L147 204 L130 227Z" fill="#edc58b" stroke="#8b592f" stroke-width="6"/>
+          <path d="M167 203 Q215 179 267 203 L291 306 Q222 333 148 306Z" fill="#c98b4d" stroke="#714629" stroke-width="9"/>
+          <path d="M173 222 L211 234 L205 312 L153 302Z M224 234 L264 220 L285 302 L222 312Z" fill="#dca76d" stroke="#8b592f" stroke-width="5"/>
+          <path d="M210 235 L218 312 M173 258 L267 258 M165 287 L278 287" stroke="#9c6739" stroke-width="5"/>
+          <path d="M166 300 L204 312 L196 354 L154 354Z M225 312 L264 300 L278 354 L236 354Z" fill="#9a6034" stroke="#714629" stroke-width="7"/>
+          <path d="M147 350 L198 350 L205 369 L139 369Z M234 350 L280 350 L292 369 L229 369Z" fill="#68452e"/>
+          <path d="M160 214 Q134 237 128 284 L151 294 L178 239Z" fill="#e7b77d" stroke="#714629" stroke-width="7"/>
+          <path d="M267 214 Q294 230 303 271 L280 287 L253 237Z" fill="#e7b77d" stroke="#714629" stroke-width="7"/>
+          <path d="M121 271 L112 180 L128 128 L145 170 L139 275Z" fill="#b8793e" stroke="#714629" stroke-width="7"/>
+          <path d="M113 178 L125 160 L137 177 L129 196Z" fill="#e4bd85"/>
+          <path d="M293 268 L324 244 L339 257 L311 287Z" fill="#e9b978" stroke="#714629" stroke-width="6"/>
+          <path d="M334 257 L365 88" stroke="#8b9291" stroke-width="12" stroke-linecap="round"/>
+          <path d="M365 88 L377 50 L385 92Z" fill="#d8e3e1" stroke="#77878a" stroke-width="4"/>
+          <path d="M321 264 L350 274 L343 315 L310 303Z" fill="#d6a267" stroke="#714629" stroke-width="6"/>
+          <path d="M307 278 L352 289 L347 309 L304 298Z" fill="#f1d29a" stroke="#8b592f" stroke-width="4"/>
+          <path d="M184 128 Q220 95 255 128 L265 203 Q221 224 174 202Z" fill="#e9bc86" stroke="#714629" stroke-width="7"/>
+          <path d="M181 143 Q220 112 258 143 L251 171 L188 171Z" fill="#e3b57c"/>
+          <ellipse cx="218" cy="141" rx="49" ry="54" fill="#f2c99d" stroke="#a96f43" stroke-width="5"/>
+          <path d="M171 133 Q170 78 219 78 Q264 81 265 134 Q242 111 226 109 Q204 127 171 133Z" fill="#e8c34f" stroke="#a77c2c" stroke-width="5"/>
+          <path d="M175 110 Q193 63 237 77 Q255 85 260 110 Q230 95 205 103Z" fill="#f4d36a"/>
+          <path d="M169 137 L164 183 L185 168 L187 136Z M267 137 L273 183 L252 168 L250 136Z" fill="#c88a4b" stroke="#714629" stroke-width="5"/>
+          <ellipse cx="201" cy="147" rx="7" ry="10" fill="#fff"/><ellipse cx="237" cy="147" rx="7" ry="10" fill="#fff"/>
+          <circle cx="203" cy="148" r="4.5" fill="#4a91c6"/><circle cx="239" cy="148" r="4.5" fill="#4a91c6"/>
+          <path d="M207 177 Q220 188 235 176" fill="none" stroke="#9b5948" stroke-width="4" stroke-linecap="round"/>
+          <path d="M172 125 Q220 95 266 125 L260 145 Q219 121 179 147Z" fill="#b8793e" stroke="#714629" stroke-width="6"/>
+          <path d="M182 119 L258 119" stroke="#e9c58f" stroke-width="7"/>
+          <path d="M192 202 L219 216 L246 202" fill="none" stroke="#f4dfb6" stroke-width="7"/>
+          <path d="M146 207 L165 193 L182 212 L167 237Z" fill="#c98b4d" stroke="#714629" stroke-width="6"/>
+          <path d="M251 211 L272 192 L291 213 L274 239Z" fill="#c98b4d" stroke="#714629" stroke-width="6"/>
+        </svg>
       </div>
-    </header>
+      <div class="menu-actions">
+        <button id="start-adventure" class="primary-button">COMEÇAR A AVENTURA <span>➜</span></button>
+        <div class="level-panel">
+          <div class="level-panel-title"><span>AS MINHAS AVENTURAS</span><span id="progress-summary">0 / 3 concluídas</span></div>
+          <div class="level-list">
+            <button class="level-card unlocked" data-level="1"><span class="level-number">1</span><span class="level-copy"><b>O Mapa Perdido</b><small>As cinco vogais</small></span><span class="level-state">▶</span></button>
+            <div class="level-card locked" data-level="2"><span class="level-number">2</span><span class="level-copy"><b>O Segredo das Sílabas</b><small>M, P, D e F</small></span><span class="level-state">🔒</span></div>
+            <div class="level-card locked" data-level="3"><span class="level-number">3</span><span class="level-copy"><b>As Primeiras Palavras</b><small>Juntar letras e sílabas</small></span><span class="level-state">🔒</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="menu-footer">A aventura fica guardada neste dispositivo.</p>
+    </section>
 
-    <section id="story" class="story-card">
-      <div class="story-avatar">🏴‍☠️</div>
-      <div class="story-copy">
-        <span class="eyebrow">CAPITÃO PERNA DE PAU</span>
-        <p id="story-text">Ahoy, marinheiro! Sou o Capitão Perna de Pau. A tempestade espalhou o meu mapa pela ilha. Ajuda-me a encontrar as duas partes e a descobrir o tesouro!</p>
-        <button id="start-button" class="main-button">COMEÇAR A AVENTURA <span>➜</span></button>
+    <section id="story-screen" class="screen story-screen hidden">
+      <div class="story-topline"><span>AVENTURA 1</span><span>O MAPA PERDIDO</span></div>
+      <div id="story-art" class="story-art"></div>
+      <div class="story-dialogue">
+        <div id="speaker-avatar" class="speaker-avatar">🏴‍☠️</div>
+        <div><p id="speaker-name" class="speaker-name">CAPITÃO BUGGY</p><p id="story-line" class="story-line"></p></div>
+      </div>
+      <button id="story-next" class="primary-button">CONTINUAR <span>➜</span></button>
+    </section>
+
+    <section id="game-screen" class="screen game-screen hidden">
+      <div class="island-scene">
+        <div class="sea"></div><div class="island-ground"></div>
+        <div class="palm palm-one"><i></i><b></b><b></b><b></b></div>
+        <div class="palm palm-two"><i></i><b></b><b></b><b></b></div>
+        <div class="little-boy">🧒</div><div class="little-pirate">🏴‍☠️</div>
+        <div class="scene-caption">ILHA DO MAPA PERDIDO</div>
+      </div>
+      <div class="question-paper">
+        <div class="paper-top">✦ DESAFIO DAS VOGAIS ✦ <span id="question-count">1 / 5</span></div>
+        <h2 id="question-prompt">Qual é a primeira vogal desta imagem?</h2>
+        <div id="question-image" class="question-image"></div>
+        <div id="question-options" class="question-options"></div>
+        <p id="question-feedback" class="question-feedback">Escolhe a resposta certa!</p>
       </div>
     </section>
 
-    <section id="question-card" class="question-card hidden" aria-live="polite">
-      <div class="question-top"><span id="question-number">PERGUNTA 1 DE 9</span><span class="treasure-mini">🗺️ <b id="map-count">0/2</b></span></div>
-      <h1>Que vogal começa esta palavra?</h1>
-      <div class="picture-frame"><div id="question-picture" class="question-picture">🍎</div></div>
-      <div id="answers" class="answers"></div>
-      <p id="feedback" class="feedback" aria-live="polite">Escolhe a palavra certa!</p>
+    <section id="complete-screen" class="screen complete-screen hidden">
+      <div class="completion-card"><div class="completion-trophy">🗺️</div><p class="eyebrow">NÍVEL CONCLUÍDO</p><h2>Encontrámos o primeiro pedaço do mapa!</h2><p>O Capitão Buggy vai guardar esta descoberta. A próxima aventura fica desbloqueada!</p><button id="back-to-menu" class="primary-button">VOLTAR ÀS AVENTURAS</button></div>
     </section>
-
-    <section id="map-panel" class="map-panel hidden">
-      <div class="map-title">MAPA DO TESOURO</div>
-      <div class="map-pieces"><div id="map-left" class="map-piece">?</div><div id="map-right" class="map-piece">?</div></div>
-    </section>
-
-    <section id="ending" class="ending hidden">
-      <div class="ending-card">
-        <div class="ending-icon">🏆</div>
-        <span class="eyebrow">MISSÃO CUMPRIDA!</span>
-        <h2>O tesouro é teu!</h2>
-        <p>Conseguiste ajudar o Capitão Perna de Pau a encontrar o tesouro. És um verdadeiro explorador!</p>
-        <button id="restart-button" class="main-button">JOGAR OUTRA VEZ ↻</button>
-      </div>
-    </section>
-    <div id="toast" class="toast hidden"></div>
-    <div class="scene-hint">🌴 Explora a ilha e encontra o mapa!</div>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
