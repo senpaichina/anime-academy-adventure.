@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#123c56">
+<title>Missão das Sílabas — Capitão Perna de Pau</title>
+<style>
+:root{--navy:#123c56;--blue:#1c6680;--sand:#f5e6bd;--gold:#f4c65e;--ink:#17354a;--green:#24845a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#8ed5df 0 42%,#e8d39b 42% 100%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:12px}
+#game{width:min(760px,100%);min-height:calc(100vh - 24px);position:relative;overflow:hidden;border:4px solid #fff8df;border-radius:26px;background:linear-gradient(180deg,#b6eaf0 0 36%,#f5dfaa 36% 100%);box-shadow:0 12px 35px #17465b35;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--navy);font-weight:900;font-size:13px;letter-spacing:.07em}
+.pill{background:#ffffffc9;border-radius:99px;padding:8px 12px}
+.hero{display:flex;align-items:center;gap:12px;margin:15px 0;background:#fff9e8;border:2px solid #fff;border-radius:20px;padding:12px;box-shadow:0 5px 0 #d9c18c}
+.pirate{font-size:58px;line-height:1}.hero h1{font-size:clamp(20px,5vw,29px);margin:0 0 4px;color:var(--navy)}.hero p{margin:0;font-size:14px;line-height:1.35}
+.progress{height:10px;background:#ffffffa8;border-radius:99px;overflow:hidden;margin:12px 2px}.bar{height:100%;width:0;background:linear-gradient(90deg,#2c9b6b,#b3d85b);transition:width .25s}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.tab{border:2px solid #fff;background:#ffffffa8;border-radius:13px;padding:11px 6px;font-weight:900;color:var(--navy);font-size:14px}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{background:#fffaf0;border:3px solid white;border-radius:22px;padding:16px;box-shadow:0 6px 0 #d9c18c;text-align:center}
+.kicker{font-size:11px;letter-spacing:.1em;font-weight:900;color:#8a6c34}.prompt{font-size:clamp(19px,5vw,25px);font-weight:900;margin:8px 0 12px;color:var(--navy)}
+.big{font-size:clamp(40px,12vw,66px);font-weight:1000;letter-spacing:.08em;color:#d17a28;line-height:1.2;margin:8px}
+.picture{font-size:76px;line-height:1.25;margin:5px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.option{border:2px solid #d9e3df;background:#fff;border-radius:15px;padding:15px 8px;font-size:clamp(21px,6vw,29px);font-weight:1000;color:var(--navy);box-shadow:0 3px 0 #d9e3df;min-height:62px}
+.option:active{transform:translateY(2px);box-shadow:none}.option:disabled{opacity:.7}
+.option.good{border-color:#2b9b68;background:#e4f7eb;color:#17603e}.option.bad{border-color:#d97c66;background:#fff0eb}
+.feedback{min-height:26px;font-weight:800;margin:12px 0 2px}.feedback.good{color:#208052}.feedback.bad{color:#b54b37}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.treasure{font-size:14px;font-weight:900;background:#ffffffb8;border-radius:12px;padding:9px 12px}
+.next,.start{border:0;border-radius:14px;background:var(--navy);color:#fff;font-size:15px;font-weight:900;padding:13px 18px;box-shadow:0 4px 0 #092b40}.next:disabled{opacity:.35}
+.intro{position:absolute;inset:0;background:#123c56eF;z-index:5;display:grid;place-items:center;padding:20px}.intro-card{background:#fff8e6;border-radius:24px;padding:24px;text-align:center;max-width:430px;border:4px solid white}.intro-card .pirate{font-size:76px}.intro-card h2{color:var(--navy);margin:8px}.intro-card p{line-height:1.5}.start{width:100%;margin-top:12px}
+.hidden{display:none!important}.reward{font-size:36px;margin:5px}.foot{font-size:11px;text-align:center;margin:12px 0 2px;color:#52717a}
+@media(min-width:600px){#game{padding:20px}.hero{padding:16px}.panel{padding:22px}.option{min-height:72px}}
+</style>
+</head>
+<body>
+<main id="game">
+ <div class="top"><span class="pill">🏴‍☠️ AVENTURA DAS SÍLABAS</span><span class="pill" id="count">0 / 6</span></div>
+ <div class="hero"><div class="pirate">🏴‍☠️</div><div><h1>O tesouro das palavras</h1><p id="story">Ajuda o Capitão Perna de Pau a descobrir os sons e encontrar as palavras escondidas!</p></div></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="tabs"><button class="tab active" id="tabA">A · Descobrir sílabas</button><button class="tab" id="tabB">B · Encontrar palavras</button></div>
+ <section class="panel">
+  <div class="kicker" id="kicker">DESAFIO A · SÍLABAS</div>
+  <div class="prompt" id="prompt">Qual é a sílaba MA?</div>
+  <div id="visual" class="big">MA</div>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback" aria-live="polite">Escolhe uma resposta!</div>
+  <div class="bottom"><div class="treasure" id="treasure">🗺️ Pistas: 0 / 2</div><button class="next" id="next" disabled>Continuar ➜</button></div>
+ </section>
+ <div class="foot">Ouve a missão no início. As perguntas e opções são para descobrir com os olhos!</div>
+ <div class="intro" id="intro"><div class="intro-card"><div class="pirate">🏴‍☠️🦜</div><h2>Ahoy, marinheiro!</h2><p>Perdi as pistas do meu tesouro! Primeiro vamos juntar letras para descobrir sílabas. Depois vamos usar essas sílabas para encontrar palavras. Estás pronto para a aventura?</p><button class="start" id="start">COMEÇAR A MISSÃO</button></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const syllables=[
+ {q:"Qual é a sílaba MA?",v:"MA",a:["MA","PA","MI","MO"]},
+ {q:"Encontra a sílaba PE.",v:"PE",a:["ME","PA","PE","PI"]},
+ {q:"Qual destas é MU?",v:"MU",a:["MO","MU","PU","MA"]},
+ {q:"Encontra a sílaba PI.",v:"PI",a:["PA","MI","PI","PU"]},
+ {q:"Qual é a sílaba PO?",v:"PO",a:["PU","MO","PA","PO"]},
+ {q:"Encontra a sílaba ME.",v:"ME",a:["PE","ME","MA","MI"]}
+];
+const words=[
+ {q:"Que palavra corresponde à imagem?",v:"MAPA",pic:"🗺️",a:["MAPA","PATO","MALA","PIPA"]},
+ {q:"Que palavra corresponde à imagem?",v:"PATO",pic:"🦆",a:["PIPA","PATO","MAPA","MOTO"]},
+ {q:"Que palavra corresponde à imagem?",v:"MALA",pic:"🧳",a:["MALA","PATO","PIPA","MAPA"]},
+ {q:"Que palavra corresponde à imagem?",v:"PIPA",pic:"🪁",a:["MAPA","MALA","PIPA","PATO"]},
+ {q:"Que palavra corresponde à imagem?",v:"MOTO",pic:"🏍️",a:["PATO","MOTO","MALA","MAPA"]},
+ {q:"Que palavra corresponde à imagem?",v:"PAPA",pic:"👨‍🍳",a:["PAPA","PIPA","PATO","MAPA"]}
+];
+let mode="A",index=0,correct=0,locked=false,started=false;
+function setMode(m){mode=m;index=0;correct=0;locked=false;$("tabA").classList.toggle("active",m==="A");$("tabB").classList.toggle("active",m==="B");render()}
+function render(){
+ const data=(mode==="A"?syllables:words)[index%6];
+ $("kicker").textContent=mode==="A"?"DESAFIO A · SÍLABAS":"DESAFIO B · PALAVRAS";
+ $("prompt").textContent=data.q;$("visual").textContent=mode==="A"?data.v:data.pic;
+ $("visual").classList.toggle("picture",mode==="B");$("visual").classList.toggle("big",mode==="A");
+ $("feedback").textContent="Escolhe uma resposta!";$("feedback").className="feedback";$("next").disabled=true;
+ $("options").innerHTML="";locked=false;
+ data.a.forEach(choice=>{const b=document.createElement("button");b.className="option";b.textContent=choice;b.addEventListener("click",()=>choose(choice,b,data.v));$("options").appendChild(b)});
+ $("count").textContent=index+" / 6";$("bar").style.width=(index/6*100)+"%";
+ $("treasure").textContent="🗺️ Pistas: "+Math.floor(correct/3)+" / 2";
+}
+function choose(choice,button,answer){
+ if(locked)return;locked=true;
+ [...$("options").children].forEach(b=>{b.disabled=true;if(b.textContent===answer)b.classList.add("good")});
+ if(choice===answer){correct++;$("feedback").textContent="Muito bem! Descobriste a resposta!";$("feedback").classList.add("good");if(correct%3===0){$("story").textContent="Excelente! O capitão encontrou uma pista do tesouro! 🗺️"}}
+ else{button.classList.add("bad");$("feedback").textContent="Quase! A resposta certa está assinalada. Vamos aprender e continuar.";$("feedback").classList.add("bad")}
+ $("next").disabled=false;
+}
+function next(){
+ if(!locked)return;index++;
+ if(index>=6){$("prompt").textContent="Missão concluída!";$("visual").textContent="🏆";$("options").innerHTML="";$("feedback").textContent="Muito bem, explorador!";$("feedback").className="feedback good";$("next").textContent="Recomeçar ↻";$("next").disabled=false;$("next").onclick=()=>{index=0;correct=0;$("next").textContent="Continuar ➜";$("next").onclick=next;render()};$("bar").style.width="100%";$("count").textContent="6 / 6";$("treasure").textContent="🏆 Tesouro encontrado!";return}
+ render();
+}
+$("next").onclick=next;$("tabA").onclick=()=>setMode("A");$("tabB").onclick=()=>setMode("B");
+$("start").onclick=()=>{if(!started){started=true;try{const u=new SpeechSynthesisUtterance("Ahoy, marinheiro! Sou o Capitão Perna de Pau. Perdi as pistas do meu tesouro. Primeiro vamos juntar letras para descobrir sílabas. Depois vamos usar essas sílabas para encontrar palavras. Ajuda-me nesta aventura!");u.lang="pt-PT";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}$("intro").classList.add("hidden")};
+render();
+</script>
+</body></html>
