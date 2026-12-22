@@ -18,7 +18,6 @@
         <button id="open-levels" class="image-hotspot levels-hotspot" aria-label="Níveis"></button>
       </div>
     </section>
-
     <section id="levels-screen" class="screen levels-screen hidden">
       <div class="levels-panel">
         <button id="levels-back" class="back-button" aria-label="Voltar">←</button>
@@ -30,7 +29,6 @@
         </button>
       </div>
     </section>
-
     <section id="story-screen" class="screen story-screen hidden" aria-live="polite">
       <img id="scene-image" class="full-image" src="./carlinhos_encontra_navio.png" alt="">
       <div class="scene-shade"></div>
@@ -45,16 +43,15 @@
         <button id="story-next" type="button" class="action-button next-button">CONTINUAR　➜</button>
       </div>
     </section>
-
     <section id="quiz-screen" class="screen quiz-screen hidden" aria-live="polite">
       <div class="quiz-art">
         <img class="quiz-background" src="./file_0000000048b08210bd799fd9a070527c.png" alt="Carlinhos diante de um papiro mágico na ilha">
         <div class="parchment-quiz">
-          <h2>Com que vogal começa a palavra AVIÃO?</h2>
-          <img class="airplane-picture" src="./aviao-vogal.svg" alt="Um avião">
+          <h2 id="quiz-question">Que vogal começa esta palavra?</h2>
+          <div id="vowel-picture" class="vowel-picture" role="img" aria-label="Avião">✈️</div>
           <div class="vowel-options" aria-label="Escolhe uma vogal">
-            <button class="vowel-option" data-vowel="A">A</button>
             <button class="vowel-option" data-vowel="E">E</button>
+            <button class="vowel-option" data-vowel="A">A</button>
             <button class="vowel-option" data-vowel="I">I</button>
             <button class="vowel-option" data-vowel="O">O</button>
           </div>
@@ -63,6 +60,6 @@
       </div>
     </section>
   </main>
-  <script type="module" src="./src/main.js?v=20261222-8"></script>
+  <script type="module" src="./src/main.js?v=20261222-9"></script>
 </body>
 </html>
