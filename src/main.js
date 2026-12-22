@@ -1,5 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const menu = $("#menu-screen");
+const levelsScreen = $("#levels-screen");
 const storyScreen = $("#story-screen");
 const sceneImage = $("#scene-image");
 const speakerName = $("#speaker-name");
@@ -7,6 +8,7 @@ const storyLine = $("#story-line");
 const nextButton = $("#story-next");
 
 let currentLine = 0;
+let currentLineScene = 0;
 let portugueseVoice = null;
 
 const scenes = [
@@ -70,15 +72,13 @@ if ("speechSynthesis" in window) {
 }
 
 function showLine() {
-  const scene = scenes[currentLineScene];
-  const line = scene.lines[currentLine];
+  const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
   nextButton.textContent = isLastLine() ? "TERMINAR　➜" : "CONTINUAR　➜";
   speak(line.text);
 }
 
-let currentLineScene = 0;
 function isLastLine() {
   return currentLineScene === scenes.length - 1 &&
     currentLine === scenes[currentLineScene].lines.length - 1;
@@ -88,6 +88,7 @@ function startAdventure() {
   currentLineScene = 0;
   currentLine = 0;
   menu.classList.add("hidden");
+  levelsScreen.classList.add("hidden");
   storyScreen.classList.remove("hidden");
   showScene();
 }
@@ -118,6 +119,15 @@ function advance() {
 }
 
 $("#start-adventure").addEventListener("click", startAdventure);
+$("#open-levels").addEventListener("click", () => {
+  menu.classList.add("hidden");
+  levelsScreen.classList.remove("hidden");
+});
+$("#levels-back").addEventListener("click", () => {
+  levelsScreen.classList.add("hidden");
+  menu.classList.remove("hidden");
+});
+$("#buggy-world").addEventListener("click", startAdventure);
 nextButton.addEventListener("click", advance);
 $("#replay-voice").addEventListener("click", () => {
   const line = scenes[currentLineScene].lines[currentLine];
