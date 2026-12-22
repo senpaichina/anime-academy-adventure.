@@ -84,9 +84,6 @@ function completeLevelOne(){
  save.completed=[...new Set([...(save.completed||[]),1])];save.currentLevel=2;persist();showScreen('complete-screen');
 }
 $('#start-adventure').addEventListener('click',startStory);
-document.querySelectorAll('.level-card.unlocked').forEach(card=>card.addEventListener('click',()=>{
- if(Number(card.dataset.level)===1)startStory();
-}));
 document.querySelectorAll('.level-card').forEach(card=>card.addEventListener('click',()=>{
  if(card.classList.contains('unlocked')&&Number(card.dataset.level)===1)startStory();
 }));
