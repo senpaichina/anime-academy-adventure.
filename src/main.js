@@ -73,6 +73,14 @@ const scenes = [
       speaker: "NARRADOR",
       text: "O próximo desafio está neste pergaminho. Observa cada imagem, ouve a palavra e escolhe a consoante inicial!"
     }]
+  },
+  {
+    image: "./file_00000000d18081f49b5df83de0a4103b.png",
+    alt: "Carlinhos entrega o mapa completo ao Capitão Buggy",
+    lines: [{
+      speaker: "CAPITÃO BUGGY",
+      text: "É o mapa do meu tesouro e só precisamos de seguir o mapa para o encontrar!"
+    }]
   }
 ];
 
@@ -240,7 +248,8 @@ function chooseAnswer(button) {
         $("#map-reward").classList.remove("hidden");
         $("#map-reward").classList.toggle("second-piece", isConsonants);
         $("#map-reward").setAttribute("aria-label", isConsonants ? "Segunda parte do mapa do tesouro" : "Primeira parte do mapa do tesouro");
-        $("#continue-consonants").classList.toggle("hidden", isConsonants);
+        $("#continue-consonants").classList.remove("hidden");
+        $("#continue-consonants").textContent = isConsonants ? "VER O MAPA COMPLETO ➜" : "CONTINUAR PARA AS CONSOANTES ➜";
         $("#quiz-feedback").textContent = isConsonants
           ? "Excelente! Encontraste a segunda parte do mapa do tesouro!"
           : "Muito bem! Encontraste a primeira parte do mapa!";
@@ -277,7 +286,7 @@ $("#continue-consonants").addEventListener("click", () => {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   quizScreen.classList.add("hidden");
   storyScreen.classList.remove("hidden");
-  currentLineScene = 3;
+  currentLineScene = quizStage === "consonants" ? 5 : 3;
   currentLine = 0;
   showScene();
 });
