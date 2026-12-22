@@ -268,14 +268,7 @@ $("#continue-consonants").addEventListener("click", () => {
   $("#quiz-feedback").textContent = "";
   speak("Agora vamos aprender cinco consoantes. Carrega em cada linha para ouvires as sílabas.");
 });
-document.querySelectorAll(".syllable-row").forEach((button) => {
-  button.addEventListener("click", () => speak(button.dataset.sound));
-});
-$("#start-consonant-quiz").addEventListener("click", () => {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  currentQuestionIndex = 0;
-  renderConsonantQuestion();
-});
+
 
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && "speechSynthesis" in window) {
