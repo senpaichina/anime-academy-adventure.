@@ -7,6 +7,7 @@
   <title>As Aventuras do Carlinhos</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="preload" as="image" href="./file_00000000e5b081f4a4440b0246d80872.png">
+  <link rel="preload" as="image" href="./file_0000000048b08210bd799fd9a070527c.png">
 </head>
 <body>
   <main id="app">
@@ -44,7 +45,24 @@
         <button id="story-next" class="action-button next-button">CONTINUAR　➜</button>
       </div>
     </section>
+
+    <section id="quiz-screen" class="screen quiz-screen hidden" aria-live="polite">
+      <div class="quiz-art">
+        <img class="quiz-background" src="./file_0000000048b08210bd799fd9a070527c.png" alt="Carlinhos diante de um papiro mágico na ilha">
+        <div class="parchment-quiz">
+          <h2>Por que vogal começa a palavra avião?</h2>
+          <img class="airplane-picture" src="./aviao-vogal.svg" alt="Um avião">
+          <div class="vowel-options" aria-label="Escolhe uma vogal">
+            <button class="vowel-option" data-vowel="A">A</button>
+            <button class="vowel-option" data-vowel="E">E</button>
+            <button class="vowel-option" data-vowel="I">I</button>
+            <button class="vowel-option" data-vowel="O">O</button>
+          </div>
+          <p id="quiz-feedback" class="quiz-feedback" aria-live="polite">Escolhe a vogal certa!</p>
+        </div>
+      </div>
+    </section>
   </main>
-  <script type="module" src="./src/main.js?v=20261222-3"></script>
+  <script type="module" src="./src/main.js?v=20261222-4"></script>
 </body>
 </html>
