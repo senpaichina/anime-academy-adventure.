@@ -12,6 +12,15 @@ let currentLine = 0;
 let currentLineScene = 0;
 let portugueseVoice = null;
 let quizAnswered = false;
+let currentQuestionIndex = 0;
+
+const vowelQuestions = [
+  { vowel: "A", emoji: "✈️", word: "avião", choices: ["E", "A", "I", "O"] },
+  { vowel: "E", emoji: "🐘", word: "elefante", choices: ["U", "E", "A", "O"] },
+  { vowel: "I", emoji: "🏝️", word: "ilha", choices: ["I", "O", "U", "E"] },
+  { vowel: "O", emoji: "🥚", word: "ovo", choices: ["A", "O", "U", "I"] },
+  { vowel: "U", emoji: "🍇", word: "uvas", choices: ["O", "U", "A", "E"] }
+];
 
 const scenes = [
   {
@@ -108,16 +117,28 @@ function showScene() {
   showLine();
 }
 
+function renderVowelQuestion() {
+  const question = vowelQuestions[currentQuestionIndex];
+  quizAnswered = false;
+  $("#quiz-question").textContent = "Que vogal começa esta palavra?";
+  $("#vowel-picture").textContent = question.emoji;
+  $("#vowel-picture").setAttribute("aria-label", question.word);
+  $("#quiz-feedback").textContent = "Escolhe a vogal certa!";
+  const buttons = [...document.querySelectorAll(".vowel-option")];
+  buttons.forEach((button, index) => {
+    button.dataset.vowel = question.choices[index];
+    button.textContent = question.choices[index];
+    button.disabled = false;
+    button.classList.remove("correct", "wrong");
+  });
+}
+
 function showQuiz() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
-  quizAnswered = false;
-  $("#quiz-feedback").textContent = "Escolhe a vogal certa!";
-  document.querySelectorAll(".vowel-option").forEach((button) => {
-    button.disabled = false;
-    button.classList.remove("correct", "wrong");
-  });
+  currentQuestionIndex = 0;
+  renderVowelQuestion();
 }
 
 function advance() {
@@ -137,13 +158,28 @@ function advance() {
 
 function chooseVowel(button) {
   if (quizAnswered) return;
-  const isCorrect = button.dataset.vowel === "A";
+  const question = vowelQuestions[currentQuestionIndex];
+  const isCorrect = button.dataset.vowel === question.vowel;
   if (isCorrect) {
     quizAnswered = true;
     button.classList.add("correct");
     document.querySelectorAll(".vowel-option").forEach((option) => option.disabled = true);
-    $("#quiz-feedback").textContent = "Muito bem! Avião começa pela vogal A!";
-    speak("Muito bem! Avião começa pela vogal A!");
+    const message = `Muito bem! ${question.word.charAt(0).toUpperCase() + question.word.slice(1)} começa pela vogal ${question.vowel}!`;
+    $("#quiz-feedback").textContent = message;
+    speak(message);
+    window.setTimeout(() => {
+      if (currentQuestionIndex < vowelQuestions.length - 1) {
+        currentQuestionIndex += 1;
+        renderVowelQuestion();
+      } else {
+        $("#quiz-question").textContent = "Conseguiste descobrir todas as vogais!";
+        $("#vowel-picture").textContent = "🌟";
+        $("#vowel-picture").setAttribute("aria-label", "Estrela");
+        $("#quiz-feedback").textContent = "Parabéns! As cinco vogais estão completas!";
+        speak("Parabéns! Descobriste as cinco vogais!");
+        document.querySelectorAll(".vowel-option").forEach((option) => option.disabled = true);
+      }
+    }, 1400);
   } else {
     button.classList.add("wrong");
     $("#quiz-feedback").textContent = "Quase! Ouve com atenção e tenta outra vez.";
