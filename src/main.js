@@ -25,7 +25,7 @@ function makeCharacter(kind){
 }
 function makePalm(){
  const g=new THREE.Group(), trunk=addMesh(g,new THREE.CylinderGeometry(.13,.22,2.7,7),makeMaterial(0x986039),0,1.25,0);trunk.rotation.z=-.12;
- for(let i=0;i<7;i++){const leaf=addMesh(g,new THREE.ConeGeometry(.16,2.1,5),makeMaterial(i%2?0x287b43:0x3c9850),0,2.65,0);leaf.rotation.z=Math.PI/2;leaf.rotation.y=i*Math.PI*2/7;leaf.position.x=Math.cos(i*Math.PI*2/7)*.78;leaf.position.z=Math.sin(i*Math.PI*2/7)*.78;leaf.rotation.x=Math.sin(i*Math.PI*2/7)*.35;g.userData.leaves??=[];g.userData.leaves.push(leaf);}
+ for(let i=0;i<7;i++){const leaf=addMesh(g,new THREE.ConeGeometry(.16,2.1,5),makeMaterial(i%2?0x287b43:0x3c9850),0,2.65,0);leaf.rotation.z=Math.PI/2;leaf.rotation.y=i*Math.PI*2/7;leaf.position.x=Math.cos(i*Math.PI*2/7)*.78;leaf.position.z=Math.sin(i*Math.PI*2/7)*.78;leaf.rotation.x=Math.sin(i*Math.PI*2/7)*.35;g.userData.leaves = g.userData.leaves || [];g.userData.leaves.push(leaf);}
  for(let i=0;i<3;i++){const fruit=addMesh(g,new THREE.SphereGeometry(.12,8,6),makeMaterial(0x6a8738),Math.cos(i*2.1)*.25,2.45,Math.sin(i*2.1)*.25);g.add(fruit);}
  return g;
 }
@@ -77,12 +77,12 @@ function chooseVoice(){if(!('speechSynthesis'in window))return;const vs=speechSy
 if('speechSynthesis'in window){chooseVoice();speechSynthesis.addEventListener('voiceschanged',chooseVoice);}
 function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.88;u.pitch=1.02;if(ptVoice)u.voice=ptVoice;speechSynthesis.speak(u);}
 const story=[
- {kind:'wreck',speaker:'NARRADOR',avatar:'🌊',text:'Uma tempestade levou o navio do Capitão Buggy até esta ilha. O mapa do tesouro desapareceu no mar!'},
- {kind:'beach',speaker:'CAPITÃO BUGGY',avatar:'🏴‍☠️',text:'Olá, Carlinhos! Preciso de ajuda para encontrar o meu mapa. Será que me ajudas?'},
+ {kind:'wreck',speaker:'NARRADOR',avatar:'🌊',text:'Uma tempestade enorme apanhou o navio do Capitão Perna de Pau. As ondas atiraram o navio contra as rochas e todos foram parar a esta ilha. Mas o mapa do tesouro desapareceu no mar!'},
+ {kind:'beach',speaker:'CAPITÃO PERNA DE PAU',avatar:'🏴‍☠️',text:'Olá, Carlinhos! Preciso de ajuda para encontrar o meu mapa. Será que me ajudas?'},
  {kind:'beach',speaker:'CARLINHOS',avatar:'🧒',text:'Claro que sim! Vamos explorar a ilha e procurar as pistas!'}
 ];
 let storyStep=0;
-function drawStory(kind){const a=$('#story-art');a.className='story-art '+(kind==='wreck'?'shipwreck':'beach');a.innerHTML=kind==='wreck'?'<div class="wreck-ship">⛵</div><div class="wreck-caption">O NAUFRÁGIO DO CAPITÃO BUGGY</div>':'<div class="wreck-caption">CARLINHOS ENCONTRA O CAPITÃO BUGGY</div>';}
+function drawStory(kind){const a=$('#story-art');a.className='story-art '+(kind==='wreck'?'shipwreck':'beach');a.innerHTML=kind==='wreck'?'<img class="story-illustration" src="./assets/shipwreck.svg" alt="O navio pirata naufraga junto a uma ilha tropical"><div class="wreck-caption">O NAUFRÁGIO DO CAPITÃO PERNA DE PAU</div>':'<div class="wreck-caption">CARLINHOS ENCONTRA O CAPITÃO PERNA DE PAU</div>';}
 function showStory(){const s=story[storyStep];drawStory(s.kind);$('#speaker-name').textContent=s.speaker;$('#speaker-avatar').textContent=s.avatar;$('#story-line').textContent=s.text;$('#story-next').textContent=storyStep===2?'EXPLORAR A ILHA ➜':'CONTINUAR ➜';if(storyStep===0||storyStep===1)speak(s.text);}
 function startStory(){storyStep=0;showScreen('story-screen');showStory();}
 $('#story-next').addEventListener('click',()=>{if(storyStep<2){storyStep++;showStory();}else{if('speechSynthesis'in window)speechSynthesis.cancel();startLevel(1);}});
@@ -112,7 +112,7 @@ function completeLevel(){
  const h=$('.completion-card h2'),p=$('.completion-card>p:not(.eyebrow)'),t=$('.completion-trophy');
  t.textContent=level===1?'🗺️':level===2?'🧩':'🏆';
  h.textContent=level===1?'Encontrámos a primeira parte do mapa!':level===2?'Encontrámos a segunda parte do mapa!':'O mapa está completo! O tesouro é nosso!';
- p.textContent=level===1?'O Capitão Buggy vai guardar esta pista. O segredo das sílabas já está desbloqueado!':level===2?'As duas partes do mapa estão juntas. Falta descobrir as primeiras palavras!':'Parabéns, explorador! O tesouro foi encontrado e a aventura concluída!';
+ p.textContent=level===1?'O Capitão Perna de Pau vai guardar esta pista. O segredo das sílabas já está desbloqueado!':level===2?'As duas partes do mapa estão juntas. Falta descobrir as primeiras palavras!':'Parabéns, explorador! O tesouro foi encontrado e a aventura concluída!';
  $('#back-to-menu').textContent=level===3?'VOLTAR ÀS AVENTURAS':'CONTINUAR A AVENTURA';showScreen('complete-screen');
 }
 $('#start-adventure').addEventListener('click',()=>{const n=Math.min(3,Math.max(1,save.currentLevel||1));if(n===1&&!save.completed.includes(1))startStory();else startLevel(n);});
