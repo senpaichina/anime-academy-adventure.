@@ -53,7 +53,7 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .vowel-option.wrong{background:linear-gradient(#ffd2b8,#f08a66);border-color:#b94a2d;color:#6b2118}
 .quiz-feedback{min-height:1.25em;margin:4% 0 0;font-size:clamp(10px,2.5vw,17px);font-weight:900;color:#6a3b15}
 @media(min-width:700px){.quiz-art{height:100%;width:auto}.parchment-quiz h2{font-size:clamp(18px,2vw,26px)}.vowel-picture{font-size:clamp(76px,10vh,112px)}.vowel-option{min-height:52px;font-size:28px}}
-@media(max-height:500px){.quiz-art{height:100%;width:auto}.parchment-quiz{top:6%;height:50%}.parchment-quiz h2{font-size:clamp(10px,2.4vh,16px)}.vowel-picture{height:25%;font-size:clamp(38px,12vh,66px)}.vowel-option{min-height:25px;font-size:17px}.quiz-feedback{font-size:11px}}
+@media(max-height:500px){.quiz-art{height:100%;width:auto}.parchment-quiz{top:5%;height:84%}.parchment-quiz h2{font-size:clamp(10px,2.4vh,16px)}.vowel-picture{height:25%;font-size:clamp(38px,12vh,66px)}.vowel-option{min-height:25px;font-size:17px}.quiz-feedback{font-size:11px}}
 
 
 /* Recompensa: primeira peça do mapa do tesouro. */
