@@ -40,6 +40,14 @@ const scenes = [
       speaker: "CAPITÃO BUGGY",
       text: "Muito bem, Carlinhos! Esta é a primeira zona que vamos explorar. Estás a ver aquelas palmeiras? São as palmeiras das vogais! Vamos conhecê-las uma a uma!"
     }]
+  },
+  {
+    image: "./cena5_buggy_palmeiras.png",
+    alt: "Capitão Buggy aponta as cinco palmeiras das vogais enquanto Carlinhos observa",
+    lines: [{
+      speaker: "CAPITÃO BUGGY",
+      text: "Muito bem, Carlinhos! Estas são as cinco vogais: A, E, I, O e U. Vamos começar a descobri-las!"
+    }]
   }
 ];
 
@@ -80,7 +88,7 @@ function showLine() {
   const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? "COMEÇAR DESAFIO　➜" : "CONTINUAR　➜";
+  nextButton.textContent = isLastLine() ? (currentLineScene === scenes.length - 1 ? "VER PRIMEIRA PERGUNTA　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
   speak(line.text);
 }
 
@@ -103,6 +111,7 @@ function showScene() {
   const scene = scenes[currentLineScene];
   sceneImage.src = scene.image;
   sceneImage.alt = scene.alt;
+  storyScreen.style.setProperty("--scene-bg", `url("${scene.image}")`);
   currentLine = 0;
   showLine();
 }
