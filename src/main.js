@@ -13,7 +13,15 @@ let currentLineScene = 0;
 let portugueseVoice = null;
 let quizAnswered = false;
 let currentQuestionIndex = 0;
+let quizStage = 'vowels';
 
+const vowelQuestions = [
+  { vowel: "A", emoji: "✈️", word: "avião", choices: ["E", "A", "I", "O"] },
+  { vowel: "E", emoji: "🐘", word: "elefante", choices: ["U", "E", "A", "O"] },
+  { vowel: "I", emoji: "🏝️", word: "ilha", choices: ["I", "O", "U", "E"] },
+  { vowel: "O", emoji: "🥚", word: "ovo", choices: ["A", "O", "U", "I"] },
+  { vowel: "U", emoji: "🍇", word: "uvas", choices: ["O", "U", "A", "E"] }
+];
 const consonantQuestions = [
   { consonant: "M", emoji: "🐒", word: "macaco", choices: ["M", "P", "S", "T"] },
   { consonant: "P", emoji: "🦆", word: "pato", choices: ["S", "T", "P", "M"] },
@@ -117,6 +125,27 @@ function showScene() {
   showLine();
 }
 
+function renderVowelQuestion() {
+  const question = vowelQuestions[currentQuestionIndex];
+  quizAnswered = false;
+  $("#consonant-lesson").classList.add("hidden");
+  $("#quiz-question").classList.remove("hidden");
+  $("#vowel-picture").classList.remove("hidden");
+  $(".vowel-options").classList.remove("hidden");
+  $("#map-reward").classList.add("hidden");
+  $("#continue-consonants").classList.add("hidden");
+  $("#quiz-question").textContent = "Que vogal começa esta palavra?";
+  $("#vowel-picture").textContent = question.emoji;
+  $("#vowel-picture").setAttribute("aria-label", question.word);
+  $("#quiz-feedback").textContent = "Escolhe a vogal certa!";
+  const buttons = [...document.querySelectorAll(".vowel-option")];
+  buttons.forEach((button, index) => {
+    button.dataset.answer = question.choices[index];
+    button.textContent = question.choices[index];
+    button.disabled = false;
+    button.classList.remove("correct", "wrong");
+  });
+}
 function renderConsonantQuestion() {
   const question = consonantQuestions[currentQuestionIndex];
   quizAnswered = false;
@@ -127,11 +156,11 @@ function renderConsonantQuestion() {
   $("#map-reward").classList.add("hidden");
   $("#quiz-question").textContent = "Que consoante começa esta palavra?";
   $("#vowel-picture").textContent = question.emoji;
-  $("#vowel-picture").setAttribute("aria-label", "Imagem para adivinhar a palavra");
+  $("#vowel-picture").setAttribute("aria-label", "Imagem para descobrir a palavra");
   $("#quiz-feedback").textContent = "Ouve a palavra e escolhe a primeira consoante!";
   const buttons = [...document.querySelectorAll(".vowel-option")];
   buttons.forEach((button, index) => {
-    button.dataset.vowel = question.choices[index];
+    button.dataset.answer = question.choices[index];
     button.textContent = question.choices[index];
     button.disabled = false;
     button.classList.remove("correct", "wrong");
@@ -143,14 +172,9 @@ function showQuiz() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
+  quizStage = "vowels";
   currentQuestionIndex = 0;
-  $("#consonant-lesson").classList.remove("hidden");
-  $("#quiz-question").classList.add("hidden");
-  $("#vowel-picture").classList.add("hidden");
-  $(".vowel-options").classList.add("hidden");
-  $("#map-reward").classList.add("hidden");
-  $("#quiz-feedback").textContent = "";
-  speak("Agora vamos aprender cinco consoantes. Carrega em cada linha para ouvires as sílabas.");
+  renderVowelQuestion();
 }
 
 function advance() {
@@ -168,28 +192,35 @@ function advance() {
   showQuiz();
 }
 
-function chooseConsonant(button) {
+function chooseAnswer(button) {
   if (quizAnswered) return;
-  const question = consonantQuestions[currentQuestionIndex];
-  const isCorrect = button.dataset.vowel === question.consonant;
-  if (isCorrect) {
+  const isConsonants = quizStage === "consonants";
+  const question = isConsonants ? consonantQuestions[currentQuestionIndex] : vowelQuestions[currentQuestionIndex];
+  const answer = isConsonants ? question.consonant : question.vowel;
+  if (button.dataset.answer === answer) {
     quizAnswered = true;
     button.classList.add("correct");
     document.querySelectorAll(".vowel-option").forEach((option) => option.disabled = true);
-    const message = "Muito bem! " + question.word + " começa pela consoante " + question.consonant + "!";
+    const message = isConsonants
+      ? "Muito bem! " + question.word + " começa pela consoante " + answer + "!"
+      : "Muito bem! " + question.word + " começa pela vogal " + answer + "!";
     $("#quiz-feedback").textContent = message;
     speak(message);
     window.setTimeout(() => {
-      if (currentQuestionIndex < consonantQuestions.length - 1) {
+      const questions = isConsonants ? consonantQuestions : vowelQuestions;
+      if (currentQuestionIndex < questions.length - 1) {
         currentQuestionIndex += 1;
-        renderConsonantQuestion();
+        if (isConsonants) renderConsonantQuestion(); else renderVowelQuestion();
       } else {
-        $("#quiz-question").textContent = "Encontraste mais uma parte do mapa!";
+        $("#quiz-question").textContent = isConsonants ? "Encontraste a segunda parte do mapa!" : "Encontraste a primeira parte do mapa!";
         $("#vowel-picture").classList.add("hidden");
         $(".vowel-options").classList.add("hidden");
         $("#map-reward").classList.remove("hidden");
-        $("#quiz-feedback").textContent = "Excelente! Encontraste a segunda parte do mapa do tesouro!";
-        speak("Excelente! Encontraste a segunda parte do mapa do tesouro!");
+        $("#continue-consonants").classList.toggle("hidden", isConsonants);
+        $("#quiz-feedback").textContent = isConsonants
+          ? "Excelente! Encontraste a segunda parte do mapa do tesouro!"
+          : "Muito bem! Encontraste a primeira parte do mapa!";
+        speak(isConsonants ? "Excelente! Encontraste a segunda parte do mapa do tesouro!" : "Muito bem! Encontraste a primeira parte do mapa do tesouro!");
       }
     }, 1500);
   } else {
@@ -216,7 +247,26 @@ $("#replay-voice").addEventListener("click", () => {
   speak(line.text);
 });
 document.querySelectorAll(".vowel-option").forEach((button) => {
-  button.addEventListener("click", () => chooseConsonant(button));
+  button.addEventListener("click", () => chooseAnswer(button));
+});
+document.querySelectorAll(".syllable-row").forEach((button) => {
+  button.addEventListener("click", () => speak(button.dataset.sound));
+});
+$("#start-consonant-quiz").addEventListener("click", () => {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  quizStage = "consonants";
+  currentQuestionIndex = 0;
+  renderConsonantQuestion();
+});
+$("#continue-consonants").addEventListener("click", () => {
+  quizStage = "consonants";
+  currentQuestionIndex = 0;
+  $("#map-reward").classList.add("hidden");
+  $("#continue-consonants").classList.add("hidden");
+  $("#consonant-lesson").classList.remove("hidden");
+  $("#quiz-question").classList.add("hidden");
+  $("#quiz-feedback").textContent = "";
+  speak("Agora vamos aprender cinco consoantes. Carrega em cada linha para ouvires as sílabas.");
 });
 document.querySelectorAll(".syllable-row").forEach((button) => {
   button.addEventListener("click", () => speak(button.dataset.sound));
