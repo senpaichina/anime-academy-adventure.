@@ -253,11 +253,4 @@ $('#restart-button').addEventListener('click',()=>{
  $('#start-button').textContent='COMEÇAR A AVENTURA ➜';say('Ahoy, marinheiro! O meu mapa do tesouro está perdido. Ajuda-me a encontrá-lo!');
  updateHud();
 });
-$('#sound-button').addEventListener('click',()=>{
- soundOn=!soundOn;$('#sound-button').textContent=soundOn?'♫':'♪';
- $('#sound-button').setAttribute('aria-label',soundOn?'Desligar voz e som':'Ligar voz e som');
- if(soundOn){choosePortugueseVoice();speak('Som e voz ativados.');}
- else if('speechSynthesis' in window){window.speechSynthesis.cancel();}
- playTone(600,.1);
-});
 updateHud();
