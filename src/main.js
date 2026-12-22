@@ -172,12 +172,12 @@ function chooseVowel(button) {
         currentQuestionIndex += 1;
         renderVowelQuestion();
       } else {
-        $("#quiz-question").textContent = "Conseguiste descobrir todas as vogais!";
-        $("#vowel-picture").textContent = "🌟";
-        $("#vowel-picture").setAttribute("aria-label", "Estrela");
-        $("#quiz-feedback").textContent = "Parabéns! As cinco vogais estão completas!";
-        speak("Parabéns! Descobriste as cinco vogais!");
-        document.querySelectorAll(".vowel-option").forEach((option) => option.disabled = true);
+        $("#quiz-question").textContent = "Encontraste um tesouro!";
+        $("#vowel-picture").classList.add("hidden");
+        $(".vowel-options").classList.add("hidden");
+        $("#map-reward").classList.remove("hidden");
+        $("#quiz-feedback").textContent = "Muito bem! Encontraste a primeira parte do mapa!";
+        speak("Muito bem! Encontraste a primeira parte do mapa do tesouro!");
       }
     }, 1400);
   } else {
