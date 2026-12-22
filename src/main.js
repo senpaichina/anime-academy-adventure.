@@ -156,13 +156,13 @@ const vowelQuestions=[
 ].map(q=>({...q,type:'vowel'}));
 const syllableQuestions=[
  {emoji:'🗺️',word:'MAPA',letter:'MA',options:['MA','PA','MI','MO']},
- {emoji:'🪑',word:'MESA',letter:'ME',options:['ME','MA','PE','MI']},
+ {art:'table',word:'MESA',letter:'ME',options:['ME','MA','PE','MI']},
  {emoji:'🌽',word:'MILHO',letter:'MI',options:['MO','PI','MI','MU']},
  {emoji:'🐒',word:'MACACO',letter:'MA',options:['PA','ME','MA','MO']},
  {emoji:'🐴',word:'MULA',letter:'MU',options:['MI','MU','PU','MA']},
  {emoji:'🦆',word:'PATO',letter:'PA',options:['PA','MA','PE','PO']},
  {emoji:'🦶',word:'PÉ',letter:'PE',options:['PI','PE','ME','PU']},
- {emoji:'🪁',word:'PIPA',letter:'PI',options:['PA','PO','PI','MI']},
+ {art:'cask',word:'PIPA',letter:'PI',options:['PA','PO','PI','MI']},
  {emoji:'🐙',word:'POLVO',letter:'PO',options:['PU','MO','PO','PE']},
  {emoji:'🍮',word:'PUDIM',letter:'PU',options:['PI','MU','PA','PU']}
 ].map(q=>({...q,type:'syllable'}));
@@ -195,7 +195,10 @@ function showQuestion(){
  $('#question-number').textContent=(q.type==='vowel'?'VOGAL':q.type==='syllable'?'SÍLABA':'PALAVRA')+' · '+(current+1)+' / '+TOTAL;
  const heading=questionCard.querySelector('h1');
  heading.textContent=q.type==='vowel'?'Que vogal começa esta palavra?':q.type==='syllable'?'Qual é a primeira sílaba desta palavra?':'Que palavra corresponde à imagem?';
- $('#question-picture').textContent=q.emoji;
+ const picture=$('#question-picture');
+ if(q.art==='cask') picture.innerHTML='<svg viewBox="0 0 240 180" role="img" aria-label="Pipa de madeira"><ellipse cx="120" cy="145" rx="65" ry="15" fill="#6b4028"/><path d="M66 35 Q120 12 174 35 L164 140 Q120 160 76 140 Z" fill="#a96c3e" stroke="#57351f" stroke-width="5"/><path d="M82 34 Q120 48 158 34 M76 62 Q120 78 164 62 M73 92 Q120 108 167 92 M76 122 Q120 139 164 122" fill="none" stroke="#6b4028" stroke-width="5"/><path d="M91 29 Q120 40 149 29 M85 145 Q120 157 155 145" fill="none" stroke="#d3a06a" stroke-width="5"/><path d="M104 27 L98 145 M136 27 L142 145" stroke="#c58b54" stroke-width="3" opacity=".8"/></svg>';
+ else if(q.art==='table') picture.innerHTML='<svg viewBox="0 0 240 180" role="img" aria-label="Mesa de madeira"><path d="M37 62 L120 30 L205 62 L120 96 Z" fill="#c98a4b" stroke="#704321" stroke-width="5" stroke-linejoin="round"/><path d="M37 62 L120 96 L205 62" fill="none" stroke="#e6b477" stroke-width="4"/><path d="M55 72 L55 145 L69 151 L69 78 Z M171 78 L171 151 L185 145 L185 72 Z M112 96 L112 160 L126 160 L126 96 Z" fill="#86512e" stroke="#60391f" stroke-width="4" stroke-linejoin="round"/><path d="M48 145 L76 151 M164 151 L192 145" stroke="#60391f" stroke-width="5" stroke-linecap="round"/></svg>';
+ else picture.textContent=q.emoji;
  answers.innerHTML='';
  feedback.textContent=q.type==='vowel'?'Escolhe a vogal inicial!':q.type==='syllable'?'Escolhe a sílaba inicial!':'Escolhe a palavra certa!';
  shuffle(q.options).forEach(word=>{const b=document.createElement('button');b.className='answer';b.textContent=word;b.addEventListener('click',()=>choose(word,b));answers.appendChild(b);});
