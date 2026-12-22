@@ -9,7 +9,7 @@ const nextButton = $("#story-next");
 
 let currentLine = 0;
 let currentLineScene = 0;
-let voicesBySpeaker = {};
+let portugueseVoice = null;
 
 const scenes = [
   {
@@ -46,124 +46,32 @@ const scenes = [
   }
 ];
 
-// Todas as falas usam Português Europeu. Mantemos a interpretação masculina
-// e distinguimos as personagens com registos masculinos, sem elevar a voz do Carlinhos.
-const voiceStyles = {
-  "NARRADOR": { rate: 0.90, pitch: 0.88 },
-  "CARLINHOS": { rate: 1.00, pitch: 0.98 },
-  "CAPITÃO BUGGY": { rate: 0.86, pitch: 0.78 },
-  "IA": { rate: 0.94, pitch: 0.92 }
-};
-
-function choosePortugueseVoices() {
+// Uma única voz base para todas as personagens, sempre que possível em Português Europeu.
+function choosePortugueseVoice() {
   if (!("speechSynthesis" in window)) return;
-
-  // Não aceitar vozes brasileiras nem outras variantes: apenas pt-PT.
   const available = window.speechSynthesis.getVoices();
-  const europeanPortuguese = available.filter((voice) => /^pt-PT$/i.test(voice.lang));
-
-  // Quando o dispositivo disponibiliza várias vozes PT-PT, distribui-as pelas
-  // personagens. Caso só exista uma, conserva-a e diferencia a interpretação.
-  const unique = europeanPortuguese.filter(
-    (voice, index, list) => list.findIndex((item) => item.voiceURI === voice.voiceURI) === index
-  );
-  voicesBySpeaker = {};
-  const speakers = ["NARRADOR", "CARLINHOS", "CAPITÃO BUGGY", "IA"];
-  speakers.forEach((speaker, index) => {
-    if (unique.length) voicesBySpeaker[speaker] = unique[index % unique.length];
-  });
-}
-
-function speak(text, speaker) {
-  if (!("speechSynthesis" in window)) return;
-
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  const style = voiceStyles[speaker] || voiceStyles["NARRADOR"];
-
-  utterance.lang = "pt-PT";
-  utterance.rate = style.rate;
-  utterance.pitch = style.pitch;
-
-  const selectedVoice = voicesBySpeaker[speaker];
-  if (selectedVoice) {
-    utterance.voice = selectedVoice;
-    utterance.lang = selectedVoice.lang;
-  }
-
-  window.speechSynthesis.speak(utterance);
+  const ptPT = available.filter((voice) => /^pt-PT$/i.test(voice.lang));
+  // Dá preferência a uma voz masculina quando o nome do sistema o identifica.
+  portugueseVoice = ptPT.find((voice) =>
+    /male|masculin|ant[oô]nio|duarte|rui|jo[aã]o/i.test(voice.name)
+  ) || ptPT[0] || null;
 }
 
 if ("speechSynthesis" in window) {
-  choosePortugueseVoices();
-  window.speechSynthesis.addEventListener("voiceschanged", choosePortugueseVoices);
+  choosePortugueseVoice();
+  window.speechSynthesis.addEventListener("voiceschanged", choosePortugueseVoice);
 }
-
-function showLine() {
-  const line = scenes[currentLineScene].lines[currentLine];
-  speakerName.textContent = line.speaker;
-  storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? "TERMINAR　➜" : "CONTINUAR　➜";
-  speak(line.text, line.speaker);
-}
-
-function isLastLine() {
-  return currentLineScene === scenes.length - 1 &&
-    currentLine === scenes[currentLineScene].lines.length - 1;
-}
-
-function startAdventure() {
-  currentLineScene = 0;
-  currentLine = 0;
-  menu.classList.add("hidden");
-  levelsScreen.classList.add("hidden");
-  storyScreen.classList.remove("hidden");
-  showScene();
-}
-
-function showScene() {
-  const scene = scenes[currentLineScene];
-  sceneImage.src = scene.image;
-  sceneImage.alt = scene.alt;
-  currentLine = 0;
-  showLine();
-}
-
-function advance() {
-  const scene = scenes[currentLineScene];
-  if (currentLine < scene.lines.length - 1) {
-    currentLine += 1;
-    showLine();
-    return;
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "pt-PT";
+  utterance.rate = 0.94;
+  utterance.pitch = 1.0;
+  if (portugueseVoice) {
+    utterance.voice = portugueseVoice;
+    utterance.lang = portugueseVoice.lang;
   }
-  if (currentLineScene < scenes.length - 1) {
-    currentLineScene += 1;
-    showScene();
-    return;
-  }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  storyScreen.classList.add("hidden");
-  menu.classList.remove("hidden");
+  window.speechSynthesis.speak(utterance);
 }
 
-$("#start-adventure").addEventListener("click", startAdventure);
-$("#open-levels").addEventListener("click", () => {
-  menu.classList.add("hidden");
-  levelsScreen.classList.remove("hidden");
-});
-$("#levels-back").addEventListener("click", () => {
-  levelsScreen.classList.add("hidden");
-  menu.classList.remove("hidden");
-});
-$("#buggy-world").addEventListener("click", startAdventure);
-nextButton.addEventListener("click", advance);
-$("#replay-voice").addEventListener("click", () => {
-  const line = scenes[currentLineScene].lines[currentLine];
-  speak(line.text, line.speaker);
-});
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-});
