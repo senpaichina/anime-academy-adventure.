@@ -33,3 +33,7 @@
 .map-reward{z-index:3;pointer-events:none}
 .game-controls{z-index:4}
 .question-paper{z-index:5}
+
+.story-illustration{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.story-art.shipwreck{background:#234e69}
+.story-art.shipwreck .wreck-caption{z-index:2;padding:8px 12px;background:linear-gradient(transparent,#15384dcc)}
