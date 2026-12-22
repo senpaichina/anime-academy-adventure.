@@ -2,72 +2,34 @@
 <html lang="pt-PT">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#183c52">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#102c3b">
   <title>As Aventuras do Carlinhos</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="importmap">
-    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
-  </script>
 </head>
 <body>
   <main id="app">
     <section id="menu-screen" class="screen menu-screen">
-      <div class="menu-sky"></div>
-      <header class="menu-heading">
-        <p class="eyebrow">UM MUNDO DE DESCOBERTAS</p>
-        <h1>As Aventuras<br><span>do Carlinhos</span></h1>
-        <p class="menu-subtitle">Grandes aventuras para pequenos exploradores.</p>
-      </header>
-      <div class="hero-art" aria-label="Carlinhos com armadura de cartão">
-        <img class="menu-hero-image" src="./carlinhos.png." alt="Carlinhos com armadura, espada e escudo feitos de cartão">
-      </div>
+      <img class="full-image menu-image" src="./carlinhos.png." alt="Carlinhos pronto para a aventura">
+      <div class="menu-shade"></div>
       <div class="menu-actions">
-        <button id="start-adventure" class="primary-button">COMEÇAR A AVENTURA <span>➜</span></button>
-        <div class="level-panel">
-          <div class="level-panel-title"><span>AS MINHAS AVENTURAS</span><span id="progress-summary">0 / 3 concluídas</span></div>
-          <div class="level-list">
-            <button class="level-card unlocked" data-level="1"><span class="level-number">1</span><span class="level-copy"><b>O Mapa Perdido</b><small>As cinco vogais</small></span><span class="level-state">▶</span></button>
-            <button class="level-card locked" data-level="2" type="button"><span class="level-number">2</span><span class="level-copy"><b>O Segredo das Sílabas</b><small>M, P, D e F</small></span><span class="level-state">🔒</span></button>
-            <button class="level-card locked" data-level="3" type="button"><span class="level-number">3</span><span class="level-copy"><b>As Primeiras Palavras</b><small>Juntar letras e sílabas</small></span><span class="level-state">🔒</span></button>
+        <button id="start-adventure" class="action-button">JOGAR</button>
+      </div>
+    </section>
+
+    <section id="story-screen" class="screen story-screen hidden" aria-live="polite">
+      <img id="scene-image" class="full-image" src="./carlinhos_encontra_navio.png" alt="">
+      <div class="scene-shade"></div>
+      <div class="story-ui">
+        <div class="dialogue-box">
+          <div class="dialogue-heading">
+            <span id="speaker-name">NARRADOR</span>
+            <button id="replay-voice" class="voice-button" type="button" aria-label="Repetir voz">🔊</button>
           </div>
+          <p id="story-line"></p>
         </div>
+        <button id="story-next" class="action-button next-button">CONTINUAR　➜</button>
       </div>
-      <p class="menu-footer">A aventura fica guardada neste dispositivo.</p>
-    </section>
-
-    <section id="story-screen" class="screen story-screen hidden">
-      <div class="story-topline"><span>AVENTURA 1</span><span>O MAPA PERDIDO</span></div>
-      <div id="story-art" class="story-art"></div>
-      <div class="story-dialogue">
-        <div id="speaker-avatar" class="speaker-avatar">🏴‍☠️</div>
-        <div><p id="speaker-name" class="speaker-name">CAPITÃO PERNA DE PAU</p><p id="story-line" class="story-line"></p></div>
-      </div>
-      <button id="story-next" class="primary-button">CONTINUAR <span>➜</span></button>
-    </section>
-
-    <section id="game-screen" class="screen game-screen hidden">
-      <div class="island-scene">
-        <div class="sea"></div><div class="island-ground"></div>
-        <div class="palm palm-one"><i></i><b></b><b></b><b></b></div>
-        <div class="palm palm-two"><i></i><b></b><b></b><b></b></div>
-        <div class="little-boy">🧒</div><div class="little-pirate">🏴‍☠️</div>
-        <div class="scene-caption">ILHA DO MAPA PERDIDO</div>
-        <div class="scene-shipwreck" aria-label="Naufrágio do navio">⛵</div>
-        <div class="map-reward" id="map-reward">🗺️</div>
-      </div>
-      <div class="game-controls"><p id="stage-instruction">Toca na palmeira para abanar!</p><button id="shake-palm" class="primary-button">ABANAR PALMEIRA 🌴</button></div>
-      <div id="question-paper" class="question-paper">
-        <div class="paper-top"><span id="challenge-title">✦ DESAFIO DAS VOGAIS ✦</span><span id="question-count">1 / 5</span></div>
-        <h2 id="question-prompt">Qual é a primeira vogal desta imagem?</h2>
-        <div id="question-image" class="question-image"></div>
-        <div id="question-options" class="question-options"></div>
-        <p id="question-feedback" class="question-feedback">Escolhe a resposta certa!</p>
-      </div>
-    </section>
-
-    <section id="complete-screen" class="screen complete-screen hidden">
-      <div class="completion-card"><div class="completion-trophy">🗺️</div><p class="eyebrow">NÍVEL CONCLUÍDO</p><h2>Encontrámos o primeiro pedaço do mapa!</h2><p>O Capitão Perna de Pau vai guardar esta descoberta. A próxima aventura fica desbloqueada!</p><button id="back-to-menu" class="primary-button">VOLTAR ÀS AVENTURAS</button></div>
     </section>
   </main>
   <script type="module" src="./src/main.js"></script>
