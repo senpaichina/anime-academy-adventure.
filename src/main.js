@@ -31,10 +31,10 @@ function makePalm(){
 }
 function setup3D(){
  const host=$('.island-scene');if(!host||world3d)return;
- host.querySelectorAll('.sea,.island-ground,.palm,.little-boy,.little-pirate,.scene-shipwreck').forEach(e=>e.style.display='none');
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x83cfe0);
  const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,8.5,13);camera.lookAt(0,1.1,0);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.domElement.className='island-3d';host.appendChild(renderer.domElement);
+ host.querySelectorAll('.sea,.island-ground,.palm,.little-boy,.little-pirate,.scene-shipwreck').forEach(e=>e.style.display='none');
  scene.add(new THREE.HemisphereLight(0xdff7ff,0x80613b,2.1));const sun=new THREE.DirectionalLight(0xffedc4,2.3);sun.position.set(-4,9,6);sun.castShadow=true;scene.add(sun);
  const sand=addMesh(scene,new THREE.CircleGeometry(8,40),makeMaterial(0xe4c77e),0,-.08,0);sand.rotation.x=-Math.PI/2;
  const water=addMesh(scene,new THREE.CircleGeometry(13,40),makeMaterial(0x45afc5),0,-.18,-4);water.rotation.x=-Math.PI/2;
