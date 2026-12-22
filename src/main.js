@@ -9,7 +9,7 @@ const nextButton = $("#story-next");
 
 let currentLine = 0;
 let currentLineScene = 0;
-let portugueseVoice = null;
+let voicesBySpeaker = {};
 
 const scenes = [
   {
@@ -46,29 +46,62 @@ const scenes = [
   }
 ];
 
-function choosePortugueseVoice() {
+// Cada personagem tem uma voz preferida. Primeiro tentamos vozes reais diferentes
+// em português de Portugal; se o telemóvel só tiver uma, diferenciamos a interpretação.
+const voiceStyles = {
+  "NARRADOR": { rate: 0.88, pitch: 0.94, voiceIndex: 0 },
+  "CARLINHOS": { rate: 1.02, pitch: 1.22, voiceIndex: 1 },
+  "CAPITÃO BUGGY": { rate: 0.88, pitch: 0.72, voiceIndex: 2 },
+  "IA": { rate: 0.96, pitch: 1.08, voiceIndex: 1 }
+};
+
+function choosePortugueseVoices() {
   if (!("speechSynthesis" in window)) return;
-  const voices = window.speechSynthesis.getVoices();
-  portugueseVoice =
-    voices.find((voice) => /^pt-PT$/i.test(voice.lang)) ||
-    voices.find((voice) => /^pt/i.test(voice.lang)) ||
-    null;
+
+  const available = window.speechSynthesis.getVoices();
+  const portuguese = available.filter((voice) => /^pt-PT$/i.test(voice.lang));
+  const otherPortuguese = available.filter(
+    (voice) => /^pt/i.test(voice.lang) && !/^pt-PT$/i.test(voice.lang)
+  );
+  const preferred = [...portuguese, ...otherPortuguese];
+
+  // Elimina duplicados e conserva a ordem das vozes portuguesas preferidas.
+  const unique = preferred.filter(
+    (voice, index, list) => list.findIndex((item) => item.voiceURI === voice.voiceURI) === index
+  );
+
+  voicesBySpeaker = {};
+  Object.entries(voiceStyles).forEach(([speaker, style]) => {
+    if (unique.length > 0) {
+      // Quando há poucas vozes, reutilizamos a mais próxima e mudamos a interpretação.
+      voicesBySpeaker[speaker] = unique[Math.min(style.voiceIndex, unique.length - 1)];
+    }
+  });
 }
 
-function speak(text) {
+function speak(text, speaker) {
   if (!("speechSynthesis" in window)) return;
+
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
+  const style = voiceStyles[speaker] || voiceStyles["NARRADOR"];
+
   utterance.lang = "pt-PT";
-  utterance.rate = 0.9;
-  utterance.pitch = 1;
-  if (portugueseVoice) utterance.voice = portugueseVoice;
+  utterance.rate = style.rate;
+  utterance.pitch = style.pitch;
+
+  const selectedVoice = voicesBySpeaker[speaker];
+  if (selectedVoice) {
+    utterance.voice = selectedVoice;
+    utterance.lang = selectedVoice.lang;
+  }
+
   window.speechSynthesis.speak(utterance);
 }
 
 if ("speechSynthesis" in window) {
-  choosePortugueseVoice();
-  window.speechSynthesis.addEventListener("voiceschanged", choosePortugueseVoice);
+  choosePortugueseVoices();
+  window.speechSynthesis.addEventListener("voiceschanged", choosePortugueseVoices);
 }
 
 function showLine() {
@@ -76,7 +109,7 @@ function showLine() {
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
   nextButton.textContent = isLastLine() ? "TERMINAR　➜" : "CONTINUAR　➜";
-  speak(line.text);
+  speak(line.text, line.speaker);
 }
 
 function isLastLine() {
@@ -131,7 +164,7 @@ $("#buggy-world").addEventListener("click", startAdventure);
 nextButton.addEventListener("click", advance);
 $("#replay-voice").addEventListener("click", () => {
   const line = scenes[currentLineScene].lines[currentLine];
-  speak(line.text);
+  speak(line.text, line.speaker);
 });
 
 document.addEventListener("visibilitychange", () => {
