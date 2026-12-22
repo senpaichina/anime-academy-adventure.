@@ -139,14 +139,14 @@ function chooseVoice(){if(!('speechSynthesis'in window))return;const vs=speechSy
 if('speechSynthesis'in window){chooseVoice();speechSynthesis.addEventListener('voiceschanged',chooseVoice);}
 function speak(text){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.88;u.pitch=1.02;if(ptVoice)u.voice=ptVoice;speechSynthesis.speak(u);}
 const story=[
- {kind:'wreck',speaker:'NARRADOR',avatar:'🌊',text:'Uma tempestade enorme apanhou o navio do Capitão Perna de Pau. As ondas atiraram o navio contra as rochas e todos foram parar a esta ilha. Mas o mapa do tesouro desapareceu no mar!'},
- {kind:'beach',speaker:'CAPITÃO PERNA DE PAU',avatar:'🏴‍☠️',text:'Olá, Carlinhos! Preciso de ajuda para encontrar o meu mapa. Será que me ajudas?'},
+ {kind:'wreck',speaker:'NARRADOR',avatar:'🌊',text:'Uma tempestade enorme apanhou o navio do Capitão Buggy. As ondas atiraram o navio contra as rochas e todos foram parar a esta ilha. Mas o mapa do tesouro desapareceu no mar!'},
+ {kind:'beach',speaker:'CAPITÃO BUGGY',avatar:'🏴‍☠️',text:'Olá, Carlinhos! Preciso de ajuda para encontrar o meu mapa. Será que me ajudas?'},
  {kind:'beach',speaker:'CARLINHOS',avatar:'🧒',text:'Claro que sim! Vamos explorar a ilha e procurar as pistas!'},
- {kind:'island',speaker:'CAPITÃO PERNA DE PAU',avatar:'🏴‍☠️',text:'Esta é a minha ilha! Foi aqui que escondi um grande tesouro... mas perdi o mapa do tesouro por aqui algures!'},
+ {kind:'island',speaker:'CAPITÃO BUGGY',avatar:'🏴‍☠️',text:'Esta é a minha ilha! Foi aqui que escondi um grande tesouro... mas perdi o mapa do tesouro por aqui algures!'},
  {kind:'island',speaker:'NARRADOR',avatar:'📖',text:'O Carlinhos chegou à primeira palmeira e encontrou uma adivinha. Será que consegue descobrir a resposta?'}
 ];
 let storyStep=0;
-function drawStory(kind){const a=$('#story-art');a.className='story-art '+(kind==='wreck'?'shipwreck':kind==='island'?'island-intro':'beach');a.innerHTML=kind==='wreck'?'<img class="story-illustration" src="./assets/shipwreck.svg" alt="O navio pirata naufraga junto a uma ilha tropical"><div class="wreck-caption">O NAUFRÁGIO DO CAPITÃO PERNA DE PAU</div>':kind==='island'?'<img class="story-illustration" src="./file_00000000e5b081f4a4440b0246d80872.png" alt="Capitão Buggy apresenta a ilha das vogais ao Carlinhos">':'<div class="wreck-caption">CARLINHOS ENCONTRA O CAPITÃO PERNA DE PAU</div>';}
+function drawStory(kind){const a=$('#story-art');a.className='story-art '+(kind==='wreck'?'shipwreck':kind==='island'?'island-intro':'beach');const images={wreck:'./carlinhos_encontra_navio.png',beach:'./carlinhos_encontra_capitao_buggy.png',island:'./file_00000000e5b081f4a4440b0246d80872.png'};const descriptions={wreck:'Carlinhos encontra o navio naufragado',beach:'Carlinhos encontra o Capitão Buggy',island:'Capitão Buggy apresenta as palmeiras das vogais'};a.innerHTML='<img class="story-illustration" src="'+images[kind]+'" alt="'+descriptions[kind]+'">';}
 function showStory(){const s=story[storyStep];drawStory(s.kind);$('#speaker-name').textContent=s.speaker;$('#speaker-avatar').textContent=s.avatar;$('#story-line').textContent=s.text;$('#story-next').textContent=storyStep===story.length-1?'COMEÇAR A AVENTURA ➜':'CONTINUAR ➜';speak(s.text);}
 function startStory(){storyStep=0;showScreen('story-screen');showStory();}
 $('#story-next').addEventListener('click',()=>{if(storyStep<story.length-1){storyStep++;showStory();}else{if('speechSynthesis'in window)speechSynthesis.cancel();startLevel(1);}});
