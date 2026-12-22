@@ -57,6 +57,22 @@ const scenes = [
       speaker: "CAPITÃO BUGGY",
       text: "Muito bem, Carlinhos! Esta é a primeira zona que vamos explorar. Estás a ver aquelas palmeiras? São as palmeiras das vogais! Vamos conhecê-las uma a uma!"
     }]
+  },
+  {
+    image: "./file_0000000009a482108b16c275b43c8ae1.png",
+    alt: "Capitão Buggy e Carlinhos descobrem a Floresta das Consoantes",
+    lines: [{
+      speaker: "CAPITÃO BUGGY",
+      text: "Encontrámos metade do mapa do tesouro! Mas a aventura ainda não acabou. Para descobrir o caminho, temos agora um novo desafio: explorar a Floresta das Consoantes!"
+    }]
+  },
+  {
+    image: "./file_00000000a76c81f4a00beeb544e72766.png",
+    alt: "Capitão Buggy e Carlinhos junto ao pergaminho do desafio das consoantes",
+    lines: [{
+      speaker: "NARRADOR",
+      text: "O próximo desafio está neste pergaminho. Observa cada imagem, ouve a palavra e escolhe a consoante inicial!"
+    }]
   }
 ];
 
@@ -128,7 +144,6 @@ function showScene() {
 function renderVowelQuestion() {
   const question = vowelQuestions[currentQuestionIndex];
   quizAnswered = false;
-  $("#consonant-lesson").classList.add("hidden");
   $("#quiz-question").classList.remove("hidden");
   $("#vowel-picture").classList.remove("hidden");
   $(".vowel-options").classList.remove("hidden");
@@ -149,7 +164,6 @@ function renderVowelQuestion() {
 function renderConsonantQuestion() {
   const question = consonantQuestions[currentQuestionIndex];
   quizAnswered = false;
-  $("#consonant-lesson").classList.add("hidden");
   $("#quiz-question").classList.remove("hidden");
   $("#vowel-picture").classList.remove("hidden");
   $(".vowel-options").classList.remove("hidden");
@@ -168,13 +182,13 @@ function renderConsonantQuestion() {
   speak(question.word + ". Que consoante ouves no início?");
 }
 
-function showQuiz() {
+function showQuiz(stage = "vowels") {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
-  quizStage = "vowels";
+  quizStage = stage;
   currentQuestionIndex = 0;
-  renderVowelQuestion();
+  if (stage === "consonants") renderConsonantQuestion(); else renderVowelQuestion();
 }
 
 function advance() {
@@ -184,12 +198,21 @@ function advance() {
     showLine();
     return;
   }
-  if (currentLineScene < scenes.length - 1) {
+  if (currentLineScene < 2) {
     currentLineScene += 1;
     showScene();
     return;
   }
-  showQuiz();
+  if (currentLineScene === 2) {
+    showQuiz("vowels");
+    return;
+  }
+  if (currentLineScene === 3) {
+    currentLineScene = 4;
+    showScene();
+    return;
+  }
+  showQuiz("consonants");
 }
 
 function chooseAnswer(button) {
@@ -249,24 +272,13 @@ $("#replay-voice").addEventListener("click", () => {
 document.querySelectorAll(".vowel-option").forEach((button) => {
   button.addEventListener("click", () => chooseAnswer(button));
 });
-document.querySelectorAll(".syllable-row").forEach((button) => {
-  button.addEventListener("click", () => speak(button.dataset.sound));
-});
-$("#start-consonant-quiz").addEventListener("click", () => {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  quizStage = "consonants";
-  currentQuestionIndex = 0;
-  renderConsonantQuestion();
-});
 $("#continue-consonants").addEventListener("click", () => {
-  quizStage = "consonants";
-  currentQuestionIndex = 0;
-  $("#map-reward").classList.add("hidden");
-  $("#continue-consonants").classList.add("hidden");
-  $("#consonant-lesson").classList.remove("hidden");
-  $("#quiz-question").classList.add("hidden");
-  $("#quiz-feedback").textContent = "";
-  speak("Agora vamos aprender cinco consoantes. Carrega em cada linha para ouvires as sílabas.");
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  quizScreen.classList.add("hidden");
+  storyScreen.classList.remove("hidden");
+  currentLineScene = 3;
+  currentLine = 0;
+  showScene();
 });
 
 
