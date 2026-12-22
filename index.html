@@ -62,8 +62,8 @@
           <div class="level-panel-title"><span>AS MINHAS AVENTURAS</span><span id="progress-summary">0 / 3 concluídas</span></div>
           <div class="level-list">
             <button class="level-card unlocked" data-level="1"><span class="level-number">1</span><span class="level-copy"><b>O Mapa Perdido</b><small>As cinco vogais</small></span><span class="level-state">▶</span></button>
-            <div class="level-card locked" data-level="2"><span class="level-number">2</span><span class="level-copy"><b>O Segredo das Sílabas</b><small>M, P, D e F</small></span><span class="level-state">🔒</span></div>
-            <div class="level-card locked" data-level="3"><span class="level-number">3</span><span class="level-copy"><b>As Primeiras Palavras</b><small>Juntar letras e sílabas</small></span><span class="level-state">🔒</span></div>
+            <button class="level-card locked" data-level="2" type="button"><span class="level-number">2</span><span class="level-copy"><b>O Segredo das Sílabas</b><small>M, P, D e F</small></span><span class="level-state">🔒</span></button>
+            <button class="level-card locked" data-level="3" type="button"><span class="level-number">3</span><span class="level-copy"><b>As Primeiras Palavras</b><small>Juntar letras e sílabas</small></span><span class="level-state">🔒</span></button>
           </div>
         </div>
       </div>
@@ -87,9 +87,12 @@
         <div class="palm palm-two"><i></i><b></b><b></b><b></b></div>
         <div class="little-boy">🧒</div><div class="little-pirate">🏴‍☠️</div>
         <div class="scene-caption">ILHA DO MAPA PERDIDO</div>
+        <div class="scene-shipwreck" aria-label="Naufrágio do navio">⛵</div>
+        <div class="map-reward" id="map-reward">🗺️</div>
       </div>
+      <div class="game-controls"><p id="stage-instruction">Toca na palmeira para abanar!</p><button id="shake-palm" class="primary-button">ABANAR PALMEIRA 🌴</button></div>
       <div class="question-paper">
-        <div class="paper-top">✦ DESAFIO DAS VOGAIS ✦ <span id="question-count">1 / 5</span></div>
+        <div class="paper-top"><span id="challenge-title">✦ DESAFIO DAS VOGAIS ✦</span><span id="question-count">1 / 5</span></div>
         <h2 id="question-prompt">Qual é a primeira vogal desta imagem?</h2>
         <div id="question-image" class="question-image"></div>
         <div id="question-options" class="question-options"></div>
