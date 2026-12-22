@@ -15,12 +15,10 @@ const scenes = [
   {
     image: "./carlinhos_encontra_navio.png",
     alt: "Carlinhos encontra o navio naufragado",
-    lines: [
-      {
-        speaker: "NARRADOR",
-        text: "O Carlinhos estava a fazer uma viagem de barco quando, de repente, uma enorme tempestade começou! O vento ficou cada vez mais forte e as ondas não paravam de crescer. O barco acabou por naufragar e o Carlinhos foi parar a uma ilha misteriosa!"
-      }
-    ]
+    lines: [{
+      speaker: "NARRADOR",
+      text: "O Carlinhos estava a fazer uma viagem de barco quando, de repente, uma enorme tempestade começou! O vento ficou cada vez mais forte e as ondas não paravam de crescer. O barco acabou por naufragar e o Carlinhos foi parar a uma ilha misteriosa!"
+    }]
   },
   {
     image: "./carlinhos_encontra_capitao_buggy.png",
@@ -46,12 +44,16 @@ const scenes = [
   }
 ];
 
-// Uma única voz base para todas as personagens, sempre que possível em Português Europeu.
+// Pré-carrega as imagens para que a última cena (palmeiras das vogais) esteja pronta.
+scenes.forEach((scene) => {
+  const preload = new Image();
+  preload.src = scene.image;
+});
+
 function choosePortugueseVoice() {
   if (!("speechSynthesis" in window)) return;
-  const available = window.speechSynthesis.getVoices();
-  const ptPT = available.filter((voice) => /^pt-PT$/i.test(voice.lang));
-  // Dá preferência a uma voz masculina quando o nome do sistema o identifica.
+  const ptPT = window.speechSynthesis.getVoices()
+    .filter((voice) => /^pt-PT$/i.test(voice.lang));
   portugueseVoice = ptPT.find((voice) =>
     /male|masculin|ant[oô]nio|duarte|rui|jo[aã]o/i.test(voice.name)
   ) || ptPT[0] || null;
@@ -61,6 +63,7 @@ if ("speechSynthesis" in window) {
   choosePortugueseVoice();
   window.speechSynthesis.addEventListener("voiceschanged", choosePortugueseVoice);
 }
+
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
@@ -75,3 +78,71 @@ function speak(text) {
   window.speechSynthesis.speak(utterance);
 }
 
+function showLine() {
+  const line = scenes[currentLineScene].lines[currentLine];
+  speakerName.textContent = line.speaker;
+  storyLine.textContent = line.text;
+  nextButton.textContent = isLastLine() ? "TERMINAR　➜" : "CONTINUAR　➜";
+  speak(line.text);
+}
+
+function isLastLine() {
+  return currentLineScene === scenes.length - 1 &&
+    currentLine === scenes[currentLineScene].lines.length - 1;
+}
+
+function startAdventure() {
+  currentLineScene = 0;
+  currentLine = 0;
+  menu.classList.add("hidden");
+  levelsScreen.classList.add("hidden");
+  storyScreen.classList.remove("hidden");
+  showScene();
+}
+
+function showScene() {
+  const scene = scenes[currentLineScene];
+  sceneImage.src = scene.image;
+  sceneImage.alt = scene.alt;
+  currentLine = 0;
+  showLine();
+}
+
+function advance() {
+  const scene = scenes[currentLineScene];
+  if (currentLine < scene.lines.length - 1) {
+    currentLine += 1;
+    showLine();
+    return;
+  }
+  if (currentLineScene < scenes.length - 1) {
+    currentLineScene += 1;
+    showScene();
+    return;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  storyScreen.classList.add("hidden");
+  menu.classList.remove("hidden");
+}
+
+$("#start-adventure").addEventListener("click", startAdventure);
+$("#open-levels").addEventListener("click", () => {
+  menu.classList.add("hidden");
+  levelsScreen.classList.remove("hidden");
+});
+$("#levels-back").addEventListener("click", () => {
+  levelsScreen.classList.add("hidden");
+  menu.classList.remove("hidden");
+});
+$("#buggy-world").addEventListener("click", startAdventure);
+nextButton.addEventListener("click", advance);
+$("#replay-voice").addEventListener("click", () => {
+  const line = scenes[currentLineScene].lines[currentLine];
+  speak(line.text);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+});
