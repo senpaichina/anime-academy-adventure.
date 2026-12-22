@@ -113,7 +113,7 @@ function showLine() {
   const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 4 ? "COMEÇAR DESAFIO　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
+  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 3 ? "COMEÇAR DESAFIO　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
   speak(line.text);
 }
 
@@ -208,8 +208,7 @@ function advance() {
     return;
   }
   if (currentLineScene === 3) {
-    currentLineScene = 4;
-    showScene();
+    showQuiz("consonants");
     return;
   }
   showQuiz("consonants");
