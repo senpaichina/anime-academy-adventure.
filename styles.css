@@ -25,11 +25,7 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .world-copy small{font-size:13px;color:#8b7654}
 .world-arrow{font-size:22px;color:#a86a2b}
 .world-card:active{transform:translateY(2px);box-shadow:0 2px 0 #e1cf9f}
-.story-screen{background:#102c3b;isolation:isolate}
-.story-screen::before{content:"";position:absolute;inset:-22px;background-image:var(--scene-bg);background-size:cover;background-position:center;filter:blur(18px) brightness(.62);transform:scale(1.05);z-index:0}
-.story-screen .full-image{z-index:1;top:0;left:0;width:100%;height:100%;object-fit:contain;object-position:center 42%;background:transparent}
-.story-screen .scene-shade{z-index:2}
-.story-screen .story-ui{z-index:3}
+.story-screen{background:#102c3b}
 .scene-shade{position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(4,20,30,.82) 20%,rgba(4,20,30,.9))}
 .story-ui{position:absolute;left:0;right:0;bottom:0;padding:0 18px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
 .dialogue-box{width:min(100%,680px);min-height:132px;padding:17px 19px 16px;border:2px solid #f6d895;border-radius:19px;background:rgba(13,43,59,.96);box-shadow:0 8px 26px #0007}
@@ -39,7 +35,7 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .action-button{width:min(86%,390px);min-height:58px;border:3px solid #fff1c8;border-radius:18px;background:linear-gradient(180deg,#ffe28a,#eea936);color:#553414;font-size:19px;font-weight:1000;letter-spacing:1.5px;box-shadow:0 6px 0 #9c612b,0 12px 28px #08192370}
 .action-button:active{transform:translateY(3px);box-shadow:0 3px 0 #9c612b,0 7px 16px #08192370}
 .next-button{width:min(100%,680px);min-height:52px;font-size:15px}
-@media (orientation:landscape){.story-screen .full-image{height:100%;width:100%;left:0;object-fit:contain;background:transparent}.story-ui{padding:0 5vw 14px}.dialogue-box{min-height:100px;padding:12px 17px}.scene-shade{inset:30% 0 0}}
+@media (orientation:landscape){.full-image{height:100%;width:68%;left:16%;object-fit:contain;background:#102c3b}.story-ui{padding:0 5vw 14px}.dialogue-box{min-height:100px;padding:12px 17px}.scene-shade{inset:30% 0 0}}
 @media(max-height:620px){.story-ui{gap:8px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.dialogue-box{min-height:0;padding:11px 15px}.dialogue-heading{font-size:11px}.voice-button{width:32px;height:32px;flex-basis:32px}#story-line{font-size:15px;margin-top:5px}.next-button{min-height:43px}}
 
 /* Primeiro desafio: pergunta e respostas desenhadas por cima do papiro da ilha. */
