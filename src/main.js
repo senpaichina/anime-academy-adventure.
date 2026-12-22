@@ -325,47 +325,6 @@ function chooseAnswer(button) {
  }
 }
 
-  if (quizAnswered) return;
-  const isConsonants = quizStage === "consonants";
-  const question = isConsonants ? consonantQuestions[currentQuestionIndex] : vowelQuestions[currentQuestionIndex];
-  const answer = isConsonants ? question.consonant : question.vowel;
-  if (button.dataset.answer === answer) {
-    quizAnswered = true;
-    button.classList.add("correct");
-    document.querySelectorAll(".vowel-option").forEach((option) => option.disabled = true);
-    const message = isConsonants
-      ? "Muito bem! " + question.word + " começa pela consoante " + answer + "!"
-      : "Muito bem! " + question.word + " começa pela vogal " + answer + "!";
-    $("#quiz-feedback").textContent = message;
-    speak(message);
-    window.setTimeout(() => {
-      const questions = isConsonants ? consonantQuestions : vowelQuestions;
-      if (currentQuestionIndex < questions.length - 1) {
-        currentQuestionIndex += 1;
-        if (isConsonants) renderConsonantQuestion(); else renderVowelQuestion();
-      } else {
-        $("#quiz-question").textContent = isConsonants ? "Encontraste a segunda parte do mapa!" : "Encontraste a primeira parte do mapa!";
-        $("#vowel-picture").classList.add("hidden");
-        $(".vowel-options").classList.add("hidden");
-        $("#map-reward").classList.remove("hidden");
-        $("#map-reward").classList.toggle("second-piece", isConsonants);
-        $("#map-reward").setAttribute("aria-label", isConsonants ? "Segunda parte do mapa do tesouro" : "Primeira parte do mapa do tesouro");
-        $("#continue-consonants").classList.remove("hidden");
-        $("#continue-consonants").textContent = isConsonants ? "VER O MAPA COMPLETO ➜" : "CONTINUAR PARA AS CONSOANTES ➜";
-        $("#quiz-feedback").textContent = isConsonants
-          ? "Excelente! Encontraste a segunda parte do mapa do tesouro!"
-          : "Muito bem! Encontraste a primeira parte do mapa!";
-        speak(isConsonants ? "Excelente! Encontraste a segunda parte do mapa do tesouro!" : "Muito bem! Encontraste a primeira parte do mapa do tesouro!");
-      }
-    }, 1500);
-  } else {
-    button.classList.add("wrong");
-    $("#quiz-feedback").textContent = "Quase! Ouve novamente e tenta outra vez.";
-    speak("Quase! Ouve novamente e tenta outra vez.");
-    window.setTimeout(() => button.classList.remove("wrong"), 650);
-  }
-}
-
 $("#start-adventure").addEventListener("click", startAdventure);
 $("#open-levels").addEventListener("click", () => {
   menu.classList.add("hidden");
