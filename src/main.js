@@ -102,14 +102,15 @@ function setup3D(){
 function tweenPromise(update,duration=700){return new Promise(resolve=>{const start=performance.now();const tick=now=>{const p=Math.min(1,(now-start)/duration);update(p);if(p<1)requestAnimationFrame(tick);else resolve();};requestAnimationFrame(tick);});}
 async function walkBoyTo(x,z,duration=850){if(!boy3d)return;boy3d.userData.walking=true;const sx=boy3d.position.x,sz=boy3d.position.z;await tweenPromise(p=>{boy3d.position.x=sx+(x-sx)*p;boy3d.position.z=sz+(z-sz)*p;},duration);boy3d.userData.walking=false;}
 async function walkCaptainTo(x,z,duration=900){if(!captain3d)return;captain3d.userData.walking=true;const sx=captain3d.position.x,sz=captain3d.position.z;await tweenPromise(p=>{captain3d.position.x=sx+(x-sx)*p;captain3d.position.z=sz+(z-sz)*p;},duration);captain3d.userData.walking=false;}
+async function cameraFollowTo(x,z,duration=900){if(!world3d)return;const c=world3d.camera,sx=c.position.x,sy=c.position.y,sz=c.position.z,tx=x-.5,tz=z+10.5;await tweenPromise(p=>{c.position.set(sx+(tx-sx)*p,sy+(7.8-sy)*p,sz+(tz-sz)*p);c.lookAt(x+( - .5)*p,1.05,z);},duration);}
 async function guidedIslandIntro(){
  $('#question-paper').classList.add('hidden');$('.game-controls').classList.add('hidden');
  $('#stage-instruction').textContent='O capitão aponta o caminho e o Carlinhos acompanha-o pela ilha...';
- captain3d.rotation.y=-.35;await walkCaptainTo(-1.1,.7,1500);await walkBoyTo(-2.1,1.5,1600);
+ captain3d.rotation.y=-.35;await Promise.all([walkCaptainTo(-1.1,.7,1500),cameraFollowTo(-1.6,1.1,1500)]);await Promise.all([walkBoyTo(-2.1,1.5,1600),cameraFollowTo(-1.7,1.5,1600)]);
  captain3d.rotation.y=.25;boy3d.rotation.y=.2;
  await tweenPromise(()=>{},450);
- $('#stage-instruction').textContent='O capitão encontrou uma palmeira! Vamos descobrir a primeira pista.';
- $('#question-paper').classList.remove('hidden');$('.game-controls').classList.remove('hidden');
+ $('#stage-instruction').textContent='O capitão encontrou uma palmeira! O Carlinhos vai abaná-la para procurar a primeira pista.';
+ $('.game-controls').classList.remove('hidden');
 }
 async function shake3DPalm(){if(!palm3d)return;const base=palm3d.rotation.z;await tweenPromise(p=>{palm3d.rotation.z=base+Math.sin(p*Math.PI*6)*(1-p)*.22;},850);palm3d.rotation.z=base;}
 async function dig3D(){if(!boy3d||!digSpot)return;await walkBoyTo(.1,2.1,700);const arm=boy3d.userData.arms[1],base=arm.rotation.x;await tweenPromise(p=>{arm.rotation.x=Math.sin(p*Math.PI*8)*.9;digSpot.scale.y=.35+Math.sin(p*Math.PI*8)*.12;},1450);arm.rotation.x=base;digSpot.scale.y=.35;$('#map-reward').textContent='🗺️';$('#map-reward').classList.add('visible');await tweenPromise(p=>{boy3d.rotation.y=p*Math.PI*2;},450);await walkBoyTo(-1.6,1.6,650);}
@@ -148,7 +149,7 @@ function showStory(){const s=story[storyStep];drawStory(s.kind);$('#speaker-name
 function startStory(){storyStep=0;showScreen('story-screen');showStory();}
 $('#story-next').addEventListener('click',()=>{if(storyStep<2){storyStep++;showStory();}else{if('speechSynthesis'in window)speechSynthesis.cancel();startLevel(1);}});
 function dataFor(n){return n===1?{title:'DESAFIO DAS VOGAIS',instruction:'Qual é a primeira vogal desta imagem?',items:vowelQuestions}:n===2?{title:'DESAFIO DAS SÍLABAS',instruction:'Qual é a primeira sílaba desta imagem?',items:syllableQuestions}: {title:'DESAFIO DAS PALAVRAS',instruction:'Qual é a palavra desta imagem?',items:wordQuestions};}
-function startLevel(n){setup3D();level=n;items=dataFor(n).items;index=0;phase='palm';locked=false;showScreen('game-screen');$('#question-paper').classList.add('waiting');$('#question-prompt').textContent=dataFor(n).instruction;$('#challenge-title').textContent='✦ '+dataFor(n).title+' ✦';$('#question-count').textContent='1 / '+items.length;$('#question-image').textContent='🌴';$('#question-options').innerHTML='';$('#question-feedback').textContent='Prepara-te para a primeira pista!';$('#stage-instruction').textContent='';$('#shake-palm').classList.add('hidden');$('#map-reward').classList.remove('visible');guidedIslandIntro().then(()=>{ $('#question-feedback').textContent='Abana a palmeira para começar!';$('#shake-palm').classList.remove('hidden');$('#shake-palm').disabled=false;});}
+function startLevel(n){setup3D();level=n;items=dataFor(n).items;index=0;phase='palm';locked=false;showScreen('game-screen');$('#question-paper').classList.add('hidden');$('#question-prompt').textContent=dataFor(n).instruction;$('#challenge-title').textContent='✦ '+dataFor(n).title+' ✦';$('#question-count').textContent='1 / '+items.length;$('#question-image').textContent='🌴';$('#question-options').innerHTML='';$('#question-feedback').textContent='Prepara-te para a primeira pista!';$('#stage-instruction').textContent='';$('#shake-palm').classList.add('hidden');$('#map-reward').classList.remove('visible');guidedIslandIntro().then(()=>{ $('#question-feedback').textContent='Abana a palmeira para começar!';$('#shake-palm').classList.remove('hidden');$('#shake-palm').disabled=false;});}
 $('#shake-palm').addEventListener('click',()=>{
  if(phase!=='palm')return;
  phase='question';$('#shake-palm').disabled=true;
@@ -156,7 +157,7 @@ $('#shake-palm').addEventListener('click',()=>{
  (async()=>{await walkBoyTo(2.0,1.3,850);await shake3DPalm();showQuestion();})();
 });
 function showQuestion(){
- const q=items[index];locked=false;$('#question-paper').classList.remove('waiting');$('#question-count').textContent=(index+1)+' / '+items.length;$('#question-prompt').textContent=dataFor(level).instruction;$('#question-image').textContent=q.emoji||'❔';$('#question-feedback').textContent='Escolhe a resposta certa!';
+ const q=items[index];locked=false;$('#question-paper').classList.remove('hidden','waiting');$('#question-count').textContent=(index+1)+' / '+items.length;$('#question-prompt').textContent=dataFor(level).instruction;$('#question-image').textContent=q.emoji||'❔';$('#question-feedback').textContent='Escolhe a resposta certa!';
  const opts=$('#question-options');opts.innerHTML='';
  [...q.options].sort(()=>Math.random()-.5).forEach(v=>{const b=document.createElement('button');b.type='button';b.className='answer-option';b.textContent=v;b.addEventListener('click',()=>answer(v,b));opts.appendChild(b);});
  if(!spoken[level]){spoken[level]=true;speak(dataFor(level).instruction);}
