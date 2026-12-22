@@ -135,3 +135,19 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .map-piece-two{display:none}
 .map-reward.second-piece .map-piece-one{display:none}
 .map-reward.second-piece .map-piece-two{display:block}
+
+/* Teste final no pergaminho dedicado. */
+.final-word{width:100%;margin:0 auto 2%;padding:2% 1%;color:#653b16;font-family:Georgia,serif;font-size:clamp(28px,7vw,48px);font-weight:1000;letter-spacing:5px;line-height:1.05;text-shadow:0 1px 0 #fff0c8}
+.final-message{width:100%;margin:5% auto;padding:5% 3%;color:#653b16;font-family:Georgia,serif;font-size:clamp(18px,4.4vw,30px);font-weight:1000;line-height:1.25;text-shadow:0 1px 0 #fff0c8}
+.quiz-screen.final-mode .parchment-quiz{top:5%;height:84%;padding:4% 5% 2%}
+.quiz-screen.final-mode .parchment-quiz h2{font-size:clamp(12px,2.7vw,21px);margin-bottom:2%}
+.quiz-screen.final-mode .vowel-picture{height:20%;min-height:38px;font-size:clamp(42px,10vw,76px);margin-bottom:1%}
+.quiz-screen.final-mode .vowel-options{gap:4%;margin-top:1%}
+.quiz-screen.final-mode .vowel-option{min-height:clamp(34px,7vw,52px);font-size:clamp(14px,3.3vw,23px)}
+.quiz-screen.final-mode .quiz-feedback{font-size:clamp(9px,2vw,14px);margin-top:2%}
+@media(max-aspect-ratio:1/1){
+ .quiz-screen.final-mode .parchment-quiz{top:5%;height:84%;padding:3% 5% 1%}
+ .quiz-screen.final-mode .vowel-picture{height:18%;font-size:clamp(38px,9vw,66px)}
+ .quiz-screen.final-mode .vowel-option{min-height:clamp(28px,6vw,42px);font-size:clamp(13px,3vw,20px)}
+ .final-word{font-size:clamp(25px,6vw,40px)}
+}
