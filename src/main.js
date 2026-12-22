@@ -97,19 +97,19 @@ function setup3D(){
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h,false);};resize();new ResizeObserver(resize).observe(host);
  world3d={scene,camera,renderer};
  const clock=new THREE.Clock();
- function frame(){if(!world3d)return;const t=clock.getElapsedTime();for(const tw of activeTweens)tw.update(t);boy3d.userData.legs.forEach((l,i)=>{if(boy3d.userData.walking)l.rotation.x=Math.sin(t*11+i*Math.PI)*.48;});captain3d.rotation.y=Math.sin(t*.7)*.05;renderer.render(scene,camera);requestAnimationFrame(frame);}frame();
+ function frame(){if(!world3d)return;const t=clock.getElapsedTime();for(const tw of activeTweens)tw.update(t);boy3d.userData.legs.forEach((l,i)=>{l.rotation.x=boy3d.userData.walking?Math.sin(t*11+i*Math.PI)*.48:0;});captain3d.userData.legs.forEach((l,i)=>{l.rotation.x=captain3d.userData.walking?Math.sin(t*10+i*Math.PI)*.42:0;});captain3d.rotation.y=Math.sin(t*.7)*.05;renderer.render(scene,camera);requestAnimationFrame(frame);}frame();
 }
 function tweenPromise(update,duration=700){return new Promise(resolve=>{const start=performance.now();const tick=now=>{const p=Math.min(1,(now-start)/duration);update(p);if(p<1)requestAnimationFrame(tick);else resolve();};requestAnimationFrame(tick);});}
 async function walkBoyTo(x,z,duration=850){if(!boy3d)return;boy3d.userData.walking=true;const sx=boy3d.position.x,sz=boy3d.position.z;await tweenPromise(p=>{boy3d.position.x=sx+(x-sx)*p;boy3d.position.z=sz+(z-sz)*p;},duration);boy3d.userData.walking=false;}
 async function walkCaptainTo(x,z,duration=900){if(!captain3d)return;captain3d.userData.walking=true;const sx=captain3d.position.x,sz=captain3d.position.z;await tweenPromise(p=>{captain3d.position.x=sx+(x-sx)*p;captain3d.position.z=sz+(z-sz)*p;},duration);captain3d.userData.walking=false;}
 async function guidedIslandIntro(){
- $('#question-paper').classList.add('hidden');$('#game-controls').classList.add('hidden');
+ $('#question-paper').classList.add('hidden');$('.game-controls').classList.add('hidden');
  $('#stage-instruction').textContent='O capitão aponta o caminho e o Carlinhos acompanha-o pela ilha...';
  captain3d.rotation.y=-.35;await walkCaptainTo(-1.1,.7,1500);await walkBoyTo(-2.1,1.5,1600);
  captain3d.rotation.y=.25;boy3d.rotation.y=.2;
  await tweenPromise(()=>{},450);
  $('#stage-instruction').textContent='O capitão encontrou uma palmeira! Vamos descobrir a primeira pista.';
- $('#question-paper').classList.remove('hidden');$('#game-controls').classList.remove('hidden');
+ $('#question-paper').classList.remove('hidden');$('.game-controls').classList.remove('hidden');
 }
 async function shake3DPalm(){if(!palm3d)return;const base=palm3d.rotation.z;await tweenPromise(p=>{palm3d.rotation.z=base+Math.sin(p*Math.PI*6)*(1-p)*.22;},850);palm3d.rotation.z=base;}
 async function dig3D(){if(!boy3d||!digSpot)return;await walkBoyTo(.1,2.1,700);const arm=boy3d.userData.arms[1],base=arm.rotation.x;await tweenPromise(p=>{arm.rotation.x=Math.sin(p*Math.PI*8)*.9;digSpot.scale.y=.35+Math.sin(p*Math.PI*8)*.12;},1450);arm.rotation.x=base;digSpot.scale.y=.35;$('#map-reward').textContent='🗺️';$('#map-reward').classList.add('visible');await tweenPromise(p=>{boy3d.rotation.y=p*Math.PI*2;},450);await walkBoyTo(-1.6,1.6,650);}
