@@ -89,8 +89,10 @@ $('#story-next').addEventListener('click',()=>{if(storyStep<2){storyStep++;showS
 function dataFor(n){return n===1?{title:'DESAFIO DAS VOGAIS',instruction:'Qual é a primeira vogal desta imagem?',items:vowelQuestions}:n===2?{title:'DESAFIO DAS SÍLABAS',instruction:'Qual é a primeira sílaba desta imagem?',items:syllableQuestions}: {title:'DESAFIO DAS PALAVRAS',instruction:'Qual é a palavra desta imagem?',items:wordQuestions};}
 function startLevel(n){setup3D();level=n;items=dataFor(n).items;index=0;phase='palm';locked=false;showScreen('game-screen');$('#question-paper').classList.add('waiting');$('#question-prompt').textContent=dataFor(n).instruction;$('#challenge-title').textContent='✦ '+dataFor(n).title+' ✦';$('#question-count').textContent='1 / '+items.length;$('#question-image').textContent='🌴';$('#question-options').innerHTML='';$('#question-feedback').textContent='Abana a palmeira para começar!';$('#stage-instruction').textContent='O Carlinhos vai abanar a palmeira!';$('#shake-palm').classList.remove('hidden');$('#shake-palm').disabled=false;$('#map-reward').classList.remove('visible');}
 $('#shake-palm').addEventListener('click',()=>{
- if(phase!=='palm')return;phase='question';$('#shake-palm').disabled=true;$('#stage-instruction').textContent='Uma pergunta caiu da palmeira!';document.querySelector('.palm-one').classList.add('shaking');document.querySelector('.palm-two').classList.add('shaking');
- setTimeout(()=>{document.querySelectorAll('.palm').forEach(p=>p.classList.remove('shaking'));showQuestion();},650);
+ if(phase!=='palm')return;
+ phase='question';$('#shake-palm').disabled=true;
+ $('#stage-instruction').textContent='O Carlinhos caminha até à palmeira e abana-a!';
+ (async()=>{await walkBoyTo(2.0,1.3,850);await shake3DPalm();showQuestion();})();
 });
 function showQuestion(){
  const q=items[index];locked=false;$('#question-paper').classList.remove('waiting');$('#question-count').textContent=(index+1)+' / '+items.length;$('#question-prompt').textContent=dataFor(level).instruction;$('#question-image').textContent=q.emoji||'❔';$('#question-feedback').textContent='Escolhe a resposta certa!';
