@@ -10,6 +10,7 @@ const nextButton = $("#story-next");
 const finalNextButton = $("#final-next");
 const finalWord = $("#final-word");
 const finalMessage = $("#final-message");
+const quizBackground = $(".quiz-background");
 
 let currentLine = 0;
 let currentLineScene = 0;
@@ -256,6 +257,7 @@ function showQuiz(stage = "vowels") {
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
   quizStage = stage;
+  quizBackground.src = stage.startsWith("final-") ? "./file_000000001520821097c9eeaceac6bece.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   quizScreen.classList.toggle("final-mode", stage.startsWith("final-"));
   currentQuestionIndex = 0;
