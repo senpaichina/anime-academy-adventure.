@@ -113,7 +113,7 @@ function showLine() {
   const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? (currentLineScene === scenes.length - 1 ? "VER PRIMEIRA PERGUNTA　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
+  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 4 ? "COMEÇAR DESAFIO　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
   speak(line.text);
 }
 
