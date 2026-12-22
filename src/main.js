@@ -162,7 +162,7 @@ $("#levels-back").addEventListener("click", () => {
   menu.classList.remove("hidden");
 });
 $("#buggy-world").addEventListener("click", startAdventure);
-nextButton.addEventListener("click", advance);
+nextButton.addEventListener("pointerup", (event) => { event.preventDefault(); advance(); });
 $("#replay-voice").addEventListener("click", () => {
   const line = scenes[currentLineScene].lines[currentLine];
   speak(line.text);
