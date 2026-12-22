@@ -23,10 +23,10 @@ const syllableQuestions = [
  {emoji:'🍬',word:'DOCE',letter:'DO',options:['DU','DA','DO','DE']},
  {emoji:'🚿',word:'DUCHE',letter:'DU',options:['DI','DU','DO','DA']},
  {emoji:'🧚',word:'FADA',letter:'FA',options:['FA','FE','FI','FO']},
- {emoji:'🦭',word:'FOCA',letter:'FO',options:['FU','FA','FO','FE']},
+ {emoji:'🏬',word:'FEIRA',letter:'FE',options:['FA','FE','FI','FU']},
+ {emoji:'🍈',word:'FIGO',letter:'FI',options:['FO','FI','FA','FE']},
  {emoji:'🔥',word:'FOGO',letter:'FO',options:['FI','FO','FA','FU']},
- {emoji:'🌿',word:'FOLHA',letter:'FO',options:['FA','FE','FO','FU']},
- {emoji:'🚀',word:'FOGUETE',letter:'FO',options:['FI','FU','FO','FA']}
+ {emoji:'🌫️',word:'FUMAÇA',letter:'FU',options:['FA','FE','FO','FU']}
 ].map(q=>({...q,type:'syllable'}));
 
 const wordQuestions = [
