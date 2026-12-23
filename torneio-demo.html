@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172b49">
+<title>Desafio 1 — O Portão dos Elementos</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd978;--ink:#17243d;--cream:#fff0c8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#142b49;color:white}body{min-height:100dvh;overflow-x:hidden}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+.arena{position:relative;min-height:100dvh;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#263f70 0%,#8c83a0 47%,#e5a96f 48%,#80513e 100%)}
+.sky{position:absolute;inset:0 0 42%;background:radial-gradient(ellipse at 50% 70%,#ffe8a6aa,transparent 55%),linear-gradient(#263b68,#8d86a3);z-index:-3}
+.mountain{position:absolute;bottom:40%;width:75%;height:25%;background:#40516c;clip-path:polygon(0 100%,25% 20%,42% 70%,66% 0,100% 100%);z-index:-2;opacity:.8}
+.mountain.right{right:-15%;transform:scaleX(-1);background:#59627b}
+.crowd{position:absolute;bottom:34%;left:0;right:0;height:13%;background:repeating-linear-gradient(90deg,#26334d 0 13px,#d18b58 13px 19px,#364b63 19px 31px);clip-path:polygon(0 20%,100% 0,100% 100%,0 100%);opacity:.95;z-index:-1}
+.floor{position:absolute;bottom:0;left:-10%;width:120%;height:43%;background:repeating-linear-gradient(170deg,#b8794e 0 34px,#a96b48 35px 38px);clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);z-index:-1}
+.banner{position:absolute;top:0;left:5%;font-weight:1000;letter-spacing:2px;color:#ffe4a0;text-shadow:0 3px 4px #17243d;font-size:clamp(12px,3vw,17px)}
+.banner:after{content:"";display:block;width:100%;height:54px;background:#a83445;clip-path:polygon(0 0,100% 0,88% 100%,50% 78%,12% 100%);margin-top:5px}
+.banner.r{left:auto;right:5%}.banner.r:after{background:#e2b44d}
+.topbar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;gap:10px}
+.pill{background:#132744d9;border:1px solid #ffe3a2;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:900;box-shadow:0 3px 10px #101a2d55}
+.stage{width:min(100%,760px);margin:0 auto;padding:0 14px 26px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.gate-wrap{position:relative;width:min(78vw,390px);height:clamp(190px,35vh,300px);display:grid;place-items:center;margin-top:3px}
+.gate{position:relative;width:78%;height:100%;border:12px solid #72503b;border-bottom:0;border-radius:48% 48% 0 0;background:linear-gradient(90deg,#4c6584,#253d61 50%,#4c6584);box-shadow:inset 0 0 0 5px #d5a65f,0 8px 18px #17243d88;overflow:hidden;transition:filter .4s}
+.gate:before,.gate:after{content:"";position:absolute;top:0;bottom:0;width:13px;background:#d7ad69;box-shadow:0 0 10px #ffe4a0}
+.gate:before{left:28%}.gate:after{right:28%}
+.gate-core{position:absolute;inset:16% 34% 0;background:radial-gradient(ellipse at center,#ffe79a,#dc923c 45%,#344b72 75%);opacity:.22;transition:opacity .5s,transform .5s}
+.gate.open .gate-core{opacity:1;transform:scale(1.25)}
+.gate-mark{position:absolute;top:8%;left:50%;transform:translateX(-50%);font-size:clamp(28px,7vw,46px);filter:drop-shadow(0 0 8px #ffe79a)}
+.gate-progress{display:flex;gap:7px;position:absolute;bottom:12px;left:50%;transform:translateX(-50%)}
+.gate-progress i{width:13px;height:13px;border-radius:50%;background:#33415b;border:2px solid #ffe2a0}
+.gate-progress i.on{background:#ffe27c;box-shadow:0 0 12px #ffe27c}
+.carlinhos{position:absolute;bottom:-4px;left:2%;font-size:clamp(48px,12vw,76px);filter:drop-shadow(0 5px 3px #241b22);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.panel{width:min(100%,570px);background:linear-gradient(145deg,#fff3d3,#edc98e);color:#4a301f;border:3px solid #fff0c3;border-radius:20px;padding:14px 16px;box-shadow:0 8px 0 #805032,0 15px 28px #17243d66;text-align:center}
+.speaker{font-size:11px;letter-spacing:1.5px;font-weight:1000;color:#9a572a}
+.message{font-size:clamp(15px,4vw,19px);font-weight:850;line-height:1.3;margin:7px 0}
+.sub{font-size:13px;font-weight:700;color:#795333;margin:4px 0}
+.primary{border:2px solid #fff1bd;border-radius:14px;padding:12px 20px;background:linear-gradient(#ffe28a,#e7a43a);color:#553414;font-weight:1000;box-shadow:0 4px 0 #995e2b}
+.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #995e2b}
+.teach-row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.teach{min-width:52px;padding:8px 9px;border-radius:12px;border:2px solid #bd8a4b;background:#fff9e9;color:#553414;font-weight:1000}
+.teach strong{display:block;font-size:26px}.teach small{font-size:10px}
+.teach:focus,.teach.active{outline:3px solid #d88a35;background:#ffe4a0}
+.target{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px auto 10px}
+.target .emoji{font-size:clamp(46px,12vw,66px);filter:drop-shadow(0 3px 2px #80503255)}
+.target .prompt{font-size:14px;font-weight:900;text-align:left;max-width:180px}
+.runes{width:100%;display:flex;justify-content:center;gap:clamp(7px,2.4vw,15px);flex-wrap:wrap;margin:8px 0}
+.rune{width:clamp(48px,13vw,66px);height:clamp(52px,14vw,72px);border:3px solid #a76b34;border-radius:15px;background:linear-gradient(#fff5d5,#e8bd75);color:#54351f;font-size:clamp(25px,7vw,35px);font-weight:1000;box-shadow:0 4px 0 #98602e;transition:transform .15s,filter .15s}
+.rune:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 #98602e}
+.rune.good{background:linear-gradient(#e1ffc8,#8fd16c);border-color:#528d43}
+.rune.bad{animation:shake .28s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.feedback{min-height:22px;font-size:13px;font-weight:1000;color:#75421e;margin:5px 0 0}
+.hidden{display:none!important}
+.footer{font-size:11px;color:#fff4d2;text-shadow:0 2px 4px #1a2844;text-align:center;font-weight:700}
+.spark{position:absolute;pointer-events:none;animation:rise .8s ease-out forwards;font-size:25px}
+@keyframes rise{to{transform:translateY(-65px) scale(1.5);opacity:0}}
+@media(min-width:700px){.stage{padding-top:10px}.gate-wrap{height:290px}.panel{padding:18px 22px}}
+</style>
+</head>
+<body>
+<main class="arena">
+ <div class="sky"></div><div class="mountain"></div><div class="mountain right"></div><div class="crowd"></div><div class="floor"></div>
+ <div class="banner">GRANDE TORNEIO</div><div class="banner r">ACADEMIA KAIRO</div>
+ <header class="topbar"><span class="pill">⚔️ DESAFIO 1</span><span class="pill" id="progress">PORTÃO: 0 / 5</span></header>
+ <section class="stage">
+  <div class="gate-wrap">
+   <div class="gate" id="gate"><div class="gate-core"></div><div class="gate-mark">✦</div><div class="gate-progress" id="gateProgress"><i></i><i></i><i></i><i></i><i></i></div></div>
+   <div class="carlinhos" aria-label="Carlinhos">🥋</div>
+  </div>
+  <div class="panel" id="intro">
+   <div class="speaker">SENSEI KAIRO</div>
+   <p class="message">Carlinhos! O Portão dos Elementos só abre quando dominares as cinco vogais!</p>
+   <p class="sub">Primeiro vamos aprender os seus sons. Toca em cada símbolo.</p>
+   <div class="teach-row" id="teachRow">
+    <button class="teach" data-letter="A"><strong>A</strong><small>avião</small></button>
+    <button class="teach" data-letter="E"><strong>E</strong><small>escada</small></button>
+    <button class="teach" data-letter="I"><strong>I</strong><small>ilha</small></button>
+    <button class="teach" data-letter="O"><strong>O</strong><small>olho</small></button>
+    <button class="teach" data-letter="U"><strong>U</strong><small>uva</small></button>
+   </div>
+   <p class="feedback" id="teachFeedback">Toca numa vogal para ouvires o som e um exemplo.</p>
+   <button class="primary hidden" id="begin">ENTRAR NO DESAFIO ➜</button>
+  </div>
+  <div class="panel hidden" id="challenge">
+   <div class="speaker">PROVA DAS VOGAIS</div>
+   <p class="message" id="question">Que vogal ouves no início?</p>
+   <div class="target"><span class="emoji" id="picture">✈️</span><span class="prompt" id="prompt">Ouve a palavra e encontra a primeira vogal!</span></div>
+   <div class="runes" id="runes">
+    <button class="rune" data-letter="O">O</button><button class="rune" data-letter="A">A</button><button class="rune" data-letter="U">U</button><button class="rune" data-letter="E">E</button><button class="rune" data-letter="I">I</button>
+   </div>
+   <p class="feedback" id="feedback" aria-live="polite">Escolhe a runa certa para abrir o portão.</p>
+  </div>
+  <div class="panel hidden" id="finish">
+   <div class="speaker">SENSEI KAIRO</div>
+   <p class="message">Conseguiste, Carlinhos! O Portão dos Elementos abriu-se!</p>
+   <p class="sub">As cinco runas estão ativadas. Estás pronto para o próximo desafio.</p>
+   <div style="font-size:42px;margin:8px">🏆 ✨</div>
+   <button class="primary" onclick="location.reload()">REPETIR A PROVA ↻</button>
+  </div>
+  <p class="footer">Aprender primeiro. Treinar depois. Conquistar o torneio!</p>
+ </section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const letters=['A','E','I','O','U'];
+const examples={A:{word:'avião',sound:'ááá',emoji:'✈️'},E:{word:'escada',sound:'êêê',emoji:'🪜'},I:{word:'ilha',sound:'iiii',emoji:'🏝️'},O:{word:'olho',sound:'ôôô',emoji:'👁️'},U:{word:'uva',sound:'uuu',emoji:'🍇'}};
+const tasks=[{letter:'A',word:'avião',emoji:'✈️'},{letter:'E',word:'escada',emoji:'🪜'},{letter:'I',word:'ilha',emoji:'🏝️'},{letter:'O',word:'olho',emoji:'👁️'},{letter:'U',word:'uva',emoji:'🍇'}];
+let learned=new Set(),step=0,busy=false;
+function speak(text){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=.82;speechSynthesis.speak(u)}
+function sparkle(){const s=document.createElement('span');s.className='spark';s.textContent='✨';s.style.left=(35+Math.random()*30)+'%';s.style.top='48%';$('.arena').append(s);setTimeout(()=>s.remove(),850)}
+document.querySelectorAll('.teach').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.letter,e=examples[l];learned.add(l);document.querySelectorAll('.teach').forEach(x=>x.classList.toggle('active',x===b));$('#teachFeedback').textContent=l+' — '+e.sound+' de '+e.word+'!';speak(l==='E'?'E, de escada.':l+' de '+e.word+'.');if(learned.size===5){$('#teachFeedback').textContent='Muito bem! Já conheces as cinco vogais. Agora vamos abrir o portão!';$('#begin').classList.remove('hidden')}}));
+$('#begin').addEventListener('click',()=>{$('#intro').classList.add('hidden');$('#challenge').classList.remove('hidden');showTask()});
+function showTask(){const t=tasks[step];$('#picture').textContent=t.emoji;$('#prompt').textContent='Ouve: '+t.word+'. Qual é a primeira vogal?';$('#feedback').textContent='Encontra a runa certa!';document.querySelectorAll('.rune').forEach(b=>{b.disabled=false;b.classList.remove('good','bad')});speak(t.word)}
+document.querySelectorAll('.rune').forEach(b=>b.addEventListener('click',()=>{if(busy)return;const t=tasks[step];if(b.dataset.letter!==t.letter){b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');$('#feedback').textContent='Ainda não! Ouve outra vez: '+t.word+'.';speak(t.word);return}busy=true;b.classList.add('good');document.querySelectorAll('.rune').forEach(x=>x.disabled=true);$('#feedback').textContent='Muito bem! A runa '+t.letter+' está ativada!';$('#progress').textContent='PORTÃO: '+(step+1)+' / 5';$('#gateProgress').children[step].classList.add('on');sparkle();speak('Muito bem! '+t.letter+' de '+t.word+'.');setTimeout(()=>{step++;if(step===5){$('#challenge').classList.add('hidden');$('#finish').classList.remove('hidden');$('#gate').classList.add('open');$('#progress').textContent='PORTÃO ABERTO!';speak('O portão abriu-se! Parabéns, Carlinhos!')}else showTask();busy=false},1050)}));
+</script>
+</body></html>
