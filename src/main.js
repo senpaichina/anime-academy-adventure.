@@ -270,7 +270,7 @@ function showQuiz(stage = "vowels") {
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
   quizStage = stage;
-  quizBackground.src = stage.startsWith("final-") ? "./file_00000000ff1c9243880867352b4832e7.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  quizBackground.src = stage.startsWith("final-") ? "./file_000000001520821097c9eeaceac6bece.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   quizScreen.classList.toggle("final-mode", stage.startsWith("final-"));
   currentQuestionIndex = 0;
