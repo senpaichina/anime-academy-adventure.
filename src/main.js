@@ -276,7 +276,14 @@ function renderArmorQuestion() {
   $("#map-reward").classList.add("hidden");
   finalMessage.classList.add("hidden");
   finalNextButton.classList.add("hidden");
+  const walkingPhase = q.phase === "CAMINHAR COM A ARMADURA";
+  $("#quiz-question").classList.toggle("hidden", walkingPhase);
   $("#quiz-question").textContent = q.phase + " · " + (armorQuestionIndex % 2 + 1) + "/2";
+  const armorProgress = $("#armor-progress");
+  const armorProgressFill = $("#armor-progress-fill");
+  armorProgress.classList.toggle("hidden", !walkingPhase);
+  armorProgressFill.style.width = walkingPhase ? ((armorQuestionIndex % 2 + 1) * 50) + "%" : "0%";
+  armorProgress.setAttribute("aria-valuenow", walkingPhase ? String((armorQuestionIndex % 2 + 1) * 50) : "0");
   $("#quiz-feedback").textContent = "Resolve a conta para ajudar o Carlinhos!";
   document.querySelectorAll(".vowel-option").forEach((b,n) => {
     b.dataset.answer = q.choices[n];
