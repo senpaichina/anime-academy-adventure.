@@ -118,7 +118,7 @@ const scenes = [
     ]
   },
   {
-    image: "./file_00000000857492468ae45ed3418ac9c1.png",
+    image: "./file_000000008cac91f49a8f6a1f0bf69d71.png",
     alt: "Carlinhos tenta vestir a armadura de metal enquanto o Capitão Buggy se diverte",
     lines: [
       { speaker: "CAPITÃO BUGGY", text: "HAHAHA! Essa armadura é feita para um verdadeiro cavaleiro! Vamos ver se consegues aguentar com o peso!" },
@@ -127,7 +127,7 @@ const scenes = [
     ]
   },
   {
-    image: "./file_00000000857492468ae45ed3418ac9c1.png",
+    image: "./file_000000008cac91f49a8f6a1f0bf69d71.png",
     alt: "Carlinhos conseguiu vestir a armadura de metal",
     lines: [
       { speaker: "CAPITÃO BUGGY", text: "CONSEGUISTE! A armadura já não te parece tão pesada!" },
@@ -337,7 +337,7 @@ function showQuiz(stage = "vowels") {
     quizArt.style.setProperty("--quiz-ratio", String(quizBackground.naturalWidth / quizBackground.naturalHeight));
   };
   quizBackground.onload = fitQuizArt;
-  quizBackground.src = stage === "armor" ? "./file_00000000857492468ae45ed3418ac9c1.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   if (quizBackground.complete) fitQuizArt();
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   quizScreen.classList.toggle("final-mode", stage.startsWith("final-") || stage === "armor");
