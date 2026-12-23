@@ -255,3 +255,46 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
   .quiz-screen.armor-mode .quiz-feedback{font-size:clamp(12px,3.5vw,16px);margin-top:2vh}
   .quiz-screen.armor-mode .final-message{font-size:clamp(20px,5vw,27px)}
 }
+
+
+/* Prova da armadura: imagem limpa e pergaminho de perguntas desenhado pela interface. */
+.quiz-screen.armor-mode .parchment-quiz{
+  left:54%;
+  top:12%;
+  width:42%;
+  height:76%;
+  padding:4% 3%;
+  border:3px solid #a96d35;
+  border-radius:18px;
+  background:
+    radial-gradient(ellipse at 50% 42%,#fff2cf 0%,#f4d79f 72%,#d9a565 100%);
+  box-shadow:0 6px 18px #24170d66,inset 0 0 0 2px #fbe8bd;
+  color:#653b16;
+}
+@media (max-aspect-ratio:1/1){
+  .quiz-screen.armor-mode{align-items:center;overflow:hidden}
+  .quiz-screen.armor-mode .quiz-art{
+    width:min(100vw,calc(100dvh * var(--quiz-ratio,0.5625))) !important;
+    height:min(100dvh,calc(100vw / var(--quiz-ratio,0.5625))) !important;
+    max-width:100vw !important;
+    max-height:100dvh !important;
+    margin:auto;
+  }
+  .quiz-screen.armor-mode .parchment-quiz{
+    position:absolute;
+    left:53%;
+    top:13%;
+    bottom:auto;
+    width:43%;
+    height:73%;
+    padding:3% 2%;
+    border-width:2px;
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .quiz-screen.armor-mode .parchment-quiz h2{font-size:clamp(9px,2.2vw,15px);margin-bottom:3%}
+  .quiz-screen.armor-mode .final-word{font-size:clamp(17px,4vw,27px);margin:2% auto 4%}
+  .quiz-screen.armor-mode .vowel-options{gap:5px}
+  .quiz-screen.armor-mode .vowel-option{min-height:clamp(25px,5.5vw,39px);font-size:clamp(13px,3vw,19px)}
+  .quiz-screen.armor-mode .quiz-feedback{font-size:clamp(8px,1.8vw,12px);margin-top:3%}
+}
