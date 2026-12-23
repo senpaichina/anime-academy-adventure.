@@ -270,7 +270,14 @@ function showQuiz(stage = "vowels") {
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
   quizStage = stage;
-  quizBackground.src = stage.startsWith("final-") ? "./file_000000001520821097c9eeaceac6bece.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  const quizArt = $(".quiz-art");
+  const fitQuizArt = () => {
+    if (!quizBackground.naturalWidth || !quizBackground.naturalHeight) return;
+    quizArt.style.setProperty("--quiz-ratio", String(quizBackground.naturalWidth / quizBackground.naturalHeight));
+  };
+  quizBackground.onload = fitQuizArt;
+  quizBackground.src = stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  if (quizBackground.complete) fitQuizArt();
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   quizScreen.classList.toggle("final-mode", stage.startsWith("final-"));
   currentQuestionIndex = 0;
