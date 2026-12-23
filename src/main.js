@@ -405,20 +405,30 @@ function chooseAnswer(button) {
  const qs=armor?armorQuestions:quizStage==="final-vowels"?finalVowelQuestions:quizStage==="final-consonants"?finalConsonantQuestions:cons?consonantQuestions:vowelQuestions;
  const q=qs[armor?armorQuestionIndex:currentQuestionIndex];
  const answer=armor?q.correct:final?q.correct:cons?q.consonant:q.vowel;
+ if(armor){
+  quizAnswered=true;
+  const correct=button.dataset.answer===answer;
+  button.classList.add(correct?"correct":"wrong");
+  document.querySelectorAll(".vowel-option").forEach(b=>b.disabled=true);
+  const msg=correct?"Muito bem! A conta está certa!":"Não faz mal! Vamos à próxima conta.";
+  $("#quiz-feedback").textContent=msg;
+  speak(msg);
+  const progress=(armorQuestionIndex+1)*10;
+  $("#armor-progress-fill").style.width=progress+"%";
+  $("#armor-progress").setAttribute("aria-valuenow",String(progress));
+  window.setTimeout(()=>{
+   if(armorQuestionIndex<armorQuestions.length-1){armorQuestionIndex++;renderArmorQuestion();}
+   else finishArmorChallenge();
+  },1500);
+  return;
+ }
  if(button.dataset.answer===answer){
   quizAnswered=true;button.classList.add("correct");
   document.querySelectorAll(".vowel-option").forEach(b=>b.disabled=true);
-  const msg=armor?"Muito bem! A conta está certa!":final?"Muito bem! "+q.word+" está correto!":cons?"Muito bem! "+q.word+" começa pela consoante "+answer+"!":"Muito bem! "+q.word+" começa pela vogal "+answer+"!";
+  const msg=final?"Muito bem! "+q.word+" está correto!":cons?"Muito bem! "+q.word+" começa pela consoante "+answer+"!":"Muito bem! "+q.word+" começa pela vogal "+answer+"!";
   $("#quiz-feedback").textContent=msg;speak(msg);
-  if (armor) {
-   const progress = (armorQuestionIndex + 1) * 10;
-   $("#armor-progress-fill").style.width = progress + "%";
-   $("#armor-progress").setAttribute("aria-valuenow", String(progress));
-  }
   window.setTimeout(()=>{
-   if(armor && armorQuestionIndex<armorQuestions.length-1){ armorQuestionIndex++; renderArmorQuestion(); }
-   else if(armor) finishArmorChallenge();
-   else if(currentQuestionIndex<qs.length-1){
+   if(currentQuestionIndex<qs.length-1){
     currentQuestionIndex++;
     if(final)renderFinalQuestion();else if(cons)renderConsonantQuestion();else renderVowelQuestion();
    }else if(final)finishFinalPart();
@@ -429,7 +439,7 @@ function chooseAnswer(button) {
     $("#map-reward").setAttribute("aria-label",cons?"Segunda parte do mapa do tesouro":"Primeira parte do mapa do tesouro");
     $("#continue-consonants").classList.remove("hidden");
     $("#continue-consonants").textContent=cons?"VER O MAPA COMPLETO ➜":"CONTINUAR PARA AS CONSOANTES ➜";
-    $("#quiz-feedback").textContent=cons?"Excelente! Encontraste a segunda parte do mapa do tesouro!":"Muito bem! Encontraste a primeira parte do mapa!";
+    $("#quiz-feedback").textContent=cons?"Excelente! Encontraste a segunda parte do mapa do tesouro!":"Muito bem! Encontraste a primeira parte do mapa do tesouro!";
     speak(cons?"Excelente! Encontraste a segunda parte do mapa do tesouro!":"Muito bem! Encontraste a primeira parte do mapa do tesouro!");
    }
   },1500);
