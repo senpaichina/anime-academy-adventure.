@@ -20,12 +20,16 @@ let currentQuestionIndex = 0;
 let quizStage = 'vowels';
 let armorQuestionIndex = 0;
 const armorQuestions = [
-  { phase: "LEVANTAR A ARMADURA", prompt: "8 + 5 = ?", correct: "13", choices: ["12", "13", "14", "15"] },
-  { phase: "LEVANTAR A ARMADURA", prompt: "17 - 9 = ?", correct: "8", choices: ["7", "8", "9", "10"] },
-  { phase: "MANTER O EQUILÍBRIO", prompt: "6 + 7 = ?", correct: "13", choices: ["11", "12", "13", "14"] },
-  { phase: "MANTER O EQUILÍBRIO", prompt: "15 - 6 = ?", correct: "9", choices: ["8", "9", "10", "11"] },
-  { phase: "CAMINHAR COM A ARMADURA", prompt: "9 + 4 = ?", correct: "13", choices: ["12", "13", "14", "15"] },
-  { phase: "CAMINHAR COM A ARMADURA", prompt: "20 - 7 = ?", correct: "13", choices: ["11", "12", "13", "14"] }
+  { prompt: "3 + 2 = ?", correct: "5", choices: ["4", "5", "6", "7"] },
+  { prompt: "7 - 3 = ?", correct: "4", choices: ["3", "4", "5", "6"] },
+  { prompt: "4 + 5 = ?", correct: "9", choices: ["8", "9", "10", "11"] },
+  { prompt: "10 - 6 = ?", correct: "4", choices: ["3", "4", "5", "6"] },
+  { prompt: "6 + 3 = ?", correct: "9", choices: ["7", "8", "9", "10"] },
+  { prompt: "12 - 5 = ?", correct: "7", choices: ["6", "7", "8", "9"] },
+  { prompt: "8 + 4 = ?", correct: "12", choices: ["10", "11", "12", "13"] },
+  { prompt: "15 - 7 = ?", correct: "8", choices: ["7", "8", "9", "10"] },
+  { prompt: "9 + 6 = ?", correct: "15", choices: ["13", "14", "15", "16"] },
+  { prompt: "18 - 9 = ?", correct: "9", choices: ["7", "8", "9", "10"] }
 ];
 
 const vowelQuestions = [
@@ -204,6 +208,7 @@ function showScene() {
 function renderVowelQuestion() {
   const question = vowelQuestions[currentQuestionIndex];
   quizAnswered = false;
+  $("#armor-progress").classList.add("hidden");
   $("#quiz-question").classList.remove("hidden");
   $("#vowel-picture").classList.remove("hidden");
   $(".vowel-options").classList.remove("hidden");
@@ -247,6 +252,7 @@ function renderFinalQuestion() {
  const qs=syllables?finalConsonantQuestions:finalVowelQuestions;
  const q=qs[currentQuestionIndex];
  quizAnswered=false;
+ $("#armor-progress").classList.add("hidden");
  $("#quiz-question").classList.remove("hidden");
  $("#vowel-picture").classList.remove("hidden");
  $("#vowel-picture").textContent=q.emoji;
@@ -269,6 +275,7 @@ function renderArmorQuestion() {
   const q = armorQuestions[armorQuestionIndex];
   quizAnswered = false;
   $("#quiz-question").classList.remove("hidden");
+  $("#quiz-question").textContent = "PROVA DA ARMADURA";
   $("#vowel-picture").classList.add("hidden");
   finalWord.classList.remove("hidden");
   finalWord.textContent = q.prompt;
@@ -276,14 +283,13 @@ function renderArmorQuestion() {
   $("#map-reward").classList.add("hidden");
   finalMessage.classList.add("hidden");
   finalNextButton.classList.add("hidden");
-  const walkingPhase = q.phase === "CAMINHAR COM A ARMADURA";
-  $("#quiz-question").classList.toggle("hidden", walkingPhase);
-  $("#quiz-question").textContent = q.phase + " · " + (armorQuestionIndex % 2 + 1) + "/2";
   const armorProgress = $("#armor-progress");
   const armorProgressFill = $("#armor-progress-fill");
-  armorProgress.classList.toggle("hidden", !walkingPhase);
-  armorProgressFill.style.width = walkingPhase ? ((armorQuestionIndex % 2 + 1) * 50) + "%" : "0%";
-  armorProgress.setAttribute("aria-valuenow", walkingPhase ? String((armorQuestionIndex % 2 + 1) * 50) : "0");
+  const progress = armorQuestionIndex * 10;
+  armorProgress.classList.remove("hidden");
+  armorProgress.setAttribute("aria-label", "Progresso da Prova da Armadura");
+  armorProgressFill.style.width = progress + "%";
+  armorProgress.setAttribute("aria-valuenow", String(progress));
   $("#quiz-feedback").textContent = "Resolve a conta para ajudar o Carlinhos!";
   document.querySelectorAll(".vowel-option").forEach((b,n) => {
     b.dataset.answer = q.choices[n];
@@ -291,7 +297,7 @@ function renderArmorQuestion() {
     b.disabled = false;
     b.classList.remove("correct","wrong");
   });
-  speak(q.phase + ". Quanto é " + q.prompt.replace("?", "") + "?");
+  speak("Quanto é " + q.prompt.replace("?", "") + "?");
 }
 
 function finishArmorChallenge() {
@@ -404,6 +410,11 @@ function chooseAnswer(button) {
   document.querySelectorAll(".vowel-option").forEach(b=>b.disabled=true);
   const msg=armor?"Muito bem! A conta está certa!":final?"Muito bem! "+q.word+" está correto!":cons?"Muito bem! "+q.word+" começa pela consoante "+answer+"!":"Muito bem! "+q.word+" começa pela vogal "+answer+"!";
   $("#quiz-feedback").textContent=msg;speak(msg);
+  if (armor) {
+   const progress = (armorQuestionIndex + 1) * 10;
+   $("#armor-progress-fill").style.width = progress + "%";
+   $("#armor-progress").setAttribute("aria-valuenow", String(progress));
+  }
   window.setTimeout(()=>{
    if(armor && armorQuestionIndex<armorQuestions.length-1){ armorQuestionIndex++; renderArmorQuestion(); }
    else if(armor) finishArmorChallenge();
