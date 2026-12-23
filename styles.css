@@ -333,3 +333,37 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 @media(max-aspect-ratio:1/1){
   .quiz-screen.armor-mode .armor-progress{height:clamp(11px,2vh,16px);margin:1% auto 4%;}
 }
+
+
+/* CORREÇÃO: barra da armadura sempre visível e sem encolher no layout flex. */
+.quiz-screen.armor-mode .armor-progress{
+  display:block !important;
+  flex:0 0 16px !important;
+  align-self:stretch !important;
+  width:92% !important;
+  min-width:92% !important;
+  height:16px !important;
+  min-height:16px !important;
+  margin:8px auto 14px !important;
+  background:#6f4728 !important;
+  border:2px solid #8a5528 !important;
+  border-radius:999px !important;
+  overflow:hidden !important;
+  position:relative !important;
+}
+.quiz-screen.armor-mode #armor-progress-fill{
+  display:block !important;
+  height:100% !important;
+  min-height:100% !important;
+  max-width:100% !important;
+  background:linear-gradient(180deg,#fff19a 0%,#f6c64e 48%,#d98a22 100%) !important;
+  border-radius:999px !important;
+  transition:width .45s ease !important;
+}
+@media(max-aspect-ratio:1/1){
+  .quiz-screen.armor-mode .armor-progress{
+    flex-basis:14px !important;
+    height:14px !important;
+    min-height:14px !important;
+  }
+}
