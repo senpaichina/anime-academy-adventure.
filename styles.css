@@ -14,7 +14,7 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .image-hotspot:active{background:#ffffff22}
 .play-hotspot{top:76.5%}
 .levels-hotspot{top:86.2%}
-.levels-screen{display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(160deg,#77c9d0,#f4d68c)}
+.levels-screen{display:flex;align-items:center;justify-content:center;padding:22px;background:#102c3b url('./file_0000000065348210ad5c329177a6eb2b.png') center center / contain no-repeat}
 .levels-panel{position:relative;width:min(100%,520px);padding:62px 20px 24px;border:3px solid #fff2cc;border-radius:25px;background:#fff8df;color:#49351f;box-shadow:0 12px 35px #17394a55}
 .levels-panel h1{text-align:center;font-size:clamp(19px,5vw,25px);line-height:1.15;margin:0 0 25px;color:#24485a}
 .back-button{position:absolute;top:14px;left:16px;width:42px;height:42px;border:0;border-radius:50%;background:#f3d48a;color:#53391f;font-size:28px;font-weight:800}
