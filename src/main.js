@@ -18,6 +18,15 @@ let portugueseVoice = null;
 let quizAnswered = false;
 let currentQuestionIndex = 0;
 let quizStage = 'vowels';
+let armorQuestionIndex = 0;
+const armorQuestions = [
+  { phase: "LEVANTAR A ARMADURA", prompt: "8 + 5 = ?", correct: "13", choices: ["12", "13", "14", "15"] },
+  { phase: "LEVANTAR A ARMADURA", prompt: "17 - 9 = ?", correct: "8", choices: ["7", "8", "9", "10"] },
+  { phase: "MANTER O EQUILÍBRIO", prompt: "6 + 7 = ?", correct: "13", choices: ["11", "12", "13", "14"] },
+  { phase: "MANTER O EQUILÍBRIO", prompt: "15 - 6 = ?", correct: "9", choices: ["8", "9", "10", "11"] },
+  { phase: "CAMINHAR COM A ARMADURA", prompt: "9 + 4 = ?", correct: "13", choices: ["12", "13", "14", "15"] },
+  { phase: "CAMINHAR COM A ARMADURA", prompt: "20 - 7 = ?", correct: "13", choices: ["11", "12", "13", "14"] }
+];
 
 const vowelQuestions = [
   { vowel: "A", emoji: "✈️", word: "avião", choices: ["E", "A", "I", "O"] },
@@ -107,6 +116,24 @@ const scenes = [
       { speaker: "CAPITÃO BUGGY", text: "E como recompensa pela tua coragem, quero oferecer-te esta armadura especial. É tua!" },
       { speaker: "NARRADOR", text: "Mas será que o Carlinhos consegue usar esta armadura? Isso fica para a próxima aventura!" }
     ]
+  },
+  {
+    image: "./file_00000000857492468ae45ed3418ac9c1.png",
+    alt: "Carlinhos tenta vestir a armadura de metal enquanto o Capitão Buggy se diverte",
+    lines: [
+      { speaker: "CAPITÃO BUGGY", text: "HAHAHA! Essa armadura é feita para um verdadeiro cavaleiro! Vamos ver se consegues aguentar com o peso!" },
+      { speaker: "CARLINHOS", text: "É pesada... mas não vou desistir! Vou provar que consigo!" },
+      { speaker: "NARRADOR", text: "Ajuda o Carlinhos a levantar a armadura, manter o equilíbrio e dar os primeiros passos!" }
+    ]
+  },
+  {
+    image: "./file_00000000857492468ae45ed3418ac9c1.png",
+    alt: "Carlinhos conseguiu vestir a armadura de metal",
+    lines: [
+      { speaker: "CAPITÃO BUGGY", text: "CONSEGUISTE! A armadura já não te parece tão pesada!" },
+      { speaker: "CARLINHOS", text: "Com treino e coragem, consigo usar a minha nova armadura!" },
+      { speaker: "NARRADOR", text: "O Carlinhos está pronto para a próxima aventura!" }
+    ]
   }
 ];
 
@@ -147,7 +174,7 @@ function showLine() {
   const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 3 ? "COMEÇAR DESAFIO　➜" : currentLineScene === 5 ? "COMEÇAR TESTE FINAL　➜" : currentLineScene === 6 ? "VOLTAR AO INÍCIO　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
+  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 3 ? "COMEÇAR DESAFIO　➜" : currentLineScene === 5 ? "COMEÇAR TESTE FINAL　➜" : currentLineScene === 6 ? "COMEÇAR A PROVA DA ARMADURA　➜" : currentLineScene === 7 ? "COMEÇAR O DESAFIO　➜" : currentLineScene === 8 ? "VOLTAR AO INÍCIO　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
   speak(line.text);
 }
 
@@ -238,6 +265,40 @@ function renderFinalQuestion() {
  });
  speak(syllables?"Ordena as sílabas para formar "+q.word:"Completa as vogais da palavra "+q.word);
 }
+function renderArmorQuestion() {
+  const q = armorQuestions[armorQuestionIndex];
+  quizAnswered = false;
+  $("#quiz-question").classList.remove("hidden");
+  $("#vowel-picture").classList.add("hidden");
+  finalWord.classList.remove("hidden");
+  finalWord.textContent = q.prompt;
+  $(".vowel-options").classList.remove("hidden");
+  $("#map-reward").classList.add("hidden");
+  finalMessage.classList.add("hidden");
+  finalNextButton.classList.add("hidden");
+  $("#quiz-question").textContent = q.phase + " · " + (armorQuestionIndex % 2 + 1) + "/2";
+  $("#quiz-feedback").textContent = "Resolve a conta para ajudar o Carlinhos!";
+  document.querySelectorAll(".vowel-option").forEach((b,n) => {
+    b.dataset.answer = q.choices[n];
+    b.textContent = q.choices[n];
+    b.disabled = false;
+    b.classList.remove("correct","wrong");
+  });
+  speak(q.phase + ". Quanto é " + q.prompt.replace("?", "") + "?");
+}
+
+function finishArmorChallenge() {
+  $("#quiz-question").classList.add("hidden");
+  finalWord.classList.add("hidden");
+  $(".vowel-options").classList.add("hidden");
+  finalMessage.classList.remove("hidden");
+  finalMessage.textContent = "CONSEGUISTE! A armadura já não é pesada!";
+  finalNextButton.textContent = "VER O CARLINHOS COM A ARMADURA ➜";
+  finalNextButton.classList.remove("hidden");
+  $("#quiz-feedback").textContent = "O Capitão Buggy está impressionado!";
+  speak("Fantástico! O Carlinhos conseguiu vestir e aguentar a armadura de metal!");
+}
+
 function finishFinalPart(){
  $("#quiz-question").classList.add("hidden");
  $("#vowel-picture").classList.add("hidden");
@@ -276,12 +337,14 @@ function showQuiz(stage = "vowels") {
     quizArt.style.setProperty("--quiz-ratio", String(quizBackground.naturalWidth / quizBackground.naturalHeight));
   };
   quizBackground.onload = fitQuizArt;
-  quizBackground.src = stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  quizBackground.src = stage === "armor" ? "./file_00000000857492468ae45ed3418ac9c1.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   if (quizBackground.complete) fitQuizArt();
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
-  quizScreen.classList.toggle("final-mode", stage.startsWith("final-"));
+  quizScreen.classList.toggle("final-mode", stage.startsWith("final-") || stage === "armor");
+  quizScreen.classList.toggle("armor-mode", stage === "armor");
   currentQuestionIndex = 0;
-  if (stage === "consonants") renderConsonantQuestion();
+  if (stage === "armor") { armorQuestionIndex = 0; renderArmorQuestion(); }
+  else if (stage === "consonants") renderConsonantQuestion();
   else if (stage === "final-vowels" || stage === "final-consonants") renderFinalQuestion();
   else renderVowelQuestion();
 }
@@ -310,7 +373,9 @@ function advance() {
     showQuiz("final-vowels");
     return;
   }
-  if (currentLineScene === 6) {
+  if (currentLineScene === 6) { currentLineScene = 7; showScene(); return; }
+  if (currentLineScene === 7) { showQuiz("armor"); return; }
+  if (currentLineScene === 8) {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     storyScreen.classList.add("hidden");
     menu.classList.remove("hidden");
@@ -321,18 +386,21 @@ function advance() {
 
 function chooseAnswer(button) {
  if(quizAnswered)return;
+ const armor=quizStage==="armor";
  const final=quizStage==="final-vowels"||quizStage==="final-consonants";
  const cons=quizStage==="consonants";
- const qs=quizStage==="final-vowels"?finalVowelQuestions:quizStage==="final-consonants"?finalConsonantQuestions:cons?consonantQuestions:vowelQuestions;
- const q=qs[currentQuestionIndex];
- const answer=final?q.correct:cons?q.consonant:q.vowel;
+ const qs=armor?armorQuestions:quizStage==="final-vowels"?finalVowelQuestions:quizStage==="final-consonants"?finalConsonantQuestions:cons?consonantQuestions:vowelQuestions;
+ const q=qs[armor?armorQuestionIndex:currentQuestionIndex];
+ const answer=armor?q.correct:final?q.correct:cons?q.consonant:q.vowel;
  if(button.dataset.answer===answer){
   quizAnswered=true;button.classList.add("correct");
   document.querySelectorAll(".vowel-option").forEach(b=>b.disabled=true);
-  const msg=final?"Muito bem! "+q.word+" está correto!":cons?"Muito bem! "+q.word+" começa pela consoante "+answer+"!":"Muito bem! "+q.word+" começa pela vogal "+answer+"!";
+  const msg=armor?"Muito bem! A conta está certa!":final?"Muito bem! "+q.word+" está correto!":cons?"Muito bem! "+q.word+" começa pela consoante "+answer+"!":"Muito bem! "+q.word+" começa pela vogal "+answer+"!";
   $("#quiz-feedback").textContent=msg;speak(msg);
   window.setTimeout(()=>{
-   if(currentQuestionIndex<qs.length-1){
+   if(armor && armorQuestionIndex<armorQuestions.length-1){ armorQuestionIndex++; renderArmorQuestion(); }
+   else if(armor) finishArmorChallenge();
+   else if(currentQuestionIndex<qs.length-1){
     currentQuestionIndex++;
     if(final)renderFinalQuestion();else if(cons)renderConsonantQuestion();else renderVowelQuestion();
    }else if(final)finishFinalPart();
@@ -371,7 +439,10 @@ $("#replay-voice").addEventListener("click", () => {
 document.querySelectorAll(".vowel-option").forEach((button) => {
   button.addEventListener("click", () => chooseAnswer(button));
 });
-finalNextButton.addEventListener("click",()=>{if(quizStage==="final-vowels-done")showQuiz("final-consonants");});
+finalNextButton.addEventListener("click",()=>{
+ if(quizStage==="final-vowels-done")showQuiz("final-consonants");
+ else if(quizStage==="armor"){quizScreen.classList.add("hidden");storyScreen.classList.remove("hidden");currentLineScene=8;currentLine=0;showScene();}
+});
 $("#continue-consonants").addEventListener("click", () => {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   quizScreen.classList.add("hidden");
