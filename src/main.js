@@ -84,7 +84,7 @@ const scenes = [
     }]
   },
   {
-    image: "./file_00000000a76c81f4a00beeb544e72766.png",
+    image: "./file_00000000ff1c9243880867352b4832e7.png",
     alt: "Capitão Buggy e Carlinhos junto ao pergaminho do desafio das consoantes",
     lines: [{
       speaker: "NARRADOR",
@@ -92,7 +92,7 @@ const scenes = [
     }]
   },
   {
-    image: "./file_00000000d18081f49b5df83de0a4103b.png",
+    image: "./file_000000009e4891f49a5dd57303d0646a.png",
     alt: "Carlinhos entrega o mapa completo ao Capitão Buggy",
     lines: [{
       speaker: "CAPITÃO BUGGY",
