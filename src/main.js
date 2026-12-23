@@ -131,12 +131,14 @@ const scenes = [
     ]
   },
   {
-    image: "./file_000000008cac91f49a8f6a1f0bf69d71.png",
-    alt: "Carlinhos conseguiu vestir a armadura de metal",
+    image: "./file_00000000812c91f4b3c5488a7b9f50f9.png",
+    alt: "Carlinhos celebra a armadura melhorada, despede-se do Capitão Buggy e recebe um novo barco para partir para outro mundo",
     lines: [
-      { speaker: "CAPITÃO BUGGY", text: "CONSEGUISTE! A armadura já não te parece tão pesada!" },
-      { speaker: "CARLINHOS", text: "Com treino e coragem, consigo usar a minha nova armadura!" },
-      { speaker: "NARRADOR", text: "O Carlinhos está pronto para a próxima aventura!" }
+      { speaker: "NARRADOR", text: "CONSEGUISTE! Depois de tantas contas e muito treino, o Carlinhos conquistou uma armadura melhorada!" },
+      { speaker: "CAPITÃO BUGGY", text: "HAHAHA! Fizeste por merecer, Carlinhos! E tenho mais uma surpresa para ti: aquele barco é teu!" },
+      { speaker: "CARLINHOS", text: "Um barco novo? Obrigado, Capitão Buggy! Nunca me vou esquecer desta aventura!" },
+      { speaker: "CAPITÃO BUGGY", text: "Está na hora de zarpar, pequeno cavaleiro! Que os ventos te levem a um novo mundo!" },
+      { speaker: "NARRADOR", text: "O Carlinhos despede-se do Capitão Buggy, sobe a bordo e prepara-se para descobrir uma nova aventura!" }
     ]
   }
 ];
@@ -406,11 +408,18 @@ function chooseAnswer(button) {
  const q=qs[armor?armorQuestionIndex:currentQuestionIndex];
  const answer=armor?q.correct:final?q.correct:cons?q.consonant:q.vowel;
  if(armor){
+  if(button.dataset.answer!==answer){
+   button.classList.add("wrong");
+   $("#quiz-feedback").textContent="Quase! Tenta novamente para ajudar o Carlinhos.";
+   speak("Quase! Tenta novamente.");
+   button.disabled=true;
+   window.setTimeout(()=>{button.classList.remove("wrong");button.disabled=false;},700);
+   return;
+  }
   quizAnswered=true;
-  const correct=button.dataset.answer===answer;
-  button.classList.add(correct?"correct":"wrong");
+  button.classList.add("correct");
   document.querySelectorAll(".vowel-option").forEach(b=>b.disabled=true);
-  const msg=correct?"Muito bem! A conta está certa!":"Não faz mal! Vamos à próxima conta.";
+  const msg="Muito bem! A conta está certa!";
   $("#quiz-feedback").textContent=msg;
   speak(msg);
   const progress=(armorQuestionIndex+1)*10;
