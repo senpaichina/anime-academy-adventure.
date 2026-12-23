@@ -151,3 +151,8 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
  .quiz-screen.final-mode .vowel-option{min-height:clamp(28px,6vw,42px);font-size:clamp(13px,3vw,20px)}
  .final-word{font-size:clamp(25px,6vw,40px)}
 }
+
+
+/* Mantém cada cenário do pergaminho na proporção original em telemóveis e computadores. */
+.quiz-art{width:min(100vw,calc(100dvh * var(--quiz-ratio,1.7778)));height:min(100dvh,calc(100vw / var(--quiz-ratio,1.7778)));aspect-ratio:auto;max-width:100%;max-height:100%;}
+.quiz-background{object-fit:fill;}
