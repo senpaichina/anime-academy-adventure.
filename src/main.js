@@ -98,6 +98,15 @@ const scenes = [
       speaker: "CAPITÃO BUGGY",
       text: "É o mapa do meu tesouro e só precisamos de seguir o mapa para o encontrar!"
     }]
+  },
+  {
+    image: "./file_000000006aac91f4b17996b766af493d.png",
+    alt: "A recompensa final de Carlinhos",
+    lines: [
+      { speaker: "CAPITÃO BUGGY", text: "Conseguimos, Carlinhos! Graças à tua ajuda, encontrei o meu tesouro! Obrigado, companheiro!" },
+      { speaker: "CAPITÃO BUGGY", text: "E como recompensa pela tua coragem, quero oferecer-te esta armadura especial. É tua!" },
+      { speaker: "NARRADOR", text: "Mas será que o Carlinhos consegue usar esta armadura? Isso fica para a próxima aventura!" }
+    ]
   }
 ];
 
@@ -138,7 +147,7 @@ function showLine() {
   const line = scenes[currentLineScene].lines[currentLine];
   speakerName.textContent = line.speaker;
   storyLine.textContent = line.text;
-  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 3 ? "COMEÇAR DESAFIO　➜" : currentLineScene === 5 ? "COMEÇAR TESTE FINAL　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
+  nextButton.textContent = isLastLine() ? (currentLineScene === 2 ? "VER PRIMEIRA PERGUNTA　➜" : currentLineScene === 3 ? "COMEÇAR DESAFIO　➜" : currentLineScene === 5 ? "COMEÇAR TESTE FINAL　➜" : currentLineScene === 6 ? "VOLTAR AO INÍCIO　➜" : "CONTINUAR　➜") : "CONTINUAR　➜";
   speak(line.text);
 }
 
@@ -245,10 +254,14 @@ function finishFinalPart(){
   speak("Muito bem! Terminaste a prova das vogais! Agora vamos à prova das sílabas.");
  }else{
   quizStage="final-consonants-done";
-  finalMessage.textContent="Parabéns! Terminaste o teste final e encontraste o tesouro!";
   finalNextButton.classList.add("hidden");
-  $("#quiz-feedback").textContent="A aventura foi concluída!";
-  speak("Parabéns! Terminaste o teste final e encontraste o tesouro!");
+  $("#quiz-feedback").textContent="Encontraste o tesouro!";
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  quizScreen.classList.add("hidden");
+  storyScreen.classList.remove("hidden");
+  currentLineScene=6;
+  currentLine=0;
+  showScene();
  }
 }
 
@@ -288,6 +301,12 @@ function advance() {
   }
   if (currentLineScene === 5) {
     showQuiz("final-vowels");
+    return;
+  }
+  if (currentLineScene === 6) {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    storyScreen.classList.add("hidden");
+    menu.classList.remove("hidden");
     return;
   }
   showQuiz("consonants");
