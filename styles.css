@@ -592,3 +592,30 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
  .quiz-screen.kairo-words-mode .vowel-options.stone-mode .vowel-option{max-width:clamp(48px,16vw,72px)}
  .quiz-screen.kairo-words-mode .final-word{font-size:clamp(32px,9vw,52px);letter-spacing:7px}
 }
+
+/* Ajuste de visibilidade da arena no terceiro exercício do Mundo 2.
+   Mantém o desenho do HUD, mas deixa o cenário respirar. */
+.quiz-screen.kairo-words-mode .parchment-quiz{
+ width:min(76%,560px);
+ height:auto;
+ min-height:0;
+ max-height:88%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ padding:clamp(10px,2vh,18px) clamp(12px,2.5vw,22px);
+ background:linear-gradient(160deg,rgba(7,24,43,.70),rgba(11,32,53,.74));
+ backdrop-filter:blur(1px);
+ box-shadow:0 8px 24px #0006,inset 0 0 0 1px #ffffff18;
+}
+.quiz-screen.kairo-words-mode .word-hud{
+ background:linear-gradient(110deg,rgba(16,43,67,.94),rgba(7,22,38,.95));
+}
+@media(max-width:480px){
+ .quiz-screen.kairo-words-mode .parchment-quiz{
+  width:82%;
+  max-height:88%;
+  top:50%;
+  padding:8px 8px;
+  background:linear-gradient(160deg,rgba(7,24,43,.68),rgba(11,32,53,.72));
+ }
+}
