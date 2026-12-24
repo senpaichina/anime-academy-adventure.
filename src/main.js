@@ -562,12 +562,36 @@ function renderFinalQuestion() {
  finalMessage.classList.add("hidden");
  $("#quiz-question").textContent=syllables?"Ordena as sílabas para formar a palavra":"Escolhe a vogal que falta";
  $("#quiz-feedback").textContent=syllables?"Escolhe a ordem certa das sílabas.":"Observa a imagem e escolhe uma vogal.";
- const choices=syllables?q.choices:q.choices[finalVowelStepIndex];
  const optionButtons = [...document.querySelectorAll(".vowel-option")];
+ const choices=syllables?q.choices:(quizStage==="kairo-words"?["A","E","I","O","U"]:q.choices[finalVowelStepIndex]);
+ const stoneMode=quizStage==="kairo-words";
+ $(".vowel-options").classList.toggle("stone-mode",stoneMode);
  optionButtons.forEach((b,n)=>{
-  b.dataset.answer=choices[n];b.textContent=choices[n];b.disabled=true;b.classList.remove("correct","wrong");
+  b.dataset.answer=choices[n];
+  b.disabled=true;
+  b.classList.remove("correct","wrong","stone-picked");
+  if(stoneMode){
+   let img=b.querySelector("img");
+   if(!img){img=document.createElement("img");b.prepend(img);}
+   img.src=kairoStoneImages[choices[n]];
+   img.alt="";
+   let label=b.querySelector(".stone-letter");
+   if(!label){label=document.createElement("span");label.className="stone-letter";b.append(label);}
+   label.textContent=choices[n];
+  }else{
+   b.textContent=choices[n];
+   b.querySelectorAll("img,.stone-letter").forEach(el=>el.remove());
+  }
  });
- speak(syllables?"Ordena as sílabas para formar "+q.word:"Observa a imagem. Que vogal falta?").then(() => {
+ const hud=$("#word-hud");
+ if(hud){
+  hud.classList.toggle("hidden",!stoneMode);
+  if(stoneMode){
+   $("#word-hud-count").textContent="PALAVRA "+(currentQuestionIndex+1)+" / "+finalVowelQuestions.length;
+   $("#word-hud-fill").style.width=((currentQuestionIndex/finalVowelQuestions.length)*100)+"%";
+  }
+ }
+ speak(syllables?"Ordena as sílabas para formar "+q.word:"Observa a imagem. Completa a palavra escolhendo as duas vogais em sequência.").then(() => {
   if (!quizAnswered) optionButtons.forEach(b => b.disabled = false);
  });
 }
@@ -660,7 +684,7 @@ function showQuiz(stage = "vowels") {
     quizArt.style.setProperty("--quiz-ratio", String(quizBackground.naturalWidth / quizBackground.naturalHeight));
   };
   quizBackground.onload = fitQuizArt;
-  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage.startsWith("final-") || stage === "kairo-words" ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage === "kairo-words" || stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   if (quizBackground.complete) fitQuizArt();
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   quizScreen.classList.toggle("final-mode", stage.startsWith("final-") || stage === "armor" || stage === "kairo-words");
@@ -759,11 +783,14 @@ function chooseAnswer(button) {
   }
   finalWord.textContent = visible.join("");
   if (finalVowelStepIndex < q.missingIndices.length - 1) {
-   $("#quiz-feedback").textContent = "Muito bem! Falta mais uma vogal.";
-   speak("Muito bem! Agora escolhe a próxima vogal.").then(() => {
-    finalVowelStepIndex++;
-    renderFinalQuestion();
+   $("#quiz-feedback").textContent = "Boa! A primeira vogal está no lugar. Escolhe já a última!";
+   finalVowelStepIndex++;
+   document.querySelectorAll(".vowel-option").forEach(b=>{
+    b.classList.remove("correct","wrong");
+    b.disabled=false;
    });
+   button.classList.add("stone-picked");
+   quizAnswered=false;
   } else {
    finalWord.textContent = q.word;
    const message = "Correto! A palavra é " + q.word + "!";
