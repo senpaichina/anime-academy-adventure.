@@ -47,7 +47,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="game">
   <div id="topbar">
     <div class="pill">⭐ PONTOS <span id="score">0</span></div>
-    <div class="pill">NÍVEL 2 · <span id="progress">1 / 8</span></div>
+    <div class="pill">NÍVEL <span id="level">2</span> · <span id="progress">1 / 8</span></div>
     <div class="top-actions">
       <a class="top-button" href="./index.html#levels" style="text-decoration:none">← MUNDOS</a>
       <button id="fullscreen" class="top-button" type="button" aria-label="Ecrã completo">⛶</button>
@@ -68,7 +68,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="card">
       <div style="font-size:42px;margin-bottom:5px">🥋 🏯</div>
       <h1>Labirinto da Matemática</h1>
-      <p>O Sensei Kairo preparou um desafio para o Carlinhos! Resolve cada adição e escolhe o corredor com o resultado certo.</p>
+      <p>O Sensei Kairo preparou vários desafios para o Carlinhos! Resolve adições e subtrações e escolhe o corredor com o resultado certo.</p>
       <p>Se escolheres o caminho errado, o Carlinhos encontra um beco sem saída e regressa para tentar outra vez.</p>
       <button id="start" class="primary" type="button">COMEÇAR O DESAFIO</button>
       <br><a class="secondary" href="./index.html#levels">Voltar à escolha dos mundos</a>
@@ -80,7 +80,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
       <h1>CONSEGUISTE!</h1>
       <p>O Carlinhos atravessou o labirinto do torneio e encontrou a saída!</p>
       <p id="final-score"></p>
-      <button id="again" class="primary" type="button">JOGAR DE NOVO</button>
+      <button id="next-level" class="primary" type="button">PRÓXIMO NÍVEL ➜</button><br><button id="again" class="primary" type="button" style="margin-top:12px">REPETIR NÍVEL</button>
       <br><a class="secondary" href="./index.html#levels">Voltar aos mundos</a>
     </div>
   </div>
@@ -90,21 +90,24 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const TOTAL=8, WIDTH=3.8, WALL_H=2.55, STEP=18, SPEED=5.1;
-const baseQuestions=[
- {a:2,b:3,answer:5,wrong:6},
- {a:4,b:3,answer:7,wrong:8},
- {a:5,b:4,answer:9,wrong:8},
- {a:6,b:5,answer:11,wrong:10},
- {a:7,b:6,answer:13,wrong:12},
- {a:8,b:7,answer:15,wrong:14},
- {a:9,b:8,answer:17,wrong:16},
- {a:10,b:10,answer:20,wrong:19}
-];
+const TOTAL=8, WIDTH=3.8, WALL_H=2.8, STEP=18, SPEED=5.1;
+const levelQuestionSets={
+2:[{a:2,b:3,op:"+",answer:5,wrong:6},{a:7,b:2,op:"-",answer:5,wrong:4},{a:4,b:3,op:"+",answer:7,wrong:8},{a:9,b:4,op:"-",answer:5,wrong:6},{a:5,b:4,op:"+",answer:9,wrong:8},{a:8,b:3,op:"-",answer:5,wrong:4},{a:6,b:5,op:"+",answer:11,wrong:10},{a:10,b:4,op:"-",answer:6,wrong:7}],
+3:[{a:8,b:5,op:"+",answer:13,wrong:12},{a:14,b:6,op:"-",answer:8,wrong:9},{a:7,b:9,op:"+",answer:16,wrong:15},{a:17,b:8,op:"-",answer:9,wrong:10},{a:6,b:8,op:"+",answer:14,wrong:13},{a:15,b:7,op:"-",answer:8,wrong:7},{a:9,b:9,op:"+",answer:18,wrong:17},{a:20,b:5,op:"-",answer:15,wrong:14}],
+4:[{a:12,b:8,op:"+",answer:20,wrong:19},{a:19,b:7,op:"-",answer:12,wrong:13},{a:11,b:9,op:"+",answer:20,wrong:18},{a:18,b:9,op:"-",answer:9,wrong:10},{a:13,b:6,op:"+",answer:19,wrong:18},{a:20,b:11,op:"-",answer:9,wrong:8},{a:14,b:5,op:"+",answer:19,wrong:20},{a:16,b:8,op:"-",answer:8,wrong:9}]
+};
+let levelNumber=2;
 let scene,camera,renderer,clock,hero,limbs=[],maze;
 let questions=[],questionIndex=0,score=0,state="intro",path=null,elapsed=0,walkTime=0;
 let nodeZ=0,activeSide=null,audio=null,lastDirection={x:0,z:-1},resizeObserver=null;
 const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+function stoneMaterial(hex){
+ const c=document.createElement("canvas");c.width=512;c.height=512;const ctx=c.getContext("2d");const base=new THREE.Color(hex);
+ ctx.fillStyle="#"+base.getHexString();ctx.fillRect(0,0,512,512);const cols=4,rows=7,bw=128,bh=512/rows;
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const shift=((x*17+y*29)%9)-4;const shade=base.clone().offsetHSL(0,0,shift/100);ctx.fillStyle="#"+shade.getHexString();const ox=(y%2)*-bw/2;ctx.fillRect(x*bw+ox+2,y*bh+2,bw-4,bh-4);ctx.strokeStyle="#172536";ctx.lineWidth=5;ctx.strokeRect(x*bw+ox+2,y*bh+2,bw-4,bh-4);ctx.strokeStyle="#ffffff22";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x*bw+ox+8,y*bh+8);ctx.lineTo(x*bw+ox+bw-10,y*bh+8);ctx.stroke();}
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;
+ return new THREE.MeshStandardMaterial({color:0xffffff,map:tex,bumpMap:tex,bumpScale:.09,roughness:.94});
+}
 function addBox(parent,x,y,z,w,h,d,material,rotation=0){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
  m.position.set(x,y,z);m.rotation.y=rotation;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
@@ -117,7 +120,7 @@ function makeTextTexture(text,bg,fg){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function addPath(points,theme,capEnd){
- const floor=mat(theme.floor),wall=mat(theme.wall),gold=mat(0xd8ae62,.48,.35);
+ const floor=mat(theme.floor),wall=stoneMaterial(theme.wall),gold=mat(0xd8ae62,.48,.35);
  for(let i=0;i<points.length-1;i++){
   const a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
   if(len<.01)continue;
@@ -126,8 +129,9 @@ function addPath(points,theme,capEnd){
   const px=Math.cos(yaw),pz=-Math.sin(yaw),off=WIDTH/2+.12;
   for(const sign of [-1,1]){
    const x=mx+px*off*sign,z=mz+pz*off*sign;
-   addBox(maze,x,WALL_H/2,z,.42,WALL_H,len,wall,yaw);
-   addBox(maze,x,WALL_H+.015,z,.5,.13,len,gold,yaw);
+   addBox(maze,x,WALL_H/2,z,.48,WALL_H,len,wall,yaw);
+   for(let along=-len/2+2.5;along<len/2;along+=5){const bx=mx+Math.sin(yaw)*along+px*off*sign;const bz=mz+Math.cos(yaw)*along+pz*off*sign;addBox(maze,bx,WALL_H/2,bz,.62,WALL_H+.08,.62,wall,yaw);}
+   addBox(maze,x,WALL_H+.015,z,.58,.18,len,gold,yaw);
    // Pequenos relevos dourados inspirados nos portões do torneio.
    if(i===0){
     addBox(maze,x,WALL_H*.62,z,.46,.12,.55,gold,yaw);
@@ -228,13 +232,13 @@ function makeKarateCarlinhos(){
 function buildMaze(){
  if(renderer){renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}
  limbs=[];
- scene=new THREE.Scene();scene.background=null;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x26374a);scene.fog=new THREE.Fog(0x26374a,15,37);
  scene.add(new THREE.HemisphereLight(0xfff1d4,0x293b50,2.15));
  const sun=new THREE.DirectionalLight(0xffe6bd,2.25);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
  const fill=new THREE.DirectionalLight(0x8fc7ff,.65);fill.position.set(10,9,-18);scene.add(fill);
  maze=new THREE.Group();scene.add(maze);
  addArenaDecoration();
- questions=baseQuestions.map(q=>({...q,correctSide:Math.random()<.5?"left":"right"}));
+ questions=levelQuestionSets[levelNumber].map(q=>({...q,correctSide:Math.random()<.5?"left":"right"}));
  // Recta de entrada até à primeira bifurcação.
  addPath([[0,7],[0,0]],{floor:0xb89a6a,wall:0x334b68},false);
  questions.forEach((q,i)=>{
@@ -257,8 +261,8 @@ function buildMaze(){
  addPath([[0,lastZ],[0,lastZ-6]],{floor:0xb89a6a,wall:0x334b68},false);
  addTorii(0,lastZ-6,true);
  hero=makeKarateCarlinhos();hero.position.set(0,0,6);scene.add(hero);
- camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);
- camera.position.set(0,10.5,14.5);camera.lookAt(0,1,-2);
+ camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,65);
+ camera.position.set(0,13.5,12);camera.lookAt(0,1,-3);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
  renderer.setSize(innerWidth,innerHeight);
@@ -301,8 +305,8 @@ function setHeroAtDistance(){
 function showQuestion(){
  state="question";$("question-panel").classList.remove("hidden");$("choices").classList.remove("hidden");
  const q=questions[questionIndex];
- $("sum").textContent=q.a+" + "+q.b+" = ?";
- $("progress").textContent=(questionIndex+1)+" / "+TOTAL;
+ $("sum").textContent=q.a+" "+q.op+" "+q.b+" = ?";
+ $("level").textContent=String(levelNumber);$("progress").textContent=(questionIndex+1)+" / "+TOTAL;
  const leftValue=q.correctSide==="left"?q.answer:q.wrong;
  const rightValue=q.correctSide==="right"?q.answer:q.wrong;
  $("left-choice").querySelector(".value").textContent=leftValue;
@@ -339,7 +343,8 @@ function onPathFinished(completedPath){
   questionIndex++;
   if(questionIndex>=TOTAL){
    state="won";hideQuestion();$("choices").classList.add("hidden");
-   $("final-score").textContent="Pontuação final: "+score+" pontos · "+TOTAL+" adições corretas.";
+   $("final-score").textContent="Pontuação final: "+score+" pontos · nível "+levelNumber+" concluído!";
+   $("next-level").classList.toggle("hidden",levelNumber>=4);$("again").textContent=levelNumber>=4?"JOGAR DE NOVO":"REPETIR NÍVEL";
    $("win").classList.remove("hidden");tone(true);
   }else{
    setFeedback("Boa! Próxima bifurcação!",true);
@@ -349,9 +354,9 @@ function onPathFinished(completedPath){
 }
 function updateCamera(dt){
  const dx=lastDirection.x,dz=lastDirection.z;
- const desired=new THREE.Vector3(hero.position.x-dx*8.5,10.5,hero.position.z-dz*8.5);
+ const desired=new THREE.Vector3(hero.position.x-dx*6.8,13.5,hero.position.z-dz*6.8);
  camera.position.lerp(desired,1-Math.pow(.002,dt));
- const look=new THREE.Vector3(hero.position.x+dx*2.0,1.1,hero.position.z+dz*2.0);
+ const look=new THREE.Vector3(hero.position.x+dx*4.2,1.0,hero.position.z+dz*4.2);
  camera.lookAt(look);
 }
 function animate(){
@@ -386,6 +391,7 @@ function resize(){
 }
 $("start").addEventListener("click",startGame);
 $("again").addEventListener("click",startGame);
+$("next-level").addEventListener("click",()=>{if(levelNumber<4){levelNumber++;startGame();}});
 $("left-choice").addEventListener("click",()=>choose("left"));
 $("right-choice").addEventListener("click",()=>choose("right"));
 $("fullscreen").addEventListener("click",()=>{
