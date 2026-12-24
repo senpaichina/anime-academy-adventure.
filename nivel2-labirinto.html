@@ -153,6 +153,54 @@ function addBanner(x,z,color){
  const flag=addBox(maze,x+(x<0?.48:-.48),3.35,z,.9,1.35,.12,cloth);
  addBox(maze,x+(x<0?.48:-.48),3.35,z-.08,.95,.08,.2,gold);
 }
+
+function addStoneLantern(x,z){
+ const stone=mat(0x68717b),dark=mat(0x394653),glow=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa52d,emissiveIntensity:1.15,roughness:.35});
+ addBox(maze,x,.38,z,.9,.72,.9,stone);
+ addBox(maze,x,.82,z,.7,.16,.7,dark);
+ addBox(maze,x,1.22,z,.58,.68,.58,stone);
+ addBox(maze,x,1.62,z,.92,.16,.92,dark);
+ const light=new THREE.Mesh(new THREE.BoxGeometry(.48,.42,.48),glow);light.position.set(x,1.34,z);maze.add(light);
+ addBox(maze,x,1.9,z,.72,.16,.72,stone);
+ addBox(maze,x,2.04,z,.48,.12,.48,dark);
+}
+function addBlossomTree(x,z,scale=1){
+ const trunk=mat(0x65452f),branch=mat(0x795238),pink=mat(0xe99ab5),pale=mat(0xffc7d6),leaf=mat(0x6d9870);
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.18*scale,.28*scale,3.2*scale,7),trunk);
+ t.position.set(x,1.6*scale,z);t.castShadow=true;maze.add(t);
+ for(let k=0;k<3;k++){
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.07*scale,.12*scale,1.7*scale,6),branch);
+  b.position.set(x+(k-1)*.65*scale,2.65*scale,z+(k%2?-.25:.25)*scale);
+  b.rotation.z=(k-1)*-.48;b.rotation.x=(k-1)*.18;maze.add(b);
+ }
+ for(let k=0;k<7;k++){
+  const a=k*Math.PI*2/7,r=(.8+(k%3)*.13)*scale;
+  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(k%2)*.12)*scale,1),k%3?pink:pale);
+  crown.position.set(x+Math.cos(a)*r,3.15*scale+(k%3)*.18*scale,z+Math.sin(a)*r);
+  crown.castShadow=true;maze.add(crown);
+ }
+ const grass=new THREE.Mesh(new THREE.CircleGeometry(1.05*scale,12),leaf);
+ grass.rotation.x=-Math.PI/2;grass.position.set(x,.02,z);maze.add(grass);
+}
+function addRockGarden(x,z){
+ const rock=mat(0x65717a),moss=mat(0x718c68);
+ for(let i=0;i<5;i++){
+  const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+(i%3)*.13,0),rock);
+  r.position.set(x+(i-2)*.48,.22+(i%2)*.08,z+Math.sin(i*2)*.35);
+  r.scale.y=.7;r.rotation.set(i*.3,i*.7,i*.2);r.castShadow=true;maze.add(r);
+ }
+ const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),moss);
+ shrub.position.set(x+.8,.55,z-.5);shrub.scale.set(1,.8,1);maze.add(shrub);
+}
+function addTrainingStand(x,z){
+ const wood=mat(0x70472e),rope=mat(0xc8a36a),red=mat(0x9c4148);
+ addBox(maze,x,.9,z,.18,1.8,.18,wood);
+ addBox(maze,x,1.65,z,.95,.13,.13,wood);
+ addBox(maze,x-.38,1.48,z,.12,.42,.12,rope);
+ addBox(maze,x+.38,1.48,z,.12,.42,.12,rope);
+ addBox(maze,x,1.3,z,.55,.42,.48,red);
+}
+
 function addArenaDecoration(){
  const ground=mat(0x64594e);
  const plane=new THREE.Mesh(new THREE.PlaneGeometry(90,190),ground);
@@ -169,6 +217,30 @@ function addArenaDecoration(){
    addBanner(side*10.4,z-1.2,i%2?0xa73b48:0xd9a743);
   }
  }
+
+ // Jardim do torneio: árvores de cerejeira, lanternas, rochas e equipamento de treino.
+ // Toda a decoração fica fora dos corredores para preservar a circulação do Carlinhos.
+ for(let i=0;i<9;i++){
+  const z=2-i*17;
+  addStoneLantern(-16.5,z-2); addStoneLantern(16.5,z-2);
+  if(i%2===0){addBlossomTree(-21,z-7,.9);addBlossomTree(21,z-7,.9);}
+  else {addRockGarden(-20,z-6);addRockGarden(20,z-6);}
+  if(i%3===1){addTrainingStand(-15.2,z-10);addTrainingStand(15.2,z-10);}
+ }
+ // Pedras de pavimentação e pequenos canteiros junto às margens da arena.
+ const paving=mat(0x8b806d),moss=mat(0x58785d);
+ for(let side of [-1,1]){
+  for(let i=0;i<22;i++){
+   const z=4-i*7.2,x=side*(14.2+(i%3)*.45);
+   const p=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.12,6),paving);
+   p.position.set(x,-.25,z);p.rotation.y=i*.4;maze.add(p);
+   if(i%2===0){
+    const tuft=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,0),moss);
+    tuft.position.set(side*(18.5+(i%4)),.18,z-1.6);tuft.scale.y=.65;maze.add(tuft);
+   }
+  }
+ }
+
  // Portão de entrada do torneio ao fundo da primeira recta.
  addTorii(0,7,false);
 }
