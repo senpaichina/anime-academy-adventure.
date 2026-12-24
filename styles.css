@@ -733,3 +733,25 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
  .quiz-screen.kairo-words-mode .vowel-options.stone-mode .vowel-option{flex-basis:clamp(48px,15vw,66px);width:clamp(48px,15vw,66px)}
  .quiz-screen.kairo-words-mode .quiz-feedback{font-size:clamp(11px,3vw,14px)}
 }
+
+
+/* Cartão do Nível 2 — destaque de teste no menu dos mundos. */
+.math-maze-card{
+ border-color:#c49b58;
+ background:linear-gradient(110deg,#fff8e6,#f3dfb7);
+}
+.math-maze-card .world-number{
+ background:linear-gradient(145deg,#ffe39a,#dca64d);
+ color:#573716;
+}
+.math-maze-card .world-copy small{
+ color:#80501f;
+ font-weight:900;
+}
+.math-maze-card .world-arrow{
+ color:#a66a2c;
+}
+.world-card:focus-visible{
+ outline:4px solid #4d9bd0;
+ outline-offset:3px;
+}
