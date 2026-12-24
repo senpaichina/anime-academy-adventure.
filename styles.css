@@ -367,3 +367,47 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
     min-height:14px !important;
   }
 }
+
+
+/* Abertura Sensei Kairo: movimento cinematográfico subtil entre imagens. */
+#kairo-image-stage::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.24) 100%),
+    linear-gradient(180deg,rgba(4,10,20,.10),transparent 22%,transparent 72%,rgba(4,8,16,.30));
+  opacity:.9;
+}
+#kairo-image-stage::before{
+  content:"";
+  position:absolute;
+  z-index:1;
+  inset:-35% -60%;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 43%,rgba(255,230,174,.07) 49%,rgba(255,255,255,.13) 50%,rgba(255,230,174,.05) 52%,transparent 59%);
+  transform:translateX(-55%);
+  animation:kairoLightSweep 8s ease-in-out infinite;
+  mix-blend-mode:screen;
+}
+#kairo-scene-image{
+  will-change:transform,filter,opacity;
+  backface-visibility:hidden;
+  filter:saturate(1.04) contrast(1.02);
+}
+@keyframes kairoCinematicIn{
+  0%{transform:scale(1.015) translate3d(0,0,0);filter:saturate(.92) brightness(.92) contrast(1.01)}
+  18%{filter:saturate(1.04) brightness(1.01) contrast(1.03)}
+  100%{transform:scale(1.105) translate3d(var(--kairo-pan-x, -1.1%),var(--kairo-pan-y, -.5%),0);filter:saturate(1.08) brightness(1.02) contrast(1.04)}
+}
+@keyframes kairoLightSweep{
+  0%,12%{transform:translateX(-55%);opacity:0}
+  28%{opacity:1}
+  62%{transform:translateX(55%);opacity:.75}
+  78%,100%{transform:translateX(65%);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #kairo-image-stage::before{animation:none;opacity:0}
+  #kairo-scene-image{animation:none!important;transition:opacity .25s ease}
+}
