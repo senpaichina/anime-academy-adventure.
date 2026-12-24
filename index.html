@@ -48,6 +48,41 @@
       </div>
       <button id="kairo-video-back" type="button" aria-label="Voltar aos mundos" style="position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:2;border:1px solid #ffffff80;border-radius:999px;background:#101b2ddd;color:white;padding:10px 15px;font-weight:700">✕ Sair</button>
     </section>
+
+    <section id="kairo-challenge-screen" class="screen kairo-challenge-screen hidden" aria-live="polite">
+      <div class="kairo-training-panel">
+        <div class="kairo-training-heading">DOJO DO SENSEI KAIRO</div>
+        <div id="kairo-lesson" class="kairo-training-content">
+          <h2>Primeiro, aprende os sons!</h2>
+          <p>Carrega nas pedras para ouvires cada vogal.</p>
+          <div class="kairo-lesson-stones">
+            <button class="kairo-stone kairo-lesson-stone" data-vowel="A">A</button>
+            <button class="kairo-stone kairo-lesson-stone" data-vowel="E">E</button>
+            <button class="kairo-stone kairo-lesson-stone" data-vowel="I">I</button>
+            <button class="kairo-stone kairo-lesson-stone" data-vowel="O">O</button>
+            <button class="kairo-stone kairo-lesson-stone" data-vowel="U">U</button>
+          </div>
+          <button id="kairo-begin" class="kairo-training-button">COMEÇAR O PRIMEIRO TREINO ➜</button>
+        </div>
+        <div id="kairo-exercise" class="kairo-training-content hidden">
+          <div id="kairo-round" class="kairo-round">TREINO 1 / 5</div>
+          <h2>Ouve o som do Sensei!</h2>
+          <p>Toca na pedra com a vogal certa.</p>
+          <div class="kairo-lesson-stones kairo-answer-stones">
+            <button class="kairo-stone" type="button">A</button>
+            <button class="kairo-stone" type="button">E</button>
+            <button class="kairo-stone" type="button">I</button>
+          </div>
+        </div>
+        <div id="kairo-challenge-complete" class="kairo-training-content hidden">
+          <div class="kairo-trophy">🏆</div>
+          <h2>PRIMEIRO TREINO CONCLUÍDO!</h2>
+          <p>As cinco vogais já despertaram a energia das pedras.</p>
+          <button id="kairo-complete-back" class="kairo-training-button">VOLTAR AOS MUNDOS ➜</button>
+        </div>
+        <p id="kairo-feedback" class="kairo-training-feedback">Vamos começar!</p>
+      </div>
+    </section>
     <section id="story-screen" class="screen story-screen hidden" aria-live="polite">
       <img id="scene-image" class="full-image" src="./carlinhos_encontra_navio.png" alt="">
       <div class="scene-shade"></div>
