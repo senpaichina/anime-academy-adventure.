@@ -619,3 +619,45 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
   background:linear-gradient(160deg,rgba(7,24,43,.68),rgba(11,32,53,.72));
  }
 }
+
+/* Mundo 2: exercício centrado no HUD, sem imagem de fundo. */
+.quiz-screen.kairo-words-mode .quiz-background{display:none!important}
+.quiz-screen.kairo-words-mode .quiz-art{
+ background:radial-gradient(ellipse at center,#203d59 0%,#10283e 58%,#071522 100%);
+}
+.quiz-screen.kairo-words-mode .parchment-quiz{
+ position:absolute;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ width:min(92%,620px);
+ height:auto;
+ max-height:94%;
+ overflow-y:auto;
+ padding:clamp(16px,3vh,28px) clamp(14px,3vw,28px);
+ border:2px solid #e8c879;
+ border-radius:24px;
+ background:linear-gradient(160deg,#102b43 0%,#081a2b 100%);
+ box-shadow:0 16px 42px #0009,inset 0 0 0 1px #fff2,0 0 28px #e8c87922;
+ backdrop-filter:none;
+}
+.quiz-screen.kairo-words-mode .word-hud{
+ margin:0 auto 14px;
+ padding:12px 16px;
+ background:linear-gradient(110deg,#1c4565,#0a1c30);
+ border:1px solid #f0d48d;
+ box-shadow:0 5px 16px #0008, inset 0 0 12px #ffffff12;
+}
+.quiz-screen.kairo-words-mode .final-word{
+ margin:3% auto;
+ padding:12px;
+}
+.quiz-screen.kairo-words-mode .vowel-options.stone-mode{margin:4% auto}
+@media(max-width:480px){
+ .quiz-screen.kairo-words-mode .parchment-quiz{
+  width:92%;
+  max-height:94%;
+  top:50%;
+  padding:14px 10px;
+ }
+}
