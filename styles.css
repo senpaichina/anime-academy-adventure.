@@ -661,3 +661,75 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
   padding:14px 10px;
  }
 }
+
+/* HUD Kairo: palavra completa e cinco pedras sempre visíveis no mesmo painel. */
+.quiz-screen.kairo-words-mode .parchment-quiz{
+ box-sizing:border-box;
+ width:min(94%,620px);
+ height:auto;
+ max-height:94%;
+ min-height:0;
+ overflow:visible;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(7px,1.5vh,14px);
+ padding:clamp(12px,2.2vh,22px) clamp(12px,3vw,24px);
+}
+.quiz-screen.kairo-words-mode #quiz-question{flex:0 0 auto;margin:0;text-align:center}
+.quiz-screen.kairo-words-mode .word-hud{flex:0 0 auto;width:100%;margin:0;padding:10px 14px}
+.quiz-screen.kairo-words-mode .vowel-picture{
+ flex:0 0 auto;
+ height:auto;
+ min-height:0;
+ margin:0;
+ font-size:clamp(48px,9vh,76px);
+ line-height:1.05;
+}
+.quiz-screen.kairo-words-mode .final-word{
+ display:block;
+ flex:0 0 auto;
+ min-height:1.15em;
+ margin:0;
+ padding:0 8px;
+ font-size:clamp(42px,8vh,64px);
+ line-height:1.15;
+ letter-spacing:clamp(7px,2vw,12px);
+ white-space:pre;
+}
+.quiz-screen.kairo-words-mode .final-word.hidden{display:none}
+.quiz-screen.kairo-words-mode .vowel-options.stone-mode{
+ flex:0 0 auto;
+ width:100%;
+ margin:0;
+ gap:clamp(3px,1.5vw,12px);
+ justify-content:center;
+}
+.quiz-screen.kairo-words-mode .vowel-options.stone-mode .vowel-option{
+ flex:0 1 76px;
+ width:clamp(48px,13vw,76px);
+ max-width:76px;
+ min-width:0;
+}
+.quiz-screen.kairo-words-mode .quiz-feedback{
+ flex:0 0 auto;
+ margin:0;
+ padding:8px 10px;
+ text-align:center;
+}
+@media(max-width:480px){
+ .quiz-screen.kairo-words-mode .parchment-quiz{
+  width:94%;
+  max-height:94%;
+  gap:7px;
+  padding:10px 9px;
+ }
+ .quiz-screen.kairo-words-mode #quiz-question{font-size:clamp(17px,4.8vw,23px)}
+ .quiz-screen.kairo-words-mode .word-hud{padding:8px 10px}
+ .quiz-screen.kairo-words-mode .vowel-picture{font-size:clamp(48px,8vh,66px)}
+ .quiz-screen.kairo-words-mode .final-word{font-size:clamp(40px,7vh,54px);letter-spacing:7px}
+ .quiz-screen.kairo-words-mode .vowel-options.stone-mode{gap:2px}
+ .quiz-screen.kairo-words-mode .vowel-options.stone-mode .vowel-option{flex-basis:clamp(48px,15vw,66px);width:clamp(48px,15vw,66px)}
+ .quiz-screen.kairo-words-mode .quiz-feedback{font-size:clamp(11px,3vw,14px)}
+}
