@@ -684,7 +684,7 @@ function showQuiz(stage = "vowels") {
     quizArt.style.setProperty("--quiz-ratio", String(quizBackground.naturalWidth / quizBackground.naturalHeight));
   };
   quizBackground.onload = fitQuizArt;
-  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage === "kairo-words" || stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage === "kairo-words" || stage === "vowels" ? "./file_00000000ff1c9243880867352b4832e7.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   if (quizBackground.complete) fitQuizArt();
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
   quizScreen.classList.toggle("final-mode", stage.startsWith("final-") || stage === "armor" || stage === "kairo-words");
