@@ -187,17 +187,21 @@ if ("speechSynthesis" in window) {
 }
 
 function speak(text) {
-  if (!("speechSynthesis" in window)) return;
+  if (!("speechSynthesis" in window)) return Promise.resolve();
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "pt-PT";
-  utterance.rate = 0.94;
-  utterance.pitch = 1.0;
-  if (portugueseVoice) {
-    utterance.voice = portugueseVoice;
-    utterance.lang = portugueseVoice.lang;
-  }
-  window.speechSynthesis.speak(utterance);
+  return new Promise(resolve => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "pt-PT";
+    utterance.rate = 0.94;
+    utterance.pitch = 1.0;
+    if (portugueseVoice) {
+      utterance.voice = portugueseVoice;
+      utterance.lang = portugueseVoice.lang;
+    }
+    utterance.onend = resolve;
+    utterance.onerror = resolve;
+    window.speechSynthesis.speak(utterance);
+  });
 }
 
 function showLine() {
@@ -390,7 +394,10 @@ function renderKairoChallenge() {
     button.disabled = false;
     button.classList.remove("stone-correct","stone-wrong","stone-active");
   });
-  window.setTimeout(() => speak(q.sound), 350);
+  kairoStoneButtons.forEach(button => button.disabled = true);
+  speak(q.sound).then(() => {
+    if (!kairoChallengeLocked) kairoStoneButtons.forEach(button => button.disabled = false);
+  });
 }
 function chooseKairoStone(button) {
   if (kairoChallengeLocked || button.disabled) return;
@@ -406,8 +413,7 @@ function chooseKairoStone(button) {
   button.classList.add("stone-correct","stone-active");
   kairoStoneButtons.forEach(b => b.disabled = true);
   kairoFeedback.textContent = "Muito bem! A pedra ficou cheia de energia!";
-  speak("Muito bem! " + q.letter + "!");
-  window.setTimeout(() => {
+  speak(q.letter).then(() => {
     if (kairoChallengeIndex < kairoVowels.length - 1) {
       kairoChallengeIndex++;
       renderKairoChallenge();
@@ -419,7 +425,7 @@ function chooseKairoStone(button) {
       speak("Excelente, Carlinhos! Já reconheces os sons. Agora observa cada imagem e escolhe a vogal que começa a palavra.");
       renderKairoPictureQuestion();
     }
-  }, 1250);
+  });
 }
 function renderKairoPictureQuestion() {
   kairoPictureLocked = false;
@@ -558,10 +564,13 @@ function renderFinalQuestion() {
  $("#quiz-question").textContent=syllables?"Ordena as sílabas para formar a palavra":"Escolhe a vogal que falta";
  $("#quiz-feedback").textContent=syllables?"Escolhe a ordem certa das sílabas.":"Observa a imagem e escolhe uma vogal.";
  const choices=syllables?q.choices:q.choices[finalVowelStepIndex];
- document.querySelectorAll(".vowel-option").forEach((b,n)=>{
-  b.dataset.answer=choices[n];b.textContent=choices[n];b.disabled=false;b.classList.remove("correct","wrong");
+ const optionButtons = [...document.querySelectorAll(".vowel-option")];
+ optionButtons.forEach((b,n)=>{
+  b.dataset.answer=choices[n];b.textContent=choices[n];b.disabled=true;b.classList.remove("correct","wrong");
  });
- speak(syllables?"Ordena as sílabas para formar "+q.word:"Observa a imagem. Que vogal falta?");
+ speak(syllables?"Ordena as sílabas para formar "+q.word:"Observa a imagem. Que vogal falta?").then(() => {
+  if (!quizAnswered) optionButtons.forEach(b => b.disabled = false);
+ });
 }
 function renderArmorQuestion() {
   const q = armorQuestions[armorQuestionIndex];
@@ -743,17 +752,15 @@ function chooseAnswer(button) {
   finalWord.textContent = visible.join("");
   if (finalVowelStepIndex < q.missingIndices.length - 1) {
    $("#quiz-feedback").textContent = "Muito bem! Falta mais uma vogal.";
-   speak("Muito bem! Agora escolhe a próxima vogal.");
-   window.setTimeout(() => {
+   speak("Muito bem! Agora escolhe a próxima vogal.").then(() => {
     finalVowelStepIndex++;
     renderFinalQuestion();
-   }, 1000);
+   });
   } else {
    finalWord.textContent = q.word;
    const message = "Correto! A palavra é " + q.word + "!";
    $("#quiz-feedback").textContent = message;
-   speak(message);
-   window.setTimeout(() => {
+   speak(message).then(() => {
     if (currentQuestionIndex < finalVowelQuestions.length - 1) {
      currentQuestionIndex++;
      finalVowelStepIndex = 0;
@@ -761,7 +768,7 @@ function chooseAnswer(button) {
     } else {
      finishFinalPart();
     }
-   }, 1450);
+   });
   }
   return;
  }
