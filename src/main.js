@@ -319,7 +319,19 @@ const kairoChallengeScreen = $("#kairo-challenge-screen");
 const kairoLesson = $("#kairo-lesson");
 const kairoExercise = $("#kairo-exercise");
 const kairoFeedback = $("#kairo-feedback");
-const kairoStoneButtons = [...document.querySelectorAll(".kairo-answer-stones .kairo-stone")];
+const kairoStoneButtons = [...document.querySelectorAll("#kairo-exercise .kairo-stone")];
+const kairoPictureExercise = $("#kairo-picture-exercise");
+const kairoPictureClue = $("#kairo-picture-clue");
+const kairoPictureButtons = [...document.querySelectorAll("#kairo-picture-options .kairo-stone")];
+const kairoPictureQuestions = [
+  { image: "💍", alt: "anel", word: "anel", letter: "A", options: ["E","A","U"] },
+  { image: "🪥", alt: "escova", word: "escova", letter: "E", options: ["I","E","O"] },
+  { image: "🏝️", alt: "ilha", word: "ilha", letter: "I", options: ["A","I","U"] },
+  { image: "👓", alt: "óculos", word: "óculos", letter: "O", options: ["U","O","E"] },
+  { image: "🍇", alt: "uva", word: "uva", letter: "U", options: ["A","U","I"] }
+];
+let kairoPictureIndex = 0;
+let kairoPictureLocked = false;
 const kairoVowels = [
   { sound: "á", letter: "A", options: ["E","A","I"] },
   { sound: "é", letter: "E", options: ["E","O","U"] },
@@ -396,11 +408,58 @@ function chooseKairoStone(button) {
       renderKairoChallenge();
     } else {
       kairoExercise.classList.add("hidden");
-      $("#kairo-challenge-complete").classList.remove("hidden");
-      kairoFeedback.textContent = "Primeiro treino concluído!";
-      speak("Excelente, Carlinhos! Concluíste o primeiro treino das vogais. O Sensei Kairo está orgulhoso!");
+      kairoPictureIndex = 0;
+      kairoPictureExercise.classList.remove("hidden");
+      kairoFeedback.textContent = "Muito bem! Agora vamos descobrir as vogais nas palavras.";
+      speak("Excelente, Carlinhos! Já reconheces os sons. Agora observa cada imagem e escolhe a vogal que começa a palavra.");
+      renderKairoPictureQuestion();
     }
   }, 1250);
+}
+function renderKairoPictureQuestion() {
+  kairoPictureLocked = false;
+  const q = kairoPictureQuestions[kairoPictureIndex];
+  $("#kairo-picture-round").textContent = "DESAFIO " + (kairoPictureIndex + 1) + " / " + kairoPictureQuestions.length;
+  kairoPictureClue.textContent = q.image;
+  kairoPictureClue.setAttribute("aria-label", "Imagem: " + q.alt);
+  kairoFeedback.textContent = "Ouve a palavra e escolhe a vogal inicial.";
+  kairoPictureButtons.forEach((button, index) => {
+    const letter = q.options[index];
+    button.dataset.answer = letter;
+    button.querySelector(".stone-letter").textContent = letter;
+    button.querySelector("img").src = kairoStoneImages[letter];
+    button.setAttribute("aria-label", "Vogal " + letter);
+    button.disabled = false;
+    button.classList.remove("stone-correct","stone-wrong","stone-active");
+  });
+  window.setTimeout(() => speak(q.word), 350);
+}
+function chooseKairoPictureStone(button) {
+  if (kairoPictureLocked || button.disabled) return;
+  const q = kairoPictureQuestions[kairoPictureIndex];
+  if (button.dataset.answer !== q.letter) {
+    button.classList.add("stone-wrong");
+    kairoFeedback.textContent = "Quase! Ouve a palavra outra vez e tenta novamente.";
+    speak("Quase! " + q.word + ". Qual é a vogal do início?");
+    window.setTimeout(() => button.classList.remove("stone-wrong"), 650);
+    return;
+  }
+  kairoPictureLocked = true;
+  button.classList.add("stone-correct","stone-active");
+  kairoPictureButtons.forEach(b => b.disabled = true);
+  kairoFeedback.textContent = "Muito bem! Encontraste a vogal inicial!";
+  speak("Muito bem! " + q.word + " começa pela vogal " + q.letter + "!");
+  window.setTimeout(() => {
+    if (kairoPictureIndex < kairoPictureQuestions.length - 1) {
+      kairoPictureIndex++;
+      renderKairoPictureQuestion();
+    } else {
+      kairoPictureExercise.classList.add("hidden");
+      $("#kairo-challenge-complete").classList.remove("hidden");
+      kairoFeedback.textContent = "Os dois desafios estão concluídos!";
+      speak("Fantástico, Carlinhos! Concluíste os dois desafios das vogais. O Sensei Kairo está orgulhoso de ti!");
+    }
+  }, 1450);
 }
 function leaveKairoChallenge() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -691,6 +750,7 @@ $("#kairo-world").addEventListener("click", startKairoWorld);
 document.querySelectorAll(".kairo-lesson-stone").forEach(button => button.addEventListener("click", () => playKairoVowelLesson(button)));
 $("#kairo-begin").addEventListener("click", beginKairoExercise);
 kairoStoneButtons.forEach(button => button.addEventListener("click", () => chooseKairoStone(button)));
+kairoPictureButtons.forEach(button => button.addEventListener("click", () => chooseKairoPictureStone(button)));
 $("#kairo-complete-back").addEventListener("click", leaveKairoChallenge);
 $("#kairo-video-back").addEventListener("click", () => {
   clearKairoTimers();
