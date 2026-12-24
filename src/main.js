@@ -319,7 +319,7 @@ const kairoChallengeScreen = $("#kairo-challenge-screen");
 const kairoLesson = $("#kairo-lesson");
 const kairoExercise = $("#kairo-exercise");
 const kairoFeedback = $("#kairo-feedback");
-const kairoStoneButtons = [...document.querySelectorAll(".kairo-stone")];
+const kairoStoneButtons = [...document.querySelectorAll(".kairo-answer-stones .kairo-stone")];
 const kairoVowels = [
   { sound: "á", letter: "A", options: ["E","A","I"] },
   { sound: "é", letter: "E", options: ["E","O","U"] },
