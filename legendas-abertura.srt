@@ -1,0 +1,43 @@
+1
+00:00:04,000 --> 00:00:07,000
+ALUNO: Olhem para o céu!
+
+2
+00:00:07,000 --> 00:00:10,000
+CARLINHOS: Aí vou eu!
+
+3
+00:00:10,000 --> 00:00:12,600
+ALUNO: Ai, as minhas costas!
+
+4
+00:00:12,600 --> 00:00:15,300
+CARLINHOS: Desculpa, o chão apareceu depressa.
+
+5
+00:00:15,300 --> 00:00:18,000
+ALUNO: Vejo estrelas em ponto grande.
+
+6
+00:00:18,000 --> 00:00:21,000
+SENSEI KAIRO: És tu o meu novo aprendiz?
+
+7
+00:00:21,000 --> 00:00:23,300
+CARLINHOS: A sério? Para mim?
+
+8
+00:00:23,300 --> 00:00:26,000
+SENSEI KAIRO: Veste lá isto e anda!
+
+9
+00:00:26,000 --> 00:00:29,000
+CARLINHOS: Espera, não me puxes assim!
+
+10
+00:00:29,000 --> 00:00:33,000
+SENSEI KAIRO: JÁ ESTÁS ATRASADO PARA A PRIMEIRA LIÇÃO!
+
+11
+00:00:33,000 --> 00:00:36,000
+CARLINHOS: Aterrei na arena grande!
