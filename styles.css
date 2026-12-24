@@ -507,3 +507,27 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 .kairo-picture-clue{display:grid;place-items:center;width:clamp(100px,24vw,180px);height:clamp(90px,20vh,150px);margin:clamp(8px,2vh,18px) auto;border:2px solid #f4d58c88;border-radius:22px;background:radial-gradient(circle,#fff7df 0%,#d9b879 75%,#8a6038 100%);box-shadow:0 8px 20px #0007,inset 0 0 0 3px #fff5;font-size:clamp(64px,15vw,112px);line-height:1}
 .kairo-picture-exercise .kairo-answer-stones{margin:8px auto}
 @media(max-width:480px){.kairo-picture-clue{width:clamp(86px,25vw,120px);height:clamp(76px,17vh,108px);font-size:clamp(58px,16vw,82px);margin:6px auto}.kairo-picture-exercise .kairo-training-content p{margin-bottom:6px}}
+
+/* HUD e conclusão contínua das palavras do Sensei Kairo */
+.quiz-screen.final-mode:has(.stone-mode){background:#081b2a}
+.quiz-screen.final-mode .word-hud{width:100%;margin:0 auto 3%;padding:9px 12px;border:1px solid #f8d98b;border-radius:12px;background:linear-gradient(110deg,#102b43ed,#071626f2);color:#ffe8aa;box-shadow:0 4px 12px #0007;font:900 clamp(10px,2.4vw,14px)/1.2 system-ui;letter-spacing:1px}
+.word-hud-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.word-hud-track{height:7px;margin-top:8px;border-radius:9px;background:#ffffff30;overflow:hidden}
+.word-hud-track span{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffdf72,#fff3b5);transition:width .25s ease}
+.quiz-screen.final-mode .parchment-quiz{top:4%;height:88%;padding:3% 5% 2%;gap:1%}
+.quiz-screen.final-mode .final-word{margin:1% auto 3%;padding:3% 1%;font-size:clamp(34px,9vw,58px);letter-spacing:8px;color:#63350e;text-shadow:0 2px #fff4c9,0 4px 0 #bd8742}
+.quiz-screen.final-mode .vowel-picture{height:20%;min-height:54px;font-size:clamp(56px,13vw,94px)}
+.quiz-screen.final-mode .vowel-options.stone-mode{display:flex;justify-content:center;align-items:center;gap:clamp(0px,1vw,8px);width:100%;margin:3% auto 1%;flex-wrap:nowrap}
+.quiz-screen.final-mode .vowel-options.stone-mode .vowel-option{position:relative;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:76px;aspect-ratio:1/1;height:auto;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+.vowel-options.stone-mode .vowel-option img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #0008)}
+.vowel-options.stone-mode .vowel-option .stone-letter{position:relative;z-index:1;display:grid;place-items:center;width:43%;height:43%;border-radius:50%;background:#10243dcc;color:#fff4c4;font-size:clamp(17px,5vw,27px);font-weight:1000;text-shadow:0 2px 3px #000}
+.vowel-options.stone-mode .vowel-option:disabled{opacity:1}
+.vowel-options.stone-mode .vowel-option.correct img,.vowel-options.stone-mode .vowel-option.stone-picked img{filter:brightness(1.35) drop-shadow(0 0 12px #baff9b)}
+.vowel-options.stone-mode .vowel-option.wrong img{filter:sepia(.7) saturate(2) drop-shadow(0 0 10px #ff5b50)}
+.quiz-screen.final-mode .quiz-feedback{width:100%;margin:3% auto 0;padding:8px;border-radius:12px;background:#10243dcc;color:#fff0bd;font-size:clamp(11px,2.7vw,16px);text-shadow:0 1px 3px #000}
+@media(max-aspect-ratio:1/1){
+ .quiz-screen.final-mode .parchment-quiz{top:4%;height:90%;padding:3% 4% 1%}
+ .quiz-screen.final-mode .vowel-picture{height:18%;font-size:clamp(52px,13vw,88px)}
+ .quiz-screen.final-mode .vowel-options.stone-mode .vowel-option{max-width:clamp(48px,15vw,70px)}
+ .quiz-screen.final-mode .final-word{font-size:clamp(32px,9vw,52px);margin:2% auto 4%}
+}
