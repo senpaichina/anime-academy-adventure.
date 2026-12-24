@@ -136,10 +136,11 @@ function addPath(points,theme,capEnd){
    for(let along=-wallLen/2+2.5;along<wallLen/2;along+=5){const bx=mx+Math.sin(yaw)*along+px*off*sign;const bz=mz+Math.cos(yaw)*along+pz*off*sign;addBox(maze,bx,WALL_H/2,bz,.62,WALL_H+.08,.62,wall,yaw);}
    addBox(maze,x,WALL_H+.015,z,.58,.18,wallLen,gold,yaw);
    // Tochas regulares iluminam os corredores sem indicar qual é a resposta certa.
-   for(let along=-wallLen/2+3.5;along<wallLen/2;along+=8){
-    const tx=mx+Math.sin(yaw)*along+px*off*sign;
-    const tz=mz+Math.cos(yaw)*along+pz*off*sign;
-    addWallTorch(tx,tz,yaw+(sign>0?Math.PI:0));
+   for(let along=-wallLen/2+2;along<wallLen/2;along+=5.5){
+    // Tochas maiores, colocadas na face interior da parede.
+    const tx=mx+Math.sin(yaw)*along+px*(off-.34)*sign;
+    const tz=mz+Math.cos(yaw)*along+pz*(off-.34)*sign;
+    addWallTorch(tx,tz,yaw+(sign>0?Math.PI/2:-Math.PI/2));
    }
    if(i===0){
     addBox(maze,x,WALL_H*.62,z,.46,.12,.55,gold,yaw);
@@ -161,13 +162,15 @@ function addBanner(x,z,color){
 }
 
 function addWallTorch(x,z,dir){
- const iron=mat(0x343b43,.55,.65),wood=mat(0x68432a),flame=new THREE.MeshStandardMaterial({color:0xffc15b,emissive:0xff6a16,emissiveIntensity:2.4,roughness:.3});
- const holder=new THREE.Group();holder.position.set(x,1.95,z);holder.rotation.y=dir;maze.add(holder);
- const bracket=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.48,7),iron);bracket.rotation.x=Math.PI/2;bracket.position.z=-.18;holder.add(bracket);
- const grip=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.48,7),wood);grip.position.set(0,.18,-.34);grip.rotation.z=-.18;holder.add(grip);
- const fire=new THREE.Mesh(new THREE.ConeGeometry(.14,.42,7),flame);fire.position.set(0,.52,-.34);holder.add(fire);
- const core=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xfff0a3}));core.position.set(0,.43,-.34);holder.add(core);
- const light=new THREE.PointLight(0xff9a42,2.1,8,2);light.position.set(0,.55,-.35);holder.add(light);
+ const iron=mat(0x252b32,.48,.72),wood=mat(0x754321);
+ const flame=new THREE.MeshStandardMaterial({color:0xffbd45,emissive:0xff5a08,emissiveIntensity:4.2,roughness:.25});
+ const holder=new THREE.Group();holder.position.set(x,2.05,z);holder.rotation.y=dir;maze.add(holder);
+ const bracket=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,.58,8),iron);bracket.rotation.x=Math.PI/2;bracket.position.z=-.12;holder.add(bracket);
+ const grip=new THREE.Mesh(new THREE.CylinderGeometry(.075,.095,.62,8),wood);grip.position.set(0,.22,-.28);grip.rotation.z=-.16;holder.add(grip);
+ const fire=new THREE.Mesh(new THREE.ConeGeometry(.22,.62,9),flame);fire.position.set(0,.68,-.28);holder.add(fire);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),new THREE.MeshBasicMaterial({color:0xfff5bd}));core.position.set(0,.58,-.28);holder.add(core);
+ const halo=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),new THREE.MeshBasicMaterial({color:0xff8a26,transparent:true,opacity:.2,depthWrite:false}));halo.position.set(0,.65,-.28);holder.add(halo);
+ const light=new THREE.PointLight(0xff922e,3.8,11,1.7);light.position.set(0,.75,-.28);holder.add(light);
 }
 function addStoneLantern(x,z){
  const stone=mat(0x68717b),dark=mat(0x394653),glow=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa52d,emissiveIntensity:1.15,roughness:.35});
