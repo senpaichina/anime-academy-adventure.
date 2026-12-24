@@ -216,13 +216,42 @@ function clearKairoTimers() {
   kairoTimers = [];
 }
 function showKairoScene(index) {
+  const stage = $("#kairo-image-stage");
+  stage.dataset.action = ["portal","portal-open","fall","dizzy","approach","outfit","grab","launch","landing"][index];
+  stage.querySelectorAll(".kairo-fx").forEach((node) => node.remove());
+  if (index === 3) {
+    const orbit = document.createElement("div");
+    orbit.className = "kairo-fx kairo-star-orbit";
+    orbit.setAttribute("aria-hidden", "true");
+    ["✦","✧","★","✦"].forEach((star, n) => {
+      const item = document.createElement("span");
+      item.textContent = star;
+      item.className = "kairo-orbit-star star-" + n;
+      orbit.appendChild(item);
+    });
+    stage.appendChild(orbit);
+  }
+  if (index === 2 || index === 7 || index === 8) {
+    const motion = document.createElement("div");
+    motion.className = "kairo-fx kairo-motion-lines " + (index === 2 ? "fall-lines" : index === 7 ? "launch-lines" : "landing-dust");
+    motion.setAttribute("aria-hidden", "true");
+    stage.appendChild(motion);
+  }
+  if (index === 7) {
+    const aura = document.createElement("div");
+    aura.className = "kairo-fx kairo-launch-aura";
+    aura.setAttribute("aria-hidden", "true");
+    stage.appendChild(aura);
+  }
+  kairoSceneImage.className = "kairo-scene-image action-" + index;
   kairoSceneImage.style.opacity = "0";
   kairoSceneImage.src = "./" + kairoImageFiles[index];
   kairoSceneImage.style.setProperty("--kairo-pan-x", index % 2 === 0 ? "-1.1%" : "1.1%");
   kairoSceneImage.style.setProperty("--kairo-pan-y", index % 3 === 0 ? "-0.7%" : "0.4%");
   kairoSceneImage.style.animation = "none";
   void kairoSceneImage.offsetWidth;
-  kairoSceneImage.style.animation = "kairoCinematicIn " + [4,3,3,8,3,5,3,4,3][index] + "s cubic-bezier(.2,.65,.25,1) forwards";
+  const action = index === 2 ? "kairoFallIn" : index === 7 ? "kairoLaunchIn" : index === 8 ? "kairoLandingIn" : "kairoCinematicIn";
+  kairoSceneImage.style.animation = action + " " + [4,3,3,8,3,5,3,4,3][index] + "s cubic-bezier(.2,.65,.25,1) forwards";
   window.requestAnimationFrame(() => { kairoSceneImage.style.opacity = "1"; });
 }
 function waitKairo(ms) {
