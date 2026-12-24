@@ -458,20 +458,47 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.kairo-fx{display:none!important}}
 \n
 /* Primeiro desafio do Sensei Kairo: treino auditivo com pedras interativas. */
-.kairo-challenge-screen{display:grid;place-items:center;overflow:auto;padding:20px;background:linear-gradient(#0b1528aa,#07101ddd),url("./1798075200365.jpg") center/cover no-repeat}
+.kairo-challenge-screen{display:grid;place-items:center;overflow:auto;padding:clamp(10px,2.5vw,26px);background:linear-gradient(180deg,#07132155,#06111c99),url("./VEGA_1798120229522.jpg") center 48%/cover no-repeat;position:relative;isolation:isolate}
+.kairo-challenge-screen::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,transparent 25%,#06101b55 100%);pointer-events:none}
+.kairo-training-panel{width:min(94vw,790px);padding:clamp(14px,3vw,28px);border:2px solid #f4d58c;border-radius:22px;background:linear-gradient(145deg,#10243bdc,#071525e8);backdrop-filter:blur(5px);box-shadow:0 16px 48px #0009,inset 0 0 0 1px #ffffff20;color:#fff;text-align:center}
+.kairo-training-heading{display:inline-block;padding:7px 16px;border:1px solid #ffdc8a88;border-radius:999px;background:#081729b8;text-shadow:0 2px 4px #000;box-shadow:0 3px 12px #0005}
 .kairo-training-panel{width:min(92vw,760px);padding:clamp(18px,4vw,34px);border:3px solid #d6b66f;border-radius:24px;background:linear-gradient(145deg,#172b43f2,#091626f5);box-shadow:0 18px 55px #0009,inset 0 0 0 2px #ffffff18;color:#fff;text-align:center}
 .kairo-training-heading{font-size:clamp(12px,2.4vw,17px);font-weight:1000;letter-spacing:3px;color:#ffdc8a}
 .kairo-training-content h2{margin:18px 0 8px;font-size:clamp(23px,5vw,36px);color:#fff1c8}
 .kairo-training-content p{margin:0 auto 20px;font-size:clamp(15px,3vw,19px);line-height:1.35;color:#e3eaf5}
-.kairo-lesson-stones{display:flex;justify-content:center;gap:clamp(8px,2.5vw,20px);flex-wrap:wrap;margin:20px auto}
-.kairo-stone{width:clamp(76px,15vw,112px);height:clamp(76px,15vw,112px);border:3px solid #aeb8c7;border-radius:28% 35% 30% 38%;background:linear-gradient(145deg,#8394a8,#394b62 58%,#1d2b3d);box-shadow:inset 0 5px 8px #fff5,0 8px 0 #101b29,0 12px 20px #0008;color:#fff;font-size:clamp(30px,7vw,48px);font-weight:1000;text-shadow:0 3px 4px #000;touch-action:manipulation}
-.kairo-stone:active{transform:translateY(4px);box-shadow:inset 0 5px 8px #fff5,0 4px 0 #101b29}
-.kairo-stone.lesson-active{border-color:#ffe28b;box-shadow:0 0 22px #ffdb70,0 8px 0 #101b29}
-.kairo-stone.stone-correct{background:linear-gradient(145deg,#c8f49a,#4c9c57);border-color:#eaffc4;box-shadow:0 0 28px #8df39c,0 8px 0 #244b32}
-.kairo-stone.stone-wrong{background:linear-gradient(145deg,#e58d7b,#8d3438);border-color:#ffb1a3;animation:kairoStoneShake .28s ease}
+.kairo-lesson-stones{display:flex;justify-content:center;align-items:center;gap:clamp(5px,1.8vw,16px);flex-wrap:nowrap;margin:clamp(12px,2.5vh,22px) auto}
+.kairo-stone{position:relative;display:grid;place-items:center;flex:0 1 auto;width:clamp(58px,12vw,102px);height:clamp(62px,13vw,108px);padding:0;border:0;border-radius:30%;background:transparent;box-shadow:none;color:#fff;font-size:clamp(24px,5.8vw,43px);font-weight:1000;text-shadow:0 3px 5px #111,0 0 10px #000;touch-action:manipulation;isolation:isolate;transition:transform .18s ease,filter .18s ease;filter:drop-shadow(0 5px 4px #0009)}
+.kairo-stone img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1;pointer-events:none;filter:drop-shadow(0 0 5px #b8d9ff55)}
+.kairo-stone .stone-letter{position:relative;z-index:1;display:grid;place-items:center;width:48%;height:48%;border-radius:50%;background:radial-gradient(circle,#172b3ddd 0%,#101b2bbd 68%,transparent 100%);color:#fff6ce;text-shadow:0 2px 3px #000,0 0 10px #ffe38a;font-size:inherit;line-height:1}
+.kairo-stone:active{transform:translateY(3px) scale(.96);filter:brightness(1.2) drop-shadow(0 0 12px #ffe28b)}
+.kairo-stone.lesson-active{transform:translateY(-5px) scale(1.08);filter:brightness(1.3) drop-shadow(0 0 18px #ffe28b)}
+.kairo-stone.stone-correct{transform:translateY(-6px) scale(1.12);filter:brightness(1.55) drop-shadow(0 0 22px #a5ffae)}
+.kairo-stone.stone-wrong{filter:sepia(.4) saturate(1.7) drop-shadow(0 0 13px #ff6b65);animation:kairoStoneShake .28s ease}
 .kairo-training-button{min-height:52px;padding:12px 22px;border:2px solid #ffdf91;border-radius:14px;background:linear-gradient(#ffe69a,#d99532);color:#34200d;font-size:clamp(14px,3vw,19px);font-weight:1000;box-shadow:0 5px 0 #80501d}
 .kairo-round{font-size:14px;letter-spacing:2px;color:#ffdf91;font-weight:1000}
 .kairo-training-feedback{min-height:1.5em;margin:22px 0 0;color:#ffdf91;font-size:clamp(14px,2.8vw,18px);font-weight:850}
 .kairo-trophy{font-size:clamp(55px,12vw,90px);filter:drop-shadow(0 5px 8px #0008)}
 @keyframes kairoStoneShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(max-width:480px){.kairo-training-panel{width:94vw;padding:17px 12px}.kairo-answer-stones{gap:9px}.kairo-answer-stones .kairo-stone{width:clamp(72px,22vw,96px);height:clamp(72px,22vw,96px)}}
+
+/* Arena das Vogais: cenário aprovado e pedras mágicas ilustradas. */
+.kairo-training-content h2{color:#fff0bd;text-shadow:0 2px 5px #000b}
+.kairo-training-content p{color:#f4f0e5;text-shadow:0 1px 4px #000}
+.kairo-training-feedback{padding:7px 12px;border-radius:12px;background:#071525b8;text-shadow:0 1px 4px #000}
+.kairo-training-button{cursor:pointer;touch-action:manipulation;transition:transform .15s ease,filter .15s ease}
+.kairo-training-button:active{transform:translateY(3px) scale(.98);filter:brightness(1.08)}
+.kairo-answer-stones{gap:clamp(14px,4vw,32px)}
+.kairo-answer-stones .kairo-stone{width:clamp(76px,15vw,116px);height:clamp(80px,16vw,120px)}
+@media(max-width:480px){
+ .kairo-challenge-screen{padding:8px;background-position:center 48%}
+ .kairo-training-panel{width:96vw;padding:12px 9px;border-radius:17px}
+ .kairo-training-heading{font-size:11px;letter-spacing:2px;padding:6px 12px}
+ .kairo-training-content h2{font-size:clamp(19px,5.4vw,26px);margin:10px 0 5px}
+ .kairo-training-content p{font-size:clamp(13px,3.7vw,16px);margin-bottom:10px}
+ .kairo-lesson-stones{gap:2px;margin:12px auto}
+ .kairo-stone{width:clamp(54px,17vw,72px);height:clamp(58px,18vw,78px);font-size:clamp(22px,6.8vw,31px)}
+ .kairo-answer-stones{gap:clamp(8px,3vw,16px)}
+ .kairo-answer-stones .kairo-stone{width:clamp(68px,21vw,88px);height:clamp(72px,22vw,92px)}
+ .kairo-training-button{min-height:44px;padding:10px 15px;font-size:13px}
+ .kairo-training-feedback{margin:12px 0 0;font-size:13px}
+}
