@@ -120,7 +120,7 @@ function makeTextTexture(text,bg,fg){
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function addPath(points,theme,capEnd){
- const floor=mat(theme.floor),wall=stoneMaterial(theme.wall),gold=mat(0xd8ae62,.48,.35);
+ const floor=stoneMaterial(theme.floor),wall=stoneMaterial(theme.wall),gold=mat(0xd8ae62,.48,.35);
  for(let i=0;i<points.length-1;i++){
   const a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
   if(len<.01)continue;
@@ -135,6 +135,12 @@ function addPath(points,theme,capEnd){
    addBox(maze,x,WALL_H/2,z,.48,WALL_H,wallLen,wall,yaw);
    for(let along=-wallLen/2+2.5;along<wallLen/2;along+=5){const bx=mx+Math.sin(yaw)*along+px*off*sign;const bz=mz+Math.cos(yaw)*along+pz*off*sign;addBox(maze,bx,WALL_H/2,bz,.62,WALL_H+.08,.62,wall,yaw);}
    addBox(maze,x,WALL_H+.015,z,.58,.18,wallLen,gold,yaw);
+   // Tochas regulares iluminam os corredores sem indicar qual é a resposta certa.
+   for(let along=-wallLen/2+3.5;along<wallLen/2;along+=8){
+    const tx=mx+Math.sin(yaw)*along+px*off*sign;
+    const tz=mz+Math.cos(yaw)*along+pz*off*sign;
+    addWallTorch(tx,tz,yaw+(sign>0?Math.PI:0));
+   }
    if(i===0){
     addBox(maze,x,WALL_H*.62,z,.46,.12,.55,gold,yaw);
    }
@@ -154,6 +160,15 @@ function addBanner(x,z,color){
  addBox(maze,x+(x<0?.48:-.48),3.35,z-.08,.95,.08,.2,gold);
 }
 
+function addWallTorch(x,z,dir){
+ const iron=mat(0x343b43,.55,.65),wood=mat(0x68432a),flame=new THREE.MeshStandardMaterial({color:0xffc15b,emissive:0xff6a16,emissiveIntensity:2.4,roughness:.3});
+ const holder=new THREE.Group();holder.position.set(x,1.95,z);holder.rotation.y=dir;maze.add(holder);
+ const bracket=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.48,7),iron);bracket.rotation.x=Math.PI/2;bracket.position.z=-.18;holder.add(bracket);
+ const grip=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.48,7),wood);grip.position.set(0,.18,-.34);grip.rotation.z=-.18;holder.add(grip);
+ const fire=new THREE.Mesh(new THREE.ConeGeometry(.14,.42,7),flame);fire.position.set(0,.52,-.34);holder.add(fire);
+ const core=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:0xfff0a3}));core.position.set(0,.43,-.34);holder.add(core);
+ const light=new THREE.PointLight(0xff9a42,2.1,8,2);light.position.set(0,.55,-.35);holder.add(light);
+}
 function addStoneLantern(x,z){
  const stone=mat(0x68717b),dark=mat(0x394653),glow=new THREE.MeshStandardMaterial({color:0xffd88a,emissive:0xffa52d,emissiveIntensity:1.15,roughness:.35});
  addBox(maze,x,.38,z,.9,.72,.9,stone);
@@ -316,10 +331,10 @@ function addOpenGate(side,z){
 function buildMaze(){
  if(renderer){renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}
  limbs=[];
- scene=new THREE.Scene();scene.background=new THREE.Color(0x26374a);scene.fog=new THREE.Fog(0x26374a,15,37);
- scene.add(new THREE.HemisphereLight(0xfff1d4,0x293b50,2.15));
- const sun=new THREE.DirectionalLight(0xffe6bd,2.25);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- const fill=new THREE.DirectionalLight(0x8fc7ff,.65);fill.position.set(10,9,-18);scene.add(fill);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x111a25);scene.fog=new THREE.Fog(0x111a25,12,31);
+ scene.add(new THREE.HemisphereLight(0x9aa9bd,0x101923,.52));
+ const sun=new THREE.DirectionalLight(0xffd49a,.42);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const fill=new THREE.DirectionalLight(0x8fc7ff,.12);fill.position.set(10,9,-18);scene.add(fill);
  maze=new THREE.Group();scene.add(maze);
  addArenaDecoration();
  questions=levelQuestionSets[levelNumber].map(q=>({...q,correctSide:Math.random()<.5?"left":"right"}));
@@ -329,14 +344,16 @@ function buildMaze(){
   const z=-i*STEP;
   const correctX=q.correctSide==="left"?-5.2:5.2;
   const wrongX=-correctX;
-  const leftTheme={floor:0x9b805f,wall:0x315778};
-  const rightTheme={floor:0x9b805f,wall:0x713b49};
+  const leftTheme={floor:0x555d64,wall:0x46525e};
+  const rightTheme={floor:0x555d64,wall:0x46525e};
   const correctTheme=q.correctSide==="left"?leftTheme:rightTheme;
   const wrongTheme=q.correctSide==="left"?rightTheme:leftTheme;
   const correctPoints=[[0,z],[correctX,z],[correctX,z-7],[0,z-14],[0,z-STEP]];
-  const wrongPoints=[[0,z],[wrongX,z],[wrongX,z-5]];
+  const wrongPoints=[[0,z],[wrongX,z],[wrongX,z-7],[0,z-14],[0,z-STEP]];
   addPath(correctPoints,correctTheme,false);
-  addPath(wrongPoints,wrongTheme,true);
+  // Os dois corredores parecem igualmente abertos antes da escolha.
+  // O beco sem saída só é revelado depois de o jogador entrar no caminho errado.
+  addPath(wrongPoints,wrongTheme,false);
   // Portões abertos nas duas entradas: passagem livre, sem folha a bloquear o corredor.
   addOpenGate(-1,z);
   addOpenGate(1,z);
