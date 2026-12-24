@@ -26,7 +26,7 @@ const kairoVoiceLines = [
   { at: 10, speaker: "ALUNO", text: "Ai, as minhas costas!" },
   { at: 12.7, speaker: "CARLINHOS", text: "Desculpa, o chão apareceu depressa." },
   { at: 15.2, speaker: "ALUNO", text: "Vejo estrelas em ponto grande." },
-  { at: 18, speaker: "SENSEI KAIRO", text: "És tu o meu novo aprendiz?" },
+  { at: 18, speaker: "SENSEI KAIRO", text: "Parece que és tu o meu novo aprendiz." },
   { at: 21, speaker: "CARLINHOS", text: "A sério? Para mim?" },
   { at: 23.3, speaker: "SENSEI KAIRO", text: "Veste lá isto e anda!" },
   { at: 26, speaker: "CARLINHOS", text: "Espera, não me puxes assim!" },
