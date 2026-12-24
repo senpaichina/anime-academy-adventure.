@@ -691,7 +691,7 @@ function finishKairoVideoAfterDialogue() {
   clearKairoTimers();
   kairoVideoScreen.style.display = "none";
   kairoVideoScreen.classList.add("hidden");
-  levelsScreen.classList.remove("hidden");
+  startKairoChallenge();
 }
 nextButton.addEventListener("pointerup", (event) => { event.preventDefault(); advance(); });
 $("#replay-voice").addEventListener("click", () => {
