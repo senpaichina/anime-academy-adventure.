@@ -313,7 +313,89 @@ function startKairoWorld() {
   kairoImageFiles.forEach((file) => { const img = new Image(); img.src = "./" + file; });
   runKairoSequence();
 }
-function startAdventure() {
+
+/* Primeiro treino do Mundo do Sensei Kairo: ouvir o som e tocar na pedra certa. */
+const kairoChallengeScreen = $("#kairo-challenge-screen");
+const kairoLesson = $("#kairo-lesson");
+const kairoExercise = $("#kairo-exercise");
+const kairoFeedback = $("#kairo-feedback");
+const kairoStoneButtons = [...document.querySelectorAll(".kairo-stone")];
+const kairoVowels = [
+  { sound: "á", letter: "A", options: ["E","A","I"] },
+  { sound: "é", letter: "E", options: ["E","O","U"] },
+  { sound: "i", letter: "I", options: ["A","I","O"] },
+  { sound: "ó", letter: "O", options: ["U","E","O"] },
+  { sound: "u", letter: "U", options: ["I","A","U"] }
+];
+let kairoChallengeIndex = 0;
+let kairoChallengeLocked = false;
+
+function startKairoChallenge() {
+  kairoChallengeScreen.classList.remove("hidden");
+  kairoLesson.classList.remove("hidden");
+  kairoExercise.classList.add("hidden");
+  kairoFeedback.textContent = "Primeiro, vamos conhecer os sons das vogais.";
+  speak("Bem-vindo ao treino, Carlinhos! Estas são as vogais. Á, é, i, ó, u. Toca em cada pedra para ouvires o som.");
+}
+function playKairoVowelLesson(button) {
+  const vowel = button.dataset.vowel;
+  kairoStoneButtons.forEach(b => b.classList.remove("lesson-active"));
+  button.classList.add("lesson-active");
+  const sound = kairoVowels.find(v => v.letter === vowel).sound;
+  speak(sound);
+}
+function beginKairoExercise() {
+  kairoLesson.classList.add("hidden");
+  kairoExercise.classList.remove("hidden");
+  kairoChallengeIndex = 0;
+  renderKairoChallenge();
+}
+function renderKairoChallenge() {
+  kairoChallengeLocked = false;
+  const q = kairoVowels[kairoChallengeIndex];
+  $("#kairo-round").textContent = "TREINO " + (kairoChallengeIndex + 1) + " / " + kairoVowels.length;
+  kairoFeedback.textContent = "Ouve o Sensei e toca na pedra com a vogal certa.";
+  kairoStoneButtons.forEach((button, index) => {
+    button.textContent = q.options[index];
+    button.dataset.answer = q.options[index];
+    button.disabled = false;
+    button.classList.remove("stone-correct","stone-wrong","stone-active");
+  });
+  window.setTimeout(() => speak(q.sound), 350);
+}
+function chooseKairoStone(button) {
+  if (kairoChallengeLocked || button.disabled) return;
+  const q = kairoVowels[kairoChallengeIndex];
+  if (button.dataset.answer !== q.letter) {
+    button.classList.add("stone-wrong");
+    kairoFeedback.textContent = "Escuta outra vez. O Sensei dá-te uma pista!";
+    speak("Ouve outra vez com atenção.");
+    window.setTimeout(() => button.classList.remove("stone-wrong"), 650);
+    return;
+  }
+  kairoChallengeLocked = true;
+  button.classList.add("stone-correct","stone-active");
+  kairoStoneButtons.forEach(b => b.disabled = true);
+  kairoFeedback.textContent = "Muito bem! A pedra ficou cheia de energia!";
+  speak("Muito bem! " + q.letter + "!");
+  window.setTimeout(() => {
+    if (kairoChallengeIndex < kairoVowels.length - 1) {
+      kairoChallengeIndex++;
+      renderKairoChallenge();
+    } else {
+      kairoExercise.classList.add("hidden");
+      $("#kairo-challenge-complete").classList.remove("hidden");
+      kairoFeedback.textContent = "Primeiro treino concluído!";
+      speak("Excelente, Carlinhos! Concluíste o primeiro treino das vogais. O Sensei Kairo está orgulhoso!");
+    }
+  }, 1250);
+}
+function leaveKairoChallenge() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  kairoChallengeScreen.classList.add("hidden");
+  levelsScreen.classList.remove("hidden");
+}
+\nfunction startAdventure() {
   currentLineScene = 0;
   currentLine = 0;
   quizScreen.classList.add("hidden");
@@ -594,6 +676,10 @@ $("#levels-back").addEventListener("click", () => {
 });
 $("#buggy-world").addEventListener("click", startAdventure);
 $("#kairo-world").addEventListener("click", startKairoWorld);
+document.querySelectorAll(".kairo-lesson-stone").forEach(button => button.addEventListener("click", () => playKairoVowelLesson(button)));
+$("#kairo-begin").addEventListener("click", beginKairoExercise);
+kairoStoneButtons.forEach(button => button.addEventListener("click", () => chooseKairoStone(button)));
+$("#kairo-complete-back").addEventListener("click", leaveKairoChallenge);
 $("#kairo-video-back").addEventListener("click", () => {
   clearKairoTimers();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
