@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10263e">
+<title>Nível 2 — Labirinto da Matemática</title>
+<style>
+:root{--gold:#f4d28a;--ink:#172b45;--cream:#fff0c8;--blue:#245c91;--red:#a83c46}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10263e;color:white;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+#game{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#172e4c88,#101c2b99),url("./VEGA_1798120229522.jpg") center/cover no-repeat}
+#game:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#07172a22 0%,transparent 42%,#07111d66 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#topbar{position:absolute;z-index:5;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:none}
+.pill{pointer-events:auto;padding:7px 11px;border:1px solid #f4d28a99;border-radius:999px;background:#10243bdc;color:#fff0c8;font-size:clamp(10px,2.7vw,13px);font-weight:950;box-shadow:0 4px 14px #0005;white-space:nowrap}
+.top-actions{display:flex;gap:7px;pointer-events:auto}
+.top-button{border:1px solid #f4d28a99;border-radius:999px;background:#10243bdc;color:#fff0c8;padding:7px 11px;font-weight:900}
+#question-panel{position:absolute;z-index:5;top:clamp(52px,9vh,84px);left:50%;transform:translateX(-50%);width:min(94vw,540px);padding:11px 14px 12px;border:2px solid #f4d28a;border-radius:18px;background:linear-gradient(145deg,#fff1ceF2,#e7c68ff2);color:#4b301c;text-align:center;box-shadow:0 7px 0 #805333,0 12px 28px #0005}
+#instruction{font-size:clamp(11px,3vw,15px);font-weight:1000;letter-spacing:.35px;line-height:1.2}
+#sum{margin-top:5px;font-size:clamp(28px,7vw,43px);font-weight:1000;line-height:1.05;color:#173b60;text-shadow:0 2px #fff8}
+#subhint{font-size:clamp(9px,2.5vw,12px);font-weight:800;margin-top:4px;color:#79522c}
+#choices{position:absolute;z-index:6;left:0;right:0;bottom:max(15px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;gap:clamp(22px,12vw,110px);padding:0 clamp(12px,5vw,34px);pointer-events:none}
+.choice{pointer-events:auto;flex:1;max-width:210px;min-height:clamp(68px,11vh,96px);border:3px solid #ffe6a5;border-radius:19px;color:#fff8df;background:linear-gradient(145deg,#28699e,#163d68);box-shadow:0 6px 0 #102b4c,0 12px 20px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:1000;text-shadow:0 2px 3px #10243b;transition:transform .12s,filter .12s}
+.choice.right{background:linear-gradient(145deg,#b34d4c,#722e3b);box-shadow:0 6px 0 #4e202b,0 12px 20px #0006}
+.choice:active{transform:translateY(4px) scale(.98);filter:brightness(1.12)}
+.choice .side{font-size:clamp(9px,2.3vw,12px);letter-spacing:1.2px;opacity:.9}
+.choice .value{font-size:clamp(28px,7vw,40px);line-height:1}
+.choice .arrow{font-size:14px;line-height:1}
+#feedback{position:absolute;z-index:5;left:8px;right:8px;bottom:calc(max(15px,env(safe-area-inset-bottom)) + clamp(75px,12vh,104px));text-align:center;min-height:1.4em;font-size:clamp(14px,3.8vw,19px);font-weight:1000;color:#fff0b7;text-shadow:0 2px 5px #07111d;pointer-events:none}
+.overlay{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#07182bbd,#091b2ddd)}
+.card{width:min(92vw,460px);padding:25px 20px;border:3px solid #f1d18c;border-radius:25px;background:linear-gradient(145deg,#1d3b5b,#0d2035);box-shadow:0 18px 55px #0009,inset 0 0 0 1px #ffffff1c;text-align:center}
+.card h1{margin:0 0 10px;color:#ffe5a7;font-size:clamp(25px,6vw,36px);line-height:1.08}
+.card p{margin:9px 0 18px;color:#f1eee5;font-weight:650;line-height:1.45;font-size:15px}
+.primary{border:2px solid #fff0bd;border-radius:15px;padding:13px 22px;background:linear-gradient(#ffe49b,#d99a3c);color:#442b13;font-size:17px;font-weight:1000;box-shadow:0 5px 0 #80501d}
+.secondary{display:inline-block;margin-top:13px;color:#f9e3b0;text-decoration:none;font-size:13px;font-weight:800}
+#win .trophy{font-size:62px;filter:drop-shadow(0 5px 8px #0007)}
+.hidden{display:none!important}
+#version{position:absolute;z-index:4;right:12px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%);font-size:9px;letter-spacing:2px;font-weight:1000;color:#fff5;pointer-events:none}
+@media(min-width:700px){#question-panel{top:22px}#choices{justify-content:center;gap:min(32vw,360px);bottom:24px}.choice{width:190px;flex:none}}
+@media(max-height:650px){#question-panel{top:50px;padding:8px 12px}#sum{font-size:27px}#choices{bottom:8px}.choice{min-height:58px}#feedback{bottom:76px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="topbar">
+    <div class="pill">⭐ PONTOS <span id="score">0</span></div>
+    <div class="pill">NÍVEL 2 · <span id="progress">1 / 8</span></div>
+    <div class="top-actions">
+      <a class="top-button" href="./index.html#levels" style="text-decoration:none">← MUNDOS</a>
+      <button id="fullscreen" class="top-button" type="button" aria-label="Ecrã completo">⛶</button>
+    </div>
+  </div>
+  <div id="question-panel" class="hidden">
+    <div id="instruction">RESOLVE O PROBLEMA E ESCOLHE O CAMINHO CORRETO!</div>
+    <div id="sum">3 + 5 = ?</div>
+    <div id="subhint">Escolhe a resposta que está no caminho certo.</div>
+  </div>
+  <div id="feedback" aria-live="polite"></div>
+  <div id="choices" class="hidden">
+    <button id="left-choice" class="choice" type="button"><span class="side">CAMINHO ESQUERDO</span><span class="value">8</span><span class="arrow">⬅</span></button>
+    <button id="right-choice" class="choice right" type="button"><span class="side">CAMINHO DIREITO</span><span class="value">9</span><span class="arrow">➡</span></button>
+  </div>
+  <div id="version">VERSÃO DE TESTE</div>
+  <div id="intro" class="overlay">
+    <div class="card">
+      <div style="font-size:42px;margin-bottom:5px">🥋 🏯</div>
+      <h1>Labirinto da Matemática</h1>
+      <p>O Sensei Kairo preparou um desafio para o Carlinhos! Resolve cada adição e escolhe o corredor com o resultado certo.</p>
+      <p>Se escolheres o caminho errado, o Carlinhos encontra um beco sem saída e regressa para tentar outra vez.</p>
+      <button id="start" class="primary" type="button">COMEÇAR O DESAFIO</button>
+      <br><a class="secondary" href="./index.html#levels">Voltar à escolha dos mundos</a>
+    </div>
+  </div>
+  <div id="win" class="overlay hidden">
+    <div class="card">
+      <div class="trophy">🏆</div>
+      <h1>CONSEGUISTE!</h1>
+      <p>O Carlinhos atravessou o labirinto do torneio e encontrou a saída!</p>
+      <p id="final-score"></p>
+      <button id="again" class="primary" type="button">JOGAR DE NOVO</button>
+      <br><a class="secondary" href="./index.html#levels">Voltar aos mundos</a>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const TOTAL=8, WIDTH=3.8, WALL_H=2.55, STEP=18, SPEED=5.1;
+const baseQuestions=[
+ {a:2,b:3,answer:5,wrong:6},
+ {a:4,b:3,answer:7,wrong:8},
+ {a:5,b:4,answer:9,wrong:8},
+ {a:6,b:5,answer:11,wrong:10},
+ {a:7,b:6,answer:13,wrong:12},
+ {a:8,b:7,answer:15,wrong:14},
+ {a:9,b:8,answer:17,wrong:16},
+ {a:10,b:10,answer:20,wrong:19}
+];
+let scene,camera,renderer,clock,hero,limbs=[],maze;
+let questions=[],questionIndex=0,score=0,state="intro",path=null,elapsed=0,walkTime=0;
+let nodeZ=0,activeSide=null,audio=null,lastDirection={x:0,z:-1},resizeObserver=null;
+const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+function addBox(parent,x,y,z,w,h,d,material,rotation=0){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.rotation.y=rotation;m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function makeTextTexture(text,bg,fg){
+ const c=document.createElement("canvas");c.width=512;c.height=128;
+ const ctx=c.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle="#f5d58c";ctx.lineWidth=9;ctx.strokeRect(8,8,496,112);
+ ctx.fillStyle=fg;ctx.font="900 48px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,256,65);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function addPath(points,theme,capEnd){
+ const floor=mat(theme.floor),wall=mat(theme.wall),gold=mat(0xd8ae62,.48,.35);
+ for(let i=0;i<points.length-1;i++){
+  const a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  if(len<.01)continue;
+  const yaw=Math.atan2(dx,dz),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
+  addBox(maze,mx,-.18,mz,WIDTH,.34,len+.18,floor,yaw);
+  const px=Math.cos(yaw),pz=-Math.sin(yaw),off=WIDTH/2+.12;
+  for(const sign of [-1,1]){
+   const x=mx+px*off*sign,z=mz+pz*off*sign;
+   addBox(maze,x,WALL_H/2,z,.42,WALL_H,len,wall,yaw);
+   addBox(maze,x,WALL_H+.015,z,.5,.13,len,gold,yaw);
+   // Pequenos relevos dourados inspirados nos portões do torneio.
+   if(i===0){
+    addBox(maze,x,WALL_H*.62,z,.46,.12,.55,gold,yaw);
+   }
+  }
+ }
+ if(capEnd){
+  const a=points[points.length-2],b=points[points.length-1];
+  const dx=b[0]-a[0],dz=b[1]-a[1],yaw=Math.atan2(dx,dz);
+  addBox(maze,b[0],WALL_H/2,b[1],WIDTH+.35,WALL_H,.42,mat(0x583a35),yaw);
+  addBox(maze,b[0],WALL_H+.04,b[1],WIDTH+.5,.16,.55,gold,yaw);
+ }
+}
+function addBanner(x,z,color){
+ const pole=mat(0x6d4a2d),cloth=mat(color),gold=mat(0xf1cf7c,.55,.3);
+ addBox(maze,x,2.25,z,.13,4.5,.13,pole);
+ const flag=addBox(maze,x+(x<0?.48:-.48),3.35,z,.9,1.35,.12,cloth);
+ addBox(maze,x+(x<0?.48:-.48),3.35,z-.08,.95,.08,.2,gold);
+}
+function addArenaDecoration(){
+ const ground=mat(0x64594e);
+ const plane=new THREE.Mesh(new THREE.PlaneGeometry(90,190),ground);
+ plane.rotation.x=-Math.PI/2;plane.position.set(0,-.43,-62);plane.receiveShadow=true;maze.add(plane);
+ const tile=mat(0x9a7956);
+ for(let z=8;z>-150;z-=8){
+  addBox(maze,0,-.22,z,28,.12,.12,tile);
+ }
+ for(let side of [-1,1]){
+  for(let i=0;i<11;i++){
+   const z=4-i*14;
+   addBox(maze,side*12,1.7,z,.7,3.4,.7,mat(0x52647a));
+   addBox(maze,side*12,3.45,z,.95,.3,.95,mat(0xe4bd70,.5,.25));
+   addBanner(side*10.4,z-1.2,i%2?0xa73b48:0xd9a743);
+  }
+ }
+ // Portão de entrada do torneio ao fundo da primeira recta.
+ addTorii(0,7,false);
+}
+function addTorii(x,z,exit){
+ const red=mat(exit?0x9f3443:0x7e3540),gold=mat(0xf2cc79,.45,.25);
+ addBox(maze,x-2.55,1.7,z,.42,3.4,.5,red);
+ addBox(maze,x+2.55,1.7,z,.42,3.4,.5,red);
+ addBox(maze,x,3.48,z,6.1,.42,.75,gold);
+ addBox(maze,x,3.82,z,6.5,.2,.9,red);
+ addBox(maze,x,3.95,z,6.7,.12,1,gold);
+ if(exit){
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.62),new THREE.MeshBasicMaterial({map:makeTextTexture("SAÍDA DO TORNEIO","#7c2737","#ffe7ad")}));
+  sign.position.set(x,2.85,z-.42);sign.rotation.y=Math.PI;maze.add(sign);
+ }
+}
+function makeKarateCarlinhos(){
+ const g=new THREE.Group();
+ const skin=mat(0xf2bd91),gi=mat(0xf5f2e9),giShade=mat(0xc8d1d8),pants=mat(0xe9edf0),belt=mat(0xf2c62e),hair=mat(0x211c22),band=mat(0x263e62),metal=mat(0xb9c9d5,.38,.55),shoe=mat(0x29354a),eye=mat(0x171b25);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.58,5,10),gi);torso.position.y=1.18;torso.castShadow=true;g.add(torso);
+ const chest=new THREE.Mesh(new THREE.BoxGeometry(.62,.67,.16),gi);chest.position.set(0,1.22,-.29);chest.castShadow=true;g.add(chest);
+ // Lapelas cruzadas do fato de karaté.
+ const lapel1=addBox(g,-.11,1.35,-.385,.2,.72,.075,gi);lapel1.rotation.z=-.42;
+ const lapel2=addBox(g,.12,1.32,-.39,.2,.72,.075,gi);lapel2.rotation.z=.42;
+ addBox(g,0,.91,-.01,.78,.15,.57,belt);
+ addBox(g,0,.91,-.34,.2,.2,.12,belt);
+ addBox(g,.16,.72,-.03,.12,.42,.12,belt);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),skin);head.position.set(0,1.91,-.01);head.castShadow=true;g.add(head);
+ const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.34,16,10),hair);hairCap.scale.set(1.08,.72,1.02);hairCap.position.set(0,2.12,.025);g.add(hairCap);
+ // Espigões de cabelo estilizados.
+ for(let i=0;i<9;i++){
+  const angle=(i/9)*Math.PI*2;
+  const spike=new THREE.Mesh(new THREE.ConeGeometry(.115,.42,7),hair);
+  spike.position.set(Math.cos(angle)*.23,2.29+((i%3)*.035),Math.sin(angle)*.22);
+  spike.rotation.z=Math.cos(angle)*-.55;spike.rotation.x=Math.sin(angle)*.5;spike.castShadow=true;g.add(spike);
+ }
+ // Bandana e placa metálica à frente do rosto.
+ addBox(g,0,2.08,-.285,.64,.105,.08,band);
+ addBox(g,0,2.08,-.337,.27,.12,.035,metal);
+ const emblem=new THREE.Mesh(new THREE.TorusGeometry(.065,.012,6,14),mat(0x52677a,.45,.3));emblem.position.set(0,2.08,-.36);g.add(emblem);
+ for(const x of [-.115,.115]){
+  const e=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),eye);e.position.set(x,1.91,-.305);g.add(e);
+  const brow=addBox(g,x,1.99,-.305,.11,.035,.035,hair);brow.rotation.z=x<0?-.12:.12;
+ }
+ const mouth=addBox(g,0,1.79,-.306,.095,.018,.02,mat(0x9d5b55));g.add(mouth);
+ // Braços articulados, mangas largas e mãos.
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.39,1.48,-.01);
+  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.43,4,8),gi);sleeve.position.set(side*.05,-.2,0);sleeve.rotation.z=side*-.18;arm.add(sleeve);
+  const handMesh=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),skin);handMesh.position.set(side*.08,-.49,-.015);arm.add(handMesh);
+  g.add(arm);limbs.push({obj:arm,type:"arm",phase:side<0?0:Math.PI});
+  const leg=new THREE.Group();leg.position.set(side*.19,.73,0);
+  const trouser=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.48,4,8),pants);trouser.position.y=-.28;leg.add(trouser);
+  const foot=addBox(leg,0,-.55,-.045,.25,.15,.39,shoe);g.add(leg);limbs.push({obj:leg,type:"leg",phase:side<0?Math.PI:0});
+ }
+ // Pequeno símbolo no peito.
+ const badge=new THREE.Mesh(new THREE.CircleGeometry(.075,16),mat(0xc5d3dc));badge.position.set(-.19,1.48,-.385);g.add(badge);
+ return g;
+}
+function buildMaze(){
+ scene=new THREE.Scene();scene.background=null;
+ scene.add(new THREE.HemisphereLight(0xfff1d4,0x293b50,2.15));
+ const sun=new THREE.DirectionalLight(0xffe6bd,2.25);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+ const fill=new THREE.DirectionalLight(0x8fc7ff,.65);fill.position.set(10,9,-18);scene.add(fill);
+ maze=new THREE.Group();scene.add(maze);
+ addArenaDecoration();
+ questions=baseQuestions.map(q=>({...q,correctSide:Math.random()<.5?"left":"right"}));
+ // Recta de entrada até à primeira bifurcação.
+ addPath([[0,7],[0,0]],{floor:0xb89a6a,wall:0x334b68},false);
+ questions.forEach((q,i)=>{
+  const z=-i*STEP;
+  const correctX=q.correctSide==="left"?-5.2:5.2;
+  const wrongX=-correctX;
+  const leftTheme={floor:0x9b805f,wall:0x315778};
+  const rightTheme={floor:0x9b805f,wall:0x713b49};
+  const correctTheme=q.correctSide==="left"?leftTheme:rightTheme;
+  const wrongTheme=q.correctSide==="left"?rightTheme:leftTheme;
+  const correctPoints=[[0,z],[correctX,z],[correctX,z-7],[0,z-14],[0,z-STEP]];
+  const wrongPoints=[[0,z],[wrongX,z],[wrongX,z-5]];
+  addPath(correctPoints,correctTheme,false);
+  addPath(wrongPoints,wrongTheme,true);
+  // Sinalização de bifurcação em estilo torneio, sem revelar a resposta.
+  addBox(maze,correctX*.55,2.9,z-1.1,.9,.42,.18,mat(0xe2bc70,.45,.25));
+  addBox(maze,wrongX*.55,2.9,z-1.1,.9,.42,.18,mat(0xe2bc70,.45,.25));
+ });
+ const lastZ=-(TOTAL-1)*STEP-STEP;
+ addPath([[0,lastZ],[0,lastZ-6]],{floor:0xb89a6a,wall:0x334b68},false);
+ addTorii(0,lastZ-6,true);
+ hero=makeKarateCarlinhos();hero.position.set(0,0,6);scene.add(hero);
+ camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,180);
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ $("game").insertBefore(renderer.domElement,$("topbar"));
+ clock=new THREE.Clock();
+}
+function tone(ok){
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  const o=audio.createOscillator(),gain=audio.createGain();o.type="sine";
+  o.frequency.value=ok?740:190;gain.gain.setValueAtTime(.075,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25);
+  o.connect(gain);gain.connect(audio.destination);o.start();o.stop(audio.currentTime+.26);
+ }catch(e){}
+}
+function setFeedback(text,good){$("feedback").textContent=text;$("feedback").style.color=good?"#c5ffbb":"#ffe0a2";}
+function makePath(points,mode){
+ const segments=[];let total=0;
+ for(let i=0;i<points.length-1;i++){
+  const a=points[i],b=points[i+1],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+  if(len<.001)continue;
+  segments.push({a,b,dx:dx/len,dz:dz/len,len,start:total});total+=len;
+ }
+ path={points,segments,total,mode,distance:0};elapsed=0;
+ if(segments.length){lastDirection={x:segments[0].dx,z:segments[0].dz};}
+}
+function setHeroAtDistance(){
+ if(!path||!path.segments.length)return;
+ let d=Math.min(path.distance,path.total),seg=path.segments[path.segments.length-1];
+ for(const s of path.segments){if(d<=s.start+s.len){seg=s;break;}}
+ const t=Math.max(0,Math.min(1,(d-seg.start)/seg.len));
+ hero.position.x=seg.a[0]+(seg.b[0]-seg.a[0])*t;
+ hero.position.z=seg.a[1]+(seg.b[1]-seg.a[1])*t;
+ lastDirection={x:seg.dx,z:seg.dz};
+ const yaw=Math.atan2(-seg.dx,-seg.dz);
+ hero.rotation.y=yaw;
+}
+function showQuestion(){
+ state="question";$("question-panel").classList.remove("hidden");$("choices").classList.remove("hidden");
+ const q=questions[questionIndex];
+ $("sum").textContent=q.a+" + "+q.b+" = ?";
+ $("progress").textContent=(questionIndex+1)+" / "+TOTAL;
+ const leftValue=q.correctSide==="left"?q.answer:q.wrong;
+ const rightValue=q.correctSide==="right"?q.answer:q.wrong;
+ $("left-choice").querySelector(".value").textContent=leftValue;
+ $("right-choice").querySelector(".value").textContent=rightValue;
+ setFeedback("Escolhe o corredor com o resultado certo.",true);
+}
+function hideQuestion(){$("question-panel").classList.add("hidden");$("choices").classList.add("hidden");}
+function choose(side){
+ if(state!=="question")return;
+ const q=questions[questionIndex],correct=side===q.correctSide;
+ hideQuestion();activeSide=side;
+ if(correct){
+  tone(true);score+=10;$("score").textContent=String(score);
+  setFeedback("Muito bem! Esse é o caminho correto! ✨",true);
+  const z=-questionIndex*STEP,x=q.correctSide==="left"?-5.2:5.2;
+  const pts=[[0,z],[x,z],[x,z-7],[0,z-14],[0,z-STEP]];
+  if(questionIndex===TOTAL-1)pts.push([0,z-STEP-6]);
+  state="correct-run";makePath(pts,"correct");
+ }else{
+  tone(false);setFeedback("Beco sem saída! O Carlinhos vai regressar à bifurcação.",false);
+  const z=-questionIndex*STEP,x=side==="left"?-5.2:5.2;
+  state="wrong-out";makePath([[0,z],[x,z],[x,z-5]],"wrong-out");
+ }
+}
+function onPathFinished(){
+ if(path.mode==="approach"){showQuestion();return;}
+ if(path.mode==="wrong-out"){
+  setFeedback("Vamos voltar e tentar outra vez!",true);
+  const back=path.points.slice().reverse();state="wrong-back";makePath(back,"wrong-back");return;
+ }
+ if(path.mode==="wrong-back"){showQuestion();return;}
+ if(path.mode==="correct"){
+  questionIndex++;
+  if(questionIndex>=TOTAL){
+   state="won";hideQuestion();$("choices").classList.add("hidden");
+   $("final-score").textContent="Pontuação final: "+score+" pontos · "+TOTAL+" adições corretas.";
+   $("win").classList.remove("hidden");tone(true);
+  }else{
+   setFeedback("Boa! Próxima bifurcação!",true);
+   showQuestion();
+  }
+ }
+}
+function updateCamera(dt){
+ const dx=lastDirection.x,dz=lastDirection.z;
+ const desired=new THREE.Vector3(hero.position.x-dx*5.2,6.8,hero.position.z-dz*5.2);
+ camera.position.lerp(desired,1-Math.pow(.002,dt));
+ const look=new THREE.Vector3(hero.position.x+dx*1.6,1.15,hero.position.z+dz*1.6);
+ camera.lookAt(look);
+}
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(path&&(state==="running"||state==="wrong-out"||state==="wrong-back"||state==="correct-run")){
+  path.distance=Math.min(path.total,path.distance+SPEED*dt);
+  setHeroAtDistance();
+  if(path.distance>=path.total){const mode=path.mode;path=null;onPathFinished(mode);}
+ }
+ if(hero){
+  walkTime+=dt*10;
+  const moving=!!path;
+  hero.position.y=moving?Math.abs(Math.sin(walkTime))*.065:0;
+  limbs.forEach(l=>{l.obj.rotation.x=moving?Math.sin(walkTime+l.phase)*(l.type==="leg"?.62:.46):0;});
+  updateCamera(dt);
+ }
+ renderer.render(scene,camera);
+}
+function startGame(){
+ score=0;questionIndex=0;state="running";path=null;
+ $("score").textContent="0";$("progress").textContent="1 / "+TOTAL;$("feedback").textContent="";
+ $("intro").classList.add("hidden");$("win").classList.add("hidden");
+ buildMaze();
+ makePath([[0,6],[0,0]],"approach");
+ if(!window.__mazeLoop){window.__mazeLoop=true;animate();}
+}
+function resize(){
+ if(!renderer||!camera)return;
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+}
+$("start").addEventListener("click",startGame);
+$("again").addEventListener("click",startGame);
+$("left-choice").addEventListener("click",()=>choose("left"));
+$("right-choice").addEventListener("click",()=>choose("right"));
+$("fullscreen").addEventListener("click",()=>{
+ const el=document.documentElement;
+ if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen().catch(()=>{});
+ else if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+});
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){e.preventDefault();choose("left");}
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){e.preventDefault();choose("right");}
+});
+window.addEventListener("resize",resize);
+buildMaze();
+renderer.render(scene,camera);
+})();
+</script>
+</body>
+</html>
