@@ -253,7 +253,7 @@ function buildMaze(){
  addPath([[0,lastZ],[0,lastZ-6]],{floor:0xb89a6a,wall:0x334b68},false);
  addTorii(0,lastZ-6,true);
  hero=makeKarateCarlinhos();hero.position.set(0,0,6);scene.add(hero);
- camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,180);
+ camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
  renderer.setSize(innerWidth,innerHeight);
@@ -344,9 +344,9 @@ function onPathFinished(completedPath){
 }
 function updateCamera(dt){
  const dx=lastDirection.x,dz=lastDirection.z;
- const desired=new THREE.Vector3(hero.position.x-dx*5.2,6.8,hero.position.z-dz*5.2);
+ const desired=new THREE.Vector3(hero.position.x-dx*8.5,10.5,hero.position.z-dz*8.5);
  camera.position.lerp(desired,1-Math.pow(.002,dt));
- const look=new THREE.Vector3(hero.position.x+dx*1.6,1.15,hero.position.z+dz*1.6);
+ const look=new THREE.Vector3(hero.position.x+dx*2.0,1.1,hero.position.z+dz*2.0);
  camera.lookAt(look);
 }
 function animate(){
