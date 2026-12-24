@@ -47,6 +47,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="game">
   <div id="topbar">
     <div class="pill">⭐ PONTOS <span id="score">0</span></div>
+    <div class="pill">🪙 MOEDAS <span id="coins">0</span></div>
     <div class="pill">NÍVEL <span id="level">2</span> · <span id="progress">1 / 8</span></div>
     <div class="top-actions">
       <a class="top-button" href="./index.html#levels" style="text-decoration:none">← MUNDOS</a>
@@ -68,17 +69,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="card">
       <div style="font-size:42px;margin-bottom:5px">🥋 🏯</div>
       <h1>Labirinto da Matemática</h1>
-      <p>O Sensei Kairo preparou vários desafios para o Carlinhos! Resolve adições e subtrações e escolhe o corredor com o resultado certo.</p>
-      <p>Se escolheres o caminho errado, o Carlinhos encontra um beco sem saída e regressa para tentar outra vez.</p>
+      <p>O Sensei Kairo escondeu moedas ninja pelo labirinto! Resolve as contas, escolhe o corredor certo e ajuda o Carlinhos a encontrar o tesouro.</p>
+      <p>Apanha as moedas pelo caminho. Se entrares no corredor errado, regressas à bifurcação e podes tentar novamente.</p>
       <button id="start" class="primary" type="button">COMEÇAR O DESAFIO</button>
       <br><a class="secondary" href="./index.html#levels">Voltar à escolha dos mundos</a>
     </div>
   </div>
   <div id="win" class="overlay hidden">
     <div class="card">
-      <div class="trophy">🏆</div>
-      <h1>CONSEGUISTE!</h1>
-      <p>O Carlinhos atravessou o labirinto do torneio e encontrou a saída!</p>
+      <div class="trophy">🏆🪙</div>
+      <h1>TESOURO ENCONTRADO!</h1>
+      <p>O Carlinhos atravessou o labirinto ninja e recolheu as moedas escondidas!</p>
       <p id="final-score"></p>
       <button id="next-level" class="primary" type="button">PRÓXIMO NÍVEL ➜</button><br><button id="again" class="primary" type="button" style="margin-top:12px">REPETIR NÍVEL</button>
       <br><a class="secondary" href="./index.html#levels">Voltar aos mundos</a>
@@ -98,7 +99,8 @@ const levelQuestionSets={
 };
 let levelNumber=2;
 let scene,camera,renderer,clock,hero,limbs=[],maze;
-let questions=[],questionIndex=0,score=0,state="intro",path=null,elapsed=0,walkTime=0;
+let questions=[],questionIndex=0,score=0,coins=0,state="intro",path=null,elapsed=0,walkTime=0;
+const coinSets=[];let activeCoin=null;
 let nodeZ=0,activeSide=null,audio=null,lastDirection={x:0,z:-1},resizeObserver=null;
 const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function stoneMaterial(hex){
@@ -217,6 +219,15 @@ function addRockGarden(x,z){
  const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(.62,1),moss);
  shrub.position.set(x+.8,.55,z-.5);shrub.scale.set(1,.8,1);maze.add(shrub);
 }
+function addNinjaCoin(x,z){
+ const group=new THREE.Group();group.position.set(x,.72,z);maze.add(group);
+ const gold=new THREE.MeshStandardMaterial({color:0xffd34f,metalness:.78,roughness:.22,emissive:0x9a5b08,emissiveIntensity:.28});
+ const edge=new THREE.MeshStandardMaterial({color:0x9a5a18,metalness:.72,roughness:.3});
+ const disk=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.105,24),gold);disk.castShadow=true;group.add(disk);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,24),edge);ring.rotation.x=Math.PI/2;group.add(ring);
+ const mark=new THREE.Mesh(new THREE.TorusGeometry(.105,.025,7,16),edge);mark.rotation.x=Math.PI/2;group.add(mark);
+ group.userData.baseY=.72;group.userData.collected=false;return group;
+}
 function addTrainingStand(x,z){
  const wood=mat(0x70472e),rope=mat(0xc8a36a),red=mat(0x9c4148);
  addBox(maze,x,.9,z,.18,1.8,.18,wood);
@@ -283,7 +294,7 @@ function addTorii(x,z,exit){
 }
 function makeKarateCarlinhos(){
  const g=new THREE.Group();
- const skin=mat(0xf2bd91),gi=mat(0xf5f2e9),giShade=mat(0xc8d1d8),pants=mat(0xe9edf0),belt=mat(0xf2c62e),hair=mat(0x211c22),band=mat(0x263e62),metal=mat(0xb9c9d5,.38,.55),shoe=mat(0x29354a),eye=mat(0x171b25);
+ const skin=mat(0xf2bd91),gi=mat(0xf5f2e9),giShade=mat(0xc8d1d8),pants=mat(0xe9edf0),belt=mat(0xf2c62e),hair=mat(0xf2c34e,.62),band=mat(0x263e62),metal=mat(0xb9c9d5,.38,.55),shoe=mat(0x29354a),eye=mat(0x171b25);
  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.36,.39,1.12,24,2),gi);torso.position.y=1.18;torso.castShadow=true;g.add(torso);
  const torsoTop=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),gi);torsoTop.position.y=1.74;g.add(torsoTop);
  const torsoBottom=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),gi);torsoBottom.position.y=.62;g.add(torsoBottom);
@@ -349,6 +360,7 @@ function buildMaze(){
  maze=new THREE.Group();scene.add(maze);
  addArenaDecoration();
  questions=levelQuestionSets[levelNumber].map(q=>({...q,correctSide:Math.random()<.5?"left":"right"}));
+ coinSets.length=0;
  // Recta de entrada até à primeira bifurcação.
  addPath([[0,7],[0,0]],{floor:0xb89a6a,wall:0x334b68},false);
  questions.forEach((q,i)=>{
@@ -368,6 +380,8 @@ function buildMaze(){
   // Portões abertos nas duas entradas: passagem livre, sem folha a bloquear o corredor.
   addOpenGate(-1,z);
   addOpenGate(1,z);
+  // Moedas iguais nos dois corredores: nenhuma pista revela a resposta correta.
+  coinSets[i]={left:addNinjaCoin(-2.7,z-1.1),right:addNinjaCoin(2.7,z-1.1)};
   // Sinalização de bifurcação em estilo torneio, sem revelar a resposta.
   addBox(maze,correctX*.55,2.9,z-1.1,.9,.42,.18,mat(0xe2bc70,.45,.25));
   addBox(maze,wrongX*.55,2.9,z-1.1,.9,.42,.18,mat(0xe2bc70,.45,.25));
@@ -430,6 +444,12 @@ function showQuestion(){
  setFeedback("Escolhe o corredor com o resultado certo.",true);
 }
 function hideQuestion(){$("question-panel").classList.add("hidden");$("choices").classList.add("hidden");}
+function collectActiveCoin(){
+ if(!activeCoin||activeCoin.userData.collected)return;
+ activeCoin.userData.collected=true;activeCoin.visible=false;coins++;
+ $("coins").textContent=String(coins);score+=5;$("score").textContent=String(score);
+ setFeedback("Moeda ninja recolhida! +5 pontos 🪙",true);tone(true);activeCoin=null;
+}
 function choose(side){
  if(state!=="question")return;
  const q=questions[questionIndex],correct=side===q.correctSide;
@@ -440,6 +460,7 @@ function choose(side){
   const z=-questionIndex*STEP,x=q.correctSide==="left"?-5.2:5.2;
   const pts=[[0,z],[x,z],[x,z-7],[0,z-14],[0,z-STEP]];
   if(questionIndex===TOTAL-1)pts.push([0,z-STEP-6]);
+  activeCoin=coinSets[questionIndex]?.[side]||null;
   state="correct-run";makePath(pts,"correct");
  }else{
   tone(false);setFeedback("Beco sem saída! O Carlinhos vai regressar à bifurcação.",false);
@@ -481,7 +502,11 @@ function animate(){
  if(path&&(state==="running"||state==="wrong-out"||state==="wrong-back"||state==="correct-run")){
   path.distance=Math.min(path.total,path.distance+SPEED*dt);
   setHeroAtDistance();
+  if(state==="correct-run"&&activeCoin&&!activeCoin.userData.collected&&path.distance>=2.15)collectActiveCoin();
   if(path.distance>=path.total){const completedPath=path;path=null;onPathFinished(completedPath);}
+ }
+ if(maze){
+  maze.traverse(o=>{if(o.userData&&o.userData.baseY!==undefined&&!o.userData.collected){o.rotation.y+=dt*1.8;o.position.y=o.userData.baseY+Math.sin(performance.now()*.003+o.position.x)*.09;}});
  }
  if(hero){
   walkTime+=dt*10;
@@ -493,7 +518,8 @@ function animate(){
  renderer.render(scene,camera);
 }
 function startGame(){
- score=0;questionIndex=0;state="running";path=null;
+ score=0;coins=0;questionIndex=0;state="running";path=null;activeCoin=null;
+ $("coins").textContent="0";
  $("score").textContent="0";$("progress").textContent="1 / "+TOTAL;$("feedback").textContent="";
  $("intro").classList.add("hidden");$("win").classList.add("hidden");
  buildMaze();
