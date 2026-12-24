@@ -466,9 +466,8 @@ function chooseKairoPictureStone(button) {
       renderKairoPictureQuestion();
     } else {
       kairoPictureExercise.classList.add("hidden");
-      $("#kairo-challenge-complete").classList.remove("hidden");
-      kairoFeedback.textContent = "Os dois desafios estão concluídos!";
-      speak("Fantástico, Carlinhos! Concluíste os dois desafios das vogais. O Sensei Kairo está orgulhoso de ti!");
+      kairoChallengeScreen.classList.add("hidden");
+      showQuiz("kairo-words");
     }
   }, 1450);
 }
@@ -613,6 +612,15 @@ function finishArmorChallenge() {
   speak("Fantástico! O Carlinhos conseguiu vestir e aguentar a armadura de metal!");
 }
 
+function finishKairoWords() {
+  quizScreen.classList.add("hidden");
+  kairoChallengeScreen.classList.remove("hidden");
+  kairoPictureExercise.classList.add("hidden");
+  $("#kairo-challenge-complete").classList.remove("hidden");
+  kairoFeedback.textContent = "Os três exercícios estão concluídos!";
+  speak("Fantástico, Carlinhos! Concluíste os três exercícios das vogais. O Sensei Kairo está orgulhoso de ti!");
+}
+
 function finishFinalPart(){
  $("#quiz-question").classList.add("hidden");
  $("#vowel-picture").classList.add("hidden");
@@ -652,10 +660,10 @@ function showQuiz(stage = "vowels") {
     quizArt.style.setProperty("--quiz-ratio", String(quizBackground.naturalWidth / quizBackground.naturalHeight));
   };
   quizBackground.onload = fitQuizArt;
-  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage.startsWith("final-") ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
+  quizBackground.src = stage === "armor" ? "./file_000000008cac91f49a8f6a1f0bf69d71.png" : stage.startsWith("final-") || stage === "kairo-words" ? "./file_00000000a76c81f4a00beeb544e72766.png" : stage === "vowels" ? "./file_0000000048b08210bd799fd9a070527c.png" : "./file_00000000a76c81f4a00beeb544e72766.png";
   if (quizBackground.complete) fitQuizArt();
   quizScreen.classList.toggle("consonant-mode", stage === "consonants");
-  quizScreen.classList.toggle("final-mode", stage.startsWith("final-") || stage === "armor");
+  quizScreen.classList.toggle("final-mode", stage.startsWith("final-") || stage === "armor" || stage === "kairo-words");
   quizScreen.classList.toggle("armor-mode", stage === "armor");
   currentQuestionIndex = 0;
   if (stage === "armor") { armorQuestionIndex = 0; renderArmorQuestion(); }
@@ -731,7 +739,7 @@ function chooseAnswer(button) {
   },1500);
   return;
  }
- if (quizStage === "final-vowels") {
+ if (quizStage === "final-vowels" || quizStage === "kairo-words") {
   const q = finalVowelQuestions[currentQuestionIndex];
   const missingIndex = q.missingIndices[finalVowelStepIndex];
   const correctLetter = q.word[missingIndex];
@@ -766,7 +774,8 @@ function chooseAnswer(button) {
      finalVowelStepIndex = 0;
      renderFinalQuestion();
     } else {
-     finishFinalPart();
+     if (quizStage === "kairo-words") finishKairoWords();
+     else finishFinalPart();
     }
    });
   }
