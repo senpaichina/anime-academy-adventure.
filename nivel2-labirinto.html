@@ -181,7 +181,9 @@ function addTorii(x,z,exit){
 function makeKarateCarlinhos(){
  const g=new THREE.Group();
  const skin=mat(0xf2bd91),gi=mat(0xf5f2e9),giShade=mat(0xc8d1d8),pants=mat(0xe9edf0),belt=mat(0xf2c62e),hair=mat(0x211c22),band=mat(0x263e62),metal=mat(0xb9c9d5,.38,.55),shoe=mat(0x29354a),eye=mat(0x171b25);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.58,5,10),gi);torso.position.y=1.18;torso.castShadow=true;g.add(torso);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.36,.39,1.12,12),gi);torso.position.y=1.18;torso.castShadow=true;g.add(torso);
+ const torsoTop=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),gi);torsoTop.position.y=1.74;g.add(torsoTop);
+ const torsoBottom=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),gi);torsoBottom.position.y=.62;g.add(torsoBottom);
  const chest=new THREE.Mesh(new THREE.BoxGeometry(.62,.67,.16),gi);chest.position.set(0,1.22,-.29);chest.castShadow=true;g.add(chest);
  // Lapelas cruzadas do fato de karaté.
  const lapel1=addBox(g,-.11,1.35,-.385,.2,.72,.075,gi);lapel1.rotation.z=-.42;
@@ -210,11 +212,13 @@ function makeKarateCarlinhos(){
  // Braços articulados, mangas largas e mãos.
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.39,1.48,-.01);
-  const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.43,4,8),gi);sleeve.position.set(side*.05,-.2,0);sleeve.rotation.z=side*-.18;arm.add(sleeve);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.5,10),gi);sleeve.position.set(side*.05,-.2,0);sleeve.rotation.z=side*-.18;arm.add(sleeve);
+  const sleeveEnd=new THREE.Mesh(new THREE.SphereGeometry(.145,10,8),gi);sleeveEnd.position.set(side*.05,-.46,0);arm.add(sleeveEnd);
   const handMesh=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),skin);handMesh.position.set(side*.08,-.49,-.015);arm.add(handMesh);
   g.add(arm);limbs.push({obj:arm,type:"arm",phase:side<0?0:Math.PI});
   const leg=new THREE.Group();leg.position.set(side*.19,.73,0);
-  const trouser=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.48,4,8),pants);trouser.position.y=-.28;leg.add(trouser);
+  const trouser=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.56,10),pants);trouser.position.y=-.28;leg.add(trouser);
+  const trouserEnd=new THREE.Mesh(new THREE.SphereGeometry(.145,10,8),pants);trouserEnd.position.y=-.55;leg.add(trouserEnd);
   const foot=addBox(leg,0,-.55,-.045,.25,.15,.39,shoe);g.add(leg);limbs.push({obj:leg,type:"leg",phase:side<0?Math.PI:0});
  }
  // Pequeno símbolo no peito.
@@ -254,6 +258,7 @@ function buildMaze(){
  addTorii(0,lastZ-6,true);
  hero=makeKarateCarlinhos();hero.position.set(0,0,6);scene.add(hero);
  camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);
+ camera.position.set(0,10.5,14.5);camera.lookAt(0,1,-2);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
  renderer.setSize(innerWidth,innerHeight);
