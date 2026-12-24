@@ -217,13 +217,56 @@ function clearKairoTimers() {
 }
 function showKairoScene(index) {
   kairoSceneImage.style.opacity = "0";
-  window.setTimeout(() => {
-    kairoSceneImage.src = "./" + kairoImageFiles[index];
-    kairoSceneImage.style.animation = "none";
-    void kairoSceneImage.offsetWidth;
-    kairoSceneImage.style.animation = "kairoKenBurns " + (kairoSceneEnds[index]-kairoSceneStarts[index]) + "s ease-in-out forwards";
-    kairoSceneImage.style.opacity = "1";
-  }, 180);
+  kairoSceneImage.src = "./" + kairoImageFiles[index];
+  kairoSceneImage.style.animation = "none";
+  void kairoSceneImage.offsetWidth;
+  kairoSceneImage.style.animation = "kairoKenBurns " + [4,3,3,8,3,5,3,4,3][index] + "s ease-in-out forwards";
+  window.requestAnimationFrame(() => { kairoSceneImage.style.opacity = "1"; });
+}
+function waitKairo(ms) {
+  return new Promise(resolve => window.setTimeout(resolve, ms));
+}
+function playKairoLine(line) {
+  return new Promise(resolve => {
+    const utterance = new SpeechSynthesisUtterance(line.text);
+    utterance.lang = "pt-PT";
+    utterance.rate = line.speaker === "SENSEI KAIRO" ? 0.96 : 0.94;
+    utterance.pitch = line.speaker === "SENSEI KAIRO" ? 0.78 : line.speaker === "ALUNO" ? 1.12 : 1.0;
+    if (portugueseVoice && /^pt-PT$/i.test(portugueseVoice.lang)) utterance.voice = portugueseVoice;
+    utterance.onstart = () => {
+      kairoSpeaker.textContent = line.speaker;
+      kairoDialogue.textContent = "«" + line.text + "»";
+    };
+    utterance.onend = resolve;
+    utterance.onerror = resolve;
+    window.speechSynthesis.speak(utterance);
+  });
+}
+async function runKairoSequence() {
+  const groups = [
+    { image: 0, lines: [], minimum: 4000 },
+    { image: 1, lines: [0], minimum: 3000 },
+    { image: 2, lines: [1], minimum: 3000 },
+    { image: 3, lines: [2,3,4], minimum: 8000 },
+    { image: 4, lines: [5], minimum: 3000 },
+    { image: 5, lines: [6,7], minimum: 5000 },
+    { image: 6, lines: [8], minimum: 3000 },
+    { image: 7, lines: [9], minimum: 4000 },
+    { image: 8, lines: [10], minimum: 3000 }
+  ];
+  for (const group of groups) {
+    if (kairoVideoScreen.classList.contains("hidden")) return;
+    showKairoScene(group.image);
+    kairoSpeaker.textContent = "";
+    kairoDialogue.textContent = "";
+    const started = Date.now();
+    for (const lineIndex of group.lines) {
+      await playKairoLine(kairoVoiceLines[lineIndex]);
+    }
+    const remaining = group.minimum - (Date.now() - started);
+    if (remaining > 0) await waitKairo(remaining);
+  }
+  finishKairoVideoAfterDialogue();
 }
 function startKairoWorld() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -232,26 +275,13 @@ function startKairoWorld() {
   levelsScreen.classList.add("hidden");
   storyScreen.classList.add("hidden");
   quizScreen.classList.add("hidden");
-  kairoVoicesPlayed = new Set();
   kairoSpeaker.textContent = "";
   kairoDialogue.textContent = "";
   kairoVideoScreen.style.display = "flex";
   kairoVideoScreen.classList.remove("hidden");
   kairoImageFiles.forEach((file) => { const img = new Image(); img.src = "./" + file; });
-  kairoSceneStarts.forEach((start, index) => {
-    kairoTimers.push(window.setTimeout(() => showKairoScene(index), start * 1000));
-  });
-  kairoVoiceLines.forEach((line, index) => {
-    kairoTimers.push(window.setTimeout(() => {
-      kairoVoicesPlayed.add(index);
-      kairoSpeaker.textContent = line.speaker;
-      kairoDialogue.textContent = "«" + line.text + "»";
-      speakKairoLine(line.text, line.speaker);
-    }, line.at * 1000));
-  });
-  kairoTimers.push(window.setTimeout(finishKairoVideoAfterDialogue, 36000));
+  runKairoSequence();
 }
-
 function startAdventure() {
   currentLineScene = 0;
   currentLine = 0;
@@ -540,21 +570,7 @@ $("#kairo-video-back").addEventListener("click", () => {
   kairoVideoScreen.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
 });
-function speakKairoLine(text, speaker = "") {
-  if (!("speechSynthesis" in window)) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "pt-PT";
-  utterance.rate = speaker === "SENSEI KAIRO" ? 1.02 : 0.98;
-  utterance.pitch = speaker === "SENSEI KAIRO" ? 0.78 : speaker === "ALUNO" ? 1.12 : 1.0;
-  if (portugueseVoice && /^pt-PT$/i.test(portugueseVoice.lang)) utterance.voice = portugueseVoice;
-  window.speechSynthesis.speak(utterance);
-}
 function finishKairoVideoAfterDialogue() {
-  if ("speechSynthesis" in window &&
-      (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-    kairoTimers.push(window.setTimeout(finishKairoVideoAfterDialogue, 250));
-    return;
-  }
   clearKairoTimers();
   kairoVideoScreen.style.display = "none";
   kairoVideoScreen.classList.add("hidden");
