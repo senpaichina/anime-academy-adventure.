@@ -337,9 +337,16 @@ function startKairoChallenge() {
   kairoFeedback.textContent = "Primeiro, vamos conhecer os sons das vogais.";
   speak("Bem-vindo ao treino, Carlinhos! Estas são as vogais. Á, é, i, ó, u. Toca em cada pedra para ouvires o som.");
 }
+const kairoStoneImages = {
+  A: "./1798118197340.png",
+  E: "./1798118199492.png",
+  I: "./1798118202143.png",
+  O: "./1798118204547.png",
+  U: "./1798118381859.png"
+};
 function playKairoVowelLesson(button) {
   const vowel = button.dataset.vowel;
-  kairoStoneButtons.forEach(b => b.classList.remove("lesson-active"));
+  document.querySelectorAll(".kairo-lesson-stone").forEach(b => b.classList.remove("lesson-active"));
   button.classList.add("lesson-active");
   const sound = kairoVowels.find(v => v.letter === vowel).sound;
   speak(sound);
@@ -356,8 +363,13 @@ function renderKairoChallenge() {
   $("#kairo-round").textContent = "TREINO " + (kairoChallengeIndex + 1) + " / " + kairoVowels.length;
   kairoFeedback.textContent = "Ouve o Sensei e toca na pedra com a vogal certa.";
   kairoStoneButtons.forEach((button, index) => {
-    button.textContent = q.options[index];
-    button.dataset.answer = q.options[index];
+    const letter = q.options[index];
+    button.dataset.answer = letter;
+    const label = button.querySelector(".stone-letter");
+    if (label) label.textContent = letter;
+    const picture = button.querySelector("img");
+    if (picture) picture.src = kairoStoneImages[letter];
+    button.setAttribute("aria-label", "Pedra com a vogal " + letter);
     button.disabled = false;
     button.classList.remove("stone-correct","stone-wrong","stone-active");
   });
