@@ -511,18 +511,39 @@ $("#kairo-video-back").addEventListener("click", () => {
   kairoVideoScreen.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
 });
-kairoVideo.addEventListener("timeupdate", () => {
-  const cue = kairoVoiceLines.find((line, index) => line.at <= kairoVideo.currentTime && !kairoVoicesPlayed.has(index));
-  if (!cue) return;
-  const index = kairoVoiceLines.indexOf(cue);
-  kairoVoicesPlayed.add(index);
-  speak(cue.text);
-});
-kairoVideo.addEventListener("ended", () => {
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+function speakKairoLine(text) {
+  if (!("speechSynthesis" in window)) return;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = portugueseVoice?.lang || "pt-PT";
+  utterance.rate = 0.94;
+  utterance.pitch = 1.0;
+  if (portugueseVoice) utterance.voice = portugueseVoice;
+  // Não cancelar a fala anterior: o motor de voz mantém a ordem da fila.
+  window.speechSynthesis.speak(utterance);
+}
+
+function finishKairoVideoAfterDialogue() {
+  if ("speechSynthesis" in window &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    window.setTimeout(finishKairoVideoAfterDialogue, 250);
+    return;
+  }
   kairoVideoScreen.style.display = "none";
   kairoVideoScreen.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
+}
+
+kairoVideo.addEventListener("timeupdate", () => {
+  const cue = kairoVoiceLines.find((line, index) =>
+    line.at <= kairoVideo.currentTime && !kairoVoicesPlayed.has(index)
+  );
+  if (!cue) return;
+  const index = kairoVoiceLines.indexOf(cue);
+  kairoVoicesPlayed.add(index);
+  speakKairoLine(cue.text);
+});
+kairoVideo.addEventListener("ended", () => {
+  finishKairoVideoAfterDialogue();
 });
 nextButton.addEventListener("pointerup", (event) => { event.preventDefault(); advance(); });
 $("#replay-voice").addEventListener("click", () => {
