@@ -407,7 +407,7 @@ function leaveKairoChallenge() {
   kairoChallengeScreen.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
 }
-\nfunction startAdventure() {
+function startAdventure() {
   currentLineScene = 0;
   currentLine = 0;
   quizScreen.classList.add("hidden");
