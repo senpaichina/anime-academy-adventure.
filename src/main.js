@@ -12,13 +12,20 @@ const finalWord = $("#final-word");
 const finalMessage = $("#final-message");
 const quizBackground = $(".quiz-background");
 const kairoVideoScreen = $("#kairo-video-screen");
-const kairoVideo = $("#kairo-intro-video");
+const kairoVideo = null;
+const kairoSceneImage = $("#kairo-scene-image");
+const kairoSpeaker = $("#kairo-speaker");
+const kairoDialogue = $("#kairo-dialogue");
+const kairoImageFiles = ["1798075152403.jpg","1798075157969.jpg","1798075161820.jpg","1798075165333.jpg","1798075168684.jpg","1798075171913.jpg","1798075187734.jpg","1798075193896.jpg","1798075200365.jpg"];
+const kairoSceneStarts = [0,4,7,10,18,21,26,29,33];
+const kairoSceneEnds = [4,7,10,18,21,26,29,33,36];
+let kairoTimers = [];
 const kairoVoiceLines = [
   { at: 4, speaker: "ALUNO", text: "Olhem para o céu!" },
   { at: 7, speaker: "CARLINHOS", text: "Aí vou eu!" },
   { at: 10, speaker: "ALUNO", text: "Ai, as minhas costas!" },
-  { at: 12.6, speaker: "CARLINHOS", text: "Desculpa, o chão apareceu depressa." },
-  { at: 15.3, speaker: "ALUNO", text: "Vejo estrelas em ponto grande." },
+  { at: 12.7, speaker: "CARLINHOS", text: "Desculpa, o chão apareceu depressa." },
+  { at: 15.2, speaker: "ALUNO", text: "Vejo estrelas em ponto grande." },
   { at: 18, speaker: "SENSEI KAIRO", text: "És tu o meu novo aprendiz?" },
   { at: 21, speaker: "CARLINHOS", text: "A sério? Para mim?" },
   { at: 23.3, speaker: "SENSEI KAIRO", text: "Veste lá isto e anda!" },
@@ -204,23 +211,45 @@ function isLastLine() {
   return currentLine === scenes[currentLineScene].lines.length - 1;
 }
 
+function clearKairoTimers() {
+  kairoTimers.forEach((timer) => window.clearTimeout(timer));
+  kairoTimers = [];
+}
+function showKairoScene(index) {
+  kairoSceneImage.style.opacity = "0";
+  window.setTimeout(() => {
+    kairoSceneImage.src = "./" + kairoImageFiles[index];
+    kairoSceneImage.style.animation = "none";
+    void kairoSceneImage.offsetWidth;
+    kairoSceneImage.style.animation = "kairoKenBurns " + (kairoSceneEnds[index]-kairoSceneStarts[index]) + "s ease-in-out forwards";
+    kairoSceneImage.style.opacity = "1";
+  }, 180);
+}
 function startKairoWorld() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  clearKairoTimers();
   menu.classList.add("hidden");
   levelsScreen.classList.add("hidden");
   storyScreen.classList.add("hidden");
   quizScreen.classList.add("hidden");
   kairoVoicesPlayed = new Set();
-  kairoVideo.currentTime = 0;
+  kairoSpeaker.textContent = "";
+  kairoDialogue.textContent = "";
   kairoVideoScreen.style.display = "flex";
   kairoVideoScreen.classList.remove("hidden");
-  const playback = kairoVideo.play();
-  if (playback && typeof playback.catch === "function") {
-    playback.catch(() => {
-      kairoVideo.controls = true;
-      kairoVideo.setAttribute("controls", "");
-    });
-  }
+  kairoImageFiles.forEach((file) => { const img = new Image(); img.src = "./" + file; });
+  kairoSceneStarts.forEach((start, index) => {
+    kairoTimers.push(window.setTimeout(() => showKairoScene(index), start * 1000));
+  });
+  kairoVoiceLines.forEach((line, index) => {
+    kairoTimers.push(window.setTimeout(() => {
+      kairoVoicesPlayed.add(index);
+      kairoSpeaker.textContent = line.speaker;
+      kairoDialogue.textContent = "«" + line.text + "»";
+      speakKairoLine(line.text, line.speaker);
+    }, line.at * 1000));
+  });
+  kairoTimers.push(window.setTimeout(finishKairoVideoAfterDialogue, 36000));
 }
 
 function startAdventure() {
@@ -505,46 +534,32 @@ $("#levels-back").addEventListener("click", () => {
 $("#buggy-world").addEventListener("click", startAdventure);
 $("#kairo-world").addEventListener("click", startKairoWorld);
 $("#kairo-video-back").addEventListener("click", () => {
-  kairoVideo.pause();
+  clearKairoTimers();
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   kairoVideoScreen.style.display = "none";
   kairoVideoScreen.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
 });
-function speakKairoLine(text) {
+function speakKairoLine(text, speaker = "") {
   if (!("speechSynthesis" in window)) return;
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = portugueseVoice?.lang || "pt-PT";
-  utterance.rate = 0.94;
-  utterance.pitch = 1.0;
-  if (portugueseVoice) utterance.voice = portugueseVoice;
-  // Não cancelar a fala anterior: o motor de voz mantém a ordem da fila.
+  utterance.lang = "pt-PT";
+  utterance.rate = speaker === "SENSEI KAIRO" ? 1.02 : 0.98;
+  utterance.pitch = speaker === "SENSEI KAIRO" ? 0.78 : speaker === "ALUNO" ? 1.12 : 1.0;
+  if (portugueseVoice && /^pt-PT$/i.test(portugueseVoice.lang)) utterance.voice = portugueseVoice;
   window.speechSynthesis.speak(utterance);
 }
-
 function finishKairoVideoAfterDialogue() {
   if ("speechSynthesis" in window &&
       (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-    window.setTimeout(finishKairoVideoAfterDialogue, 250);
+    kairoTimers.push(window.setTimeout(finishKairoVideoAfterDialogue, 250));
     return;
   }
+  clearKairoTimers();
   kairoVideoScreen.style.display = "none";
   kairoVideoScreen.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
 }
-
-kairoVideo.addEventListener("timeupdate", () => {
-  const cue = kairoVoiceLines.find((line, index) =>
-    line.at <= kairoVideo.currentTime && !kairoVoicesPlayed.has(index)
-  );
-  if (!cue) return;
-  const index = kairoVoiceLines.indexOf(cue);
-  kairoVoicesPlayed.add(index);
-  speakKairoLine(cue.text);
-});
-kairoVideo.addEventListener("ended", () => {
-  finishKairoVideoAfterDialogue();
-});
 nextButton.addEventListener("pointerup", (event) => { event.preventDefault(); advance(); });
 $("#replay-voice").addEventListener("click", () => {
   const line = scenes[currentLineScene].lines[currentLine];
