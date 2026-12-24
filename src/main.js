@@ -346,6 +346,10 @@ function startKairoChallenge() {
   kairoChallengeScreen.classList.remove("hidden");
   kairoLesson.classList.remove("hidden");
   kairoExercise.classList.add("hidden");
+  kairoPictureExercise.classList.add("hidden");
+  $("#kairo-challenge-complete").classList.add("hidden");
+  kairoChallengeIndex = 0;
+  kairoPictureIndex = 0;
   kairoFeedback.textContent = "Primeiro, vamos conhecer os sons das vogais.";
   speak("Bem-vindo ao treino, Carlinhos! Estas são as vogais. Á, é, i, ó, u. Toca em cada pedra para ouvires o som.");
 }
