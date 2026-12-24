@@ -502,3 +502,8 @@ button{font:inherit;touch-action:manipulation;cursor:pointer}
  .kairo-training-button{min-height:44px;padding:10px 15px;font-size:13px}
  .kairo-training-feedback{margin:12px 0 0;font-size:13px}
 }
+
+/* Segundo desafio do Sensei Kairo: identificar a vogal inicial através da imagem. */
+.kairo-picture-clue{display:grid;place-items:center;width:clamp(100px,24vw,180px);height:clamp(90px,20vh,150px);margin:clamp(8px,2vh,18px) auto;border:2px solid #f4d58c88;border-radius:22px;background:radial-gradient(circle,#fff7df 0%,#d9b879 75%,#8a6038 100%);box-shadow:0 8px 20px #0007,inset 0 0 0 3px #fff5;font-size:clamp(64px,15vw,112px);line-height:1}
+.kairo-picture-exercise .kairo-answer-stones{margin:8px auto}
+@media(max-width:480px){.kairo-picture-clue{width:clamp(86px,25vw,120px);height:clamp(76px,17vh,108px);font-size:clamp(58px,16vw,82px);margin:6px auto}.kairo-picture-exercise .kairo-training-content p{margin-bottom:6px}}
