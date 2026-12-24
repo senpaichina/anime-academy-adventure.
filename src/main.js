@@ -836,7 +836,7 @@ function chooseAnswer(button) {
  }
 }
 
-$("#start-adventure").addEventListener("click", startAdventure);
+$("#start-adventure").addEventListener("click", startKairoWorld);
 $("#open-levels").addEventListener("click", () => {
   menu.classList.add("hidden");
   levelsScreen.classList.remove("hidden");
@@ -845,8 +845,13 @@ $("#levels-back").addEventListener("click", () => {
   levelsScreen.classList.add("hidden");
   menu.classList.remove("hidden");
 });
-$("#buggy-world").addEventListener("click", startAdventure);
+
 $("#kairo-world").addEventListener("click", startKairoWorld);
+$("#math-maze-world").addEventListener("click", () => { window.location.href = "./nivel2-labirinto.html"; });
+if (window.location.hash === "#levels") {
+  menu.classList.add("hidden");
+  levelsScreen.classList.remove("hidden");
+}
 document.querySelectorAll(".kairo-lesson-stone").forEach(button => button.addEventListener("click", () => playKairoVowelLesson(button)));
 $("#kairo-begin").addEventListener("click", beginKairoExercise);
 kairoStoneButtons.forEach(button => button.addEventListener("click", () => chooseKairoStone(button)));
