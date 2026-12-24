@@ -175,7 +175,7 @@ function addTorii(x,z,exit){
  addBox(maze,x,3.95,z,6.7,.12,1,gold);
  if(exit){
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.62),new THREE.MeshBasicMaterial({map:makeTextTexture("SAÍDA DO TORNEIO","#7c2737","#ffe7ad")}));
-  sign.position.set(x,2.85,z-.42);sign.rotation.y=Math.PI;maze.add(sign);
+  sign.position.set(x,2.85,z-.42);maze.add(sign);
  }
 }
 function makeKarateCarlinhos(){
@@ -222,6 +222,8 @@ function makeKarateCarlinhos(){
  return g;
 }
 function buildMaze(){
+ if(renderer){renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}
+ limbs=[];
  scene=new THREE.Scene();scene.background=null;
  scene.add(new THREE.HemisphereLight(0xfff1d4,0x293b50,2.15));
  const sun=new THREE.DirectionalLight(0xffe6bd,2.25);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
@@ -320,14 +322,15 @@ function choose(side){
   state="wrong-out";makePath([[0,z],[x,z],[x,z-5]],"wrong-out");
  }
 }
-function onPathFinished(){
- if(path.mode==="approach"){showQuestion();return;}
- if(path.mode==="wrong-out"){
+function onPathFinished(completedPath){
+ const mode=completedPath.mode;
+ if(mode==="approach"){showQuestion();return;}
+ if(mode==="wrong-out"){
   setFeedback("Vamos voltar e tentar outra vez!",true);
-  const back=path.points.slice().reverse();state="wrong-back";makePath(back,"wrong-back");return;
+  const back=completedPath.points.slice().reverse();state="wrong-back";makePath(back,"wrong-back");return;
  }
- if(path.mode==="wrong-back"){showQuestion();return;}
- if(path.mode==="correct"){
+ if(mode==="wrong-back"){showQuestion();return;}
+ if(mode==="correct"){
   questionIndex++;
   if(questionIndex>=TOTAL){
    state="won";hideQuestion();$("choices").classList.add("hidden");
@@ -352,7 +355,7 @@ function animate(){
  if(path&&(state==="running"||state==="wrong-out"||state==="wrong-back"||state==="correct-run")){
   path.distance=Math.min(path.total,path.distance+SPEED*dt);
   setHeroAtDistance();
-  if(path.distance>=path.total){const mode=path.mode;path=null;onPathFinished(mode);}
+  if(path.distance>=path.total){const completedPath=path;path=null;onPathFinished(completedPath);}
  }
  if(hero){
   walkTime+=dt*10;
