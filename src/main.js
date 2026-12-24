@@ -40,6 +40,7 @@ let currentLineScene = 0;
 let portugueseVoice = null;
 let quizAnswered = false;
 let currentQuestionIndex = 0;
+let finalVowelStepIndex = 0;
 let quizStage = 'vowels';
 let armorQuestionIndex = 0;
 const armorQuestions = [
@@ -71,10 +72,10 @@ const consonantQuestions = [
 ];
 
 const finalVowelQuestions = [
- {emoji:"🦆",prompt:"P_T_",correct:"A–O",choices:["E–O","A–O","O–A","U–A"],word:"PATO"},
- {emoji:"🧳",prompt:"M_L_",correct:"A–A",choices:["O–A","E–A","A–A","U–A"],word:"MALA"},
- {emoji:"🎲",prompt:"D_D_",correct:"A–O",choices:["A–O","E–O","O–A","U–O"],word:"DADO"},
- {emoji:"🥫",prompt:"L_T_",correct:"A–A",choices:["E–A","O–A","U–A","A–A"],word:"LATA"}
+ {emoji:"🦆",prompt:"P_T_",word:"PATO",missingIndices:[1,3],choices:[["E","A","I","O","U"],["O","A","U","E","I"]]},
+ {emoji:"🧳",prompt:"M_L_",word:"MALA",missingIndices:[1,3],choices:[["U","A","E","O","I"],["E","A","O","U","I"]]},
+ {emoji:"🎲",prompt:"D_D_",word:"DADO",missingIndices:[1,3],choices:[["A","E","I","O","U"],["U","O","E","A","I"]]},
+ {emoji:"🥫",prompt:"L_T_",word:"LATA",missingIndices:[1,3],choices:[["O","A","I","U","E"],["A","E","U","I","O"]]}
 ];
 const finalConsonantQuestions = [
  {emoji:"🦆",prompt:"Ordena as sílabas",correct:"PA–TO",choices:["TO–PA","PO–TA","PA–TO","TA–PO"],word:"PATO"},
@@ -542,18 +543,25 @@ function renderFinalQuestion() {
  $("#vowel-picture").textContent=q.emoji;
  $("#vowel-picture").setAttribute("aria-label","Pista visual da palavra");
  finalWord.classList.toggle("hidden",syllables);
- finalWord.textContent=syllables?"":q.prompt;
+ if (syllables) {
+  finalWord.textContent="";
+ } else {
+  const visible=q.prompt.split("");
+  for(let step=0;step<finalVowelStepIndex;step++) visible[q.missingIndices[step]]=q.word[q.missingIndices[step]];
+  finalWord.textContent=visible.join("");
+ }
  $(".vowel-options").classList.remove("hidden");
  $("#map-reward").classList.add("hidden");
  $("#continue-consonants").classList.add("hidden");
  finalNextButton.classList.add("hidden");
  finalMessage.classList.add("hidden");
- $("#quiz-question").textContent=syllables?"Ordena as sílabas para formar a palavra":"Completa a palavra com as vogais";
- $("#quiz-feedback").textContent=syllables?"Escolhe a ordem certa das sílabas.":"Que vogais faltam?";
+ $("#quiz-question").textContent=syllables?"Ordena as sílabas para formar a palavra":"Escolhe a vogal que falta";
+ $("#quiz-feedback").textContent=syllables?"Escolhe a ordem certa das sílabas.":"Observa a imagem e escolhe uma vogal.";
+ const choices=syllables?q.choices:q.choices[finalVowelStepIndex];
  document.querySelectorAll(".vowel-option").forEach((b,n)=>{
-  b.dataset.answer=q.choices[n];b.textContent=q.choices[n];b.disabled=false;b.classList.remove("correct","wrong");
+  b.dataset.answer=choices[n];b.textContent=choices[n];b.disabled=false;b.classList.remove("correct","wrong");
  });
- speak(syllables?"Ordena as sílabas para formar "+q.word:"Completa as vogais da palavra "+q.word);
+ speak(syllables?"Ordena as sílabas para formar "+q.word:"Observa a imagem. Que vogal falta?");
 }
 function renderArmorQuestion() {
   const q = armorQuestions[armorQuestionIndex];
@@ -625,6 +633,7 @@ function finishFinalPart(){
 
 function showQuiz(stage = "vowels") {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  finalVowelStepIndex = 0;
   storyScreen.classList.add("hidden");
   quizScreen.classList.remove("hidden");
   quizStage = stage;
@@ -684,7 +693,7 @@ function advance() {
 function chooseAnswer(button) {
  if(quizAnswered)return;
  const armor=quizStage==="armor";
- const final=quizStage==="final-vowels"||quizStage==="final-consonants";
+ const final=quizStage==="final-consonants";
  const cons=quizStage==="consonants";
  const qs=armor?armorQuestions:quizStage==="final-vowels"?finalVowelQuestions:quizStage==="final-consonants"?finalConsonantQuestions:cons?consonantQuestions:vowelQuestions;
  const q=qs[armor?armorQuestionIndex:currentQuestionIndex];
@@ -711,6 +720,49 @@ function chooseAnswer(button) {
    if(armorQuestionIndex<armorQuestions.length-1){armorQuestionIndex++;renderArmorQuestion();}
    else finishArmorChallenge();
   },1500);
+  return;
+ }
+ if (quizStage === "final-vowels") {
+  const q = finalVowelQuestions[currentQuestionIndex];
+  const missingIndex = q.missingIndices[finalVowelStepIndex];
+  const correctLetter = q.word[missingIndex];
+  if (button.dataset.answer !== correctLetter) {
+   button.classList.add("wrong");
+   $("#quiz-feedback").textContent = "Quase! Escolhe outra vogal.";
+   speak("Quase! Tenta outra vez.");
+   window.setTimeout(() => button.classList.remove("wrong"), 650);
+   return;
+  }
+  quizAnswered = true;
+  button.classList.add("correct");
+  document.querySelectorAll(".vowel-option").forEach(b => b.disabled = true);
+  const visible = q.prompt.split("");
+  for (let step = 0; step <= finalVowelStepIndex; step++) {
+   visible[q.missingIndices[step]] = q.word[q.missingIndices[step]];
+  }
+  finalWord.textContent = visible.join("");
+  if (finalVowelStepIndex < q.missingIndices.length - 1) {
+   $("#quiz-feedback").textContent = "Muito bem! Falta mais uma vogal.";
+   speak("Muito bem! Agora escolhe a próxima vogal.");
+   window.setTimeout(() => {
+    finalVowelStepIndex++;
+    renderFinalQuestion();
+   }, 1000);
+  } else {
+   finalWord.textContent = q.word;
+   const message = "Correto! A palavra é " + q.word + "!";
+   $("#quiz-feedback").textContent = message;
+   speak(message);
+   window.setTimeout(() => {
+    if (currentQuestionIndex < finalVowelQuestions.length - 1) {
+     currentQuestionIndex++;
+     finalVowelStepIndex = 0;
+     renderFinalQuestion();
+    } else {
+     finishFinalPart();
+    }
+   }, 1450);
+  }
   return;
  }
  if(button.dataset.answer===answer){
