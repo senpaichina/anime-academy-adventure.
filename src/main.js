@@ -668,7 +668,7 @@ function showQuiz(stage = "vowels") {
   currentQuestionIndex = 0;
   if (stage === "armor") { armorQuestionIndex = 0; renderArmorQuestion(); }
   else if (stage === "consonants") renderConsonantQuestion();
-  else if (stage === "final-vowels" || stage === "final-consonants") renderFinalQuestion();
+  else if (stage === "final-vowels" || stage === "final-consonants" || stage === "kairo-words") renderFinalQuestion();
   else renderVowelQuestion();
 }
 
