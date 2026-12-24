@@ -102,11 +102,18 @@ let questions=[],questionIndex=0,score=0,state="intro",path=null,elapsed=0,walkT
 let nodeZ=0,activeSide=null,audio=null,lastDirection={x:0,z:-1},resizeObserver=null;
 const mat=(color,roughness=.82,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 function stoneMaterial(hex){
- const c=document.createElement("canvas");c.width=512;c.height=512;const ctx=c.getContext("2d");const base=new THREE.Color(hex);
- ctx.fillStyle="#"+base.getHexString();ctx.fillRect(0,0,512,512);const cols=4,rows=7,bw=128,bh=512/rows;
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const shift=((x*17+y*29)%9)-4;const shade=base.clone().offsetHSL(0,0,shift/100);ctx.fillStyle="#"+shade.getHexString();const ox=(y%2)*-bw/2;ctx.fillRect(x*bw+ox+2,y*bh+2,bw-4,bh-4);ctx.strokeStyle="#172536";ctx.lineWidth=5;ctx.strokeRect(x*bw+ox+2,y*bh+2,bw-4,bh-4);ctx.strokeStyle="#ffffff22";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x*bw+ox+8,y*bh+8);ctx.lineTo(x*bw+ox+bw-10,y*bh+8);ctx.stroke();}
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=4;
- return new THREE.MeshStandardMaterial({color:0xffffff,map:tex,bumpMap:tex,bumpScale:.09,roughness:.94});
+ const c=document.createElement("canvas");c.width=1024;c.height=1024;const ctx=c.getContext("2d");const base=new THREE.Color(hex);
+ ctx.fillStyle="#"+base.getHexString();ctx.fillRect(0,0,1024,1024);const cols=5,rows=9,bw=204.8,bh=1024/rows;
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const shift=((x*17+y*29)%11)-5,shade=base.clone().offsetHSL(0,0,shift/100),ox=(y%2)*-bw/2,px=x*bw+ox,py=y*bh;
+  ctx.fillStyle="#"+shade.getHexString();ctx.fillRect(px+3,py+3,bw-6,bh-6);
+  const grad=ctx.createLinearGradient(px,py,px,py+bh);grad.addColorStop(0,"#ffffff18");grad.addColorStop(.48,"#ffffff00");grad.addColorStop(1,"#00000025");ctx.fillStyle=grad;ctx.fillRect(px+4,py+4,bw-8,bh-8);
+  ctx.strokeStyle="#101b29";ctx.lineWidth=7;ctx.strokeRect(px+3,py+3,bw-6,bh-6);
+  ctx.strokeStyle="#ffffff38";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+9,py+8);ctx.lineTo(px+bw-12,py+8);ctx.stroke();
+  for(let n=0;n<34;n++){const nx=px+8+((n*47+x*19+y*13)%(bw-16)),ny=py+8+((n*31+x*11+y*23)%(bh-16));ctx.fillStyle=n%3?"#00000012":"#ffffff20";ctx.beginPath();ctx.arc(nx,ny,1+(n%3),0,Math.PI*2);ctx.fill();}
+ }
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.anisotropy=8;
+ return new THREE.MeshStandardMaterial({color:0xffffff,map:tex,bumpMap:tex,bumpScale:.14,roughness:.88});
 }
 function addBox(parent,x,y,z,w,h,d,material,rotation=0){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
@@ -193,7 +200,7 @@ function addBlossomTree(x,z,scale=1){
  }
  for(let k=0;k<7;k++){
   const a=k*Math.PI*2/7,r=(.8+(k%3)*.13)*scale;
-  const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.72+(k%2)*.12)*scale,1),k%3?pink:pale);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry((.72+(k%2)*.12)*scale,20,14),k%3?pink:pale);
   crown.position.set(x+Math.cos(a)*r,3.15*scale+(k%3)*.18*scale,z+Math.sin(a)*r);
   crown.castShadow=true;maze.add(crown);
  }
@@ -203,7 +210,7 @@ function addBlossomTree(x,z,scale=1){
 function addRockGarden(x,z){
  const rock=mat(0x65717a),moss=mat(0x718c68);
  for(let i=0;i<5;i++){
-  const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+(i%3)*.13,0),rock);
+  const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.35+(i%3)*.13,1),rock);
   r.position.set(x+(i-2)*.48,.22+(i%2)*.08,z+Math.sin(i*2)*.35);
   r.scale.y=.7;r.rotation.set(i*.3,i*.7,i*.2);r.castShadow=true;maze.add(r);
  }
@@ -277,7 +284,7 @@ function addTorii(x,z,exit){
 function makeKarateCarlinhos(){
  const g=new THREE.Group();
  const skin=mat(0xf2bd91),gi=mat(0xf5f2e9),giShade=mat(0xc8d1d8),pants=mat(0xe9edf0),belt=mat(0xf2c62e),hair=mat(0x211c22),band=mat(0x263e62),metal=mat(0xb9c9d5,.38,.55),shoe=mat(0x29354a),eye=mat(0x171b25);
- const torso=new THREE.Mesh(new THREE.CylinderGeometry(.36,.39,1.12,12),gi);torso.position.y=1.18;torso.castShadow=true;g.add(torso);
+ const torso=new THREE.Mesh(new THREE.CylinderGeometry(.36,.39,1.12,24,2),gi);torso.position.y=1.18;torso.castShadow=true;g.add(torso);
  const torsoTop=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),gi);torsoTop.position.y=1.74;g.add(torsoTop);
  const torsoBottom=new THREE.Mesh(new THREE.SphereGeometry(.36,12,8),gi);torsoBottom.position.y=.62;g.add(torsoBottom);
  const chest=new THREE.Mesh(new THREE.BoxGeometry(.62,.67,.16),gi);chest.position.set(0,1.22,-.29);chest.castShadow=true;g.add(chest);
@@ -287,12 +294,12 @@ function makeKarateCarlinhos(){
  addBox(g,0,.91,-.01,.78,.15,.57,belt);
  addBox(g,0,.91,-.34,.2,.2,.12,belt);
  addBox(g,.16,.72,-.03,.12,.42,.12,belt);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.32,18,14),skin);head.position.set(0,1.91,-.01);head.castShadow=true;g.add(head);
- const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.34,16,10),hair);hairCap.scale.set(1.08,.72,1.02);hairCap.position.set(0,2.12,.025);g.add(hairCap);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.32,32,24),skin);head.position.set(0,1.91,-.01);head.castShadow=true;g.add(head);
+ const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.34,28,18),hair);hairCap.scale.set(1.08,.72,1.02);hairCap.position.set(0,2.12,.025);g.add(hairCap);
  // Espigões de cabelo estilizados.
  for(let i=0;i<9;i++){
   const angle=(i/9)*Math.PI*2;
-  const spike=new THREE.Mesh(new THREE.ConeGeometry(.115,.42,7),hair);
+  const spike=new THREE.Mesh(new THREE.ConeGeometry(.115,.42,12),hair);
   spike.position.set(Math.cos(angle)*.23,2.29+((i%3)*.035),Math.sin(angle)*.22);
   spike.rotation.z=Math.cos(angle)*-.55;spike.rotation.x=Math.sin(angle)*.5;spike.castShadow=true;g.add(spike);
  }
@@ -308,12 +315,12 @@ function makeKarateCarlinhos(){
  // Braços articulados, mangas largas e mãos.
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.39,1.48,-.01);
-  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.5,10),gi);sleeve.position.set(side*.05,-.2,0);sleeve.rotation.z=side*-.18;arm.add(sleeve);
+  const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.5,18,2),gi);sleeve.position.set(side*.05,-.2,0);sleeve.rotation.z=side*-.18;arm.add(sleeve);
   const sleeveEnd=new THREE.Mesh(new THREE.SphereGeometry(.145,10,8),gi);sleeveEnd.position.set(side*.05,-.46,0);arm.add(sleeveEnd);
   const handMesh=new THREE.Mesh(new THREE.SphereGeometry(.115,10,8),skin);handMesh.position.set(side*.08,-.49,-.015);arm.add(handMesh);
   g.add(arm);limbs.push({obj:arm,type:"arm",phase:side<0?0:Math.PI});
   const leg=new THREE.Group();leg.position.set(side*.19,.73,0);
-  const trouser=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.56,10),pants);trouser.position.y=-.28;leg.add(trouser);
+  const trouser=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,.56,18,2),pants);trouser.position.y=-.28;leg.add(trouser);
   const trouserEnd=new THREE.Mesh(new THREE.SphereGeometry(.145,10,8),pants);trouserEnd.position.y=-.55;leg.add(trouserEnd);
   const foot=addBox(leg,0,-.55,-.045,.25,.15,.39,shoe);g.add(leg);limbs.push({obj:leg,type:"leg",phase:side<0?Math.PI:0});
  }
@@ -335,9 +342,10 @@ function buildMaze(){
  if(renderer){renderer.dispose();if(renderer.domElement.parentNode)renderer.domElement.parentNode.removeChild(renderer.domElement);}
  limbs=[];
  scene=new THREE.Scene();scene.background=new THREE.Color(0x111a25);scene.fog=new THREE.Fog(0x111a25,12,31);
- scene.add(new THREE.HemisphereLight(0x9aa9bd,0x101923,.52));
- const sun=new THREE.DirectionalLight(0xffd49a,.42);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
- const fill=new THREE.DirectionalLight(0x8fc7ff,.12);fill.position.set(10,9,-18);scene.add(fill);
+ scene.add(new THREE.HemisphereLight(0xb8c6d8,0x18202b,.72));
+ const sun=new THREE.DirectionalLight(0xffd8a2,.72);sun.position.set(-9,18,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-28;sun.shadow.camera.right=28;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-170;sun.shadow.bias=-.00035;scene.add(sun);
+ const fill=new THREE.DirectionalLight(0x9bbbe0,.2);fill.position.set(10,9,-18);scene.add(fill);
+ const rim=new THREE.DirectionalLight(0xffa65e,.22);rim.position.set(0,7,18);scene.add(rim);
  maze=new THREE.Group();scene.add(maze);
  addArenaDecoration();
  questions=levelQuestionSets[levelNumber].map(q=>({...q,correctSide:Math.random()<.5?"left":"right"}));
@@ -371,10 +379,11 @@ function buildMaze(){
  camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,65);
  camera.position.set(0,13.5,12);camera.lookAt(0,1,-3);
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.85));
  renderer.setSize(innerWidth,innerHeight);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
  $("game").insertBefore(renderer.domElement,$("topbar"));
  clock=new THREE.Clock();
 }
