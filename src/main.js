@@ -11,6 +11,22 @@ const finalNextButton = $("#final-next");
 const finalWord = $("#final-word");
 const finalMessage = $("#final-message");
 const quizBackground = $(".quiz-background");
+const kairoVideoScreen = $("#kairo-video-screen");
+const kairoVideo = $("#kairo-intro-video");
+const kairoVoiceLines = [
+  { at: 4, speaker: "ALUNO", text: "Olhem para o céu!" },
+  { at: 7, speaker: "CARLINHOS", text: "Aí vou eu!" },
+  { at: 10, speaker: "ALUNO", text: "Ai, as minhas costas!" },
+  { at: 12.6, speaker: "CARLINHOS", text: "Desculpa, o chão apareceu depressa." },
+  { at: 15.3, speaker: "ALUNO", text: "Vejo estrelas em ponto grande." },
+  { at: 18, speaker: "SENSEI KAIRO", text: "És tu o meu novo aprendiz?" },
+  { at: 21, speaker: "CARLINHOS", text: "A sério? Para mim?" },
+  { at: 23.3, speaker: "SENSEI KAIRO", text: "Veste lá isto e anda!" },
+  { at: 26, speaker: "CARLINHOS", text: "Espera, não me puxes assim!" },
+  { at: 29, speaker: "SENSEI KAIRO", text: "JÁ ESTÁS ATRASADO PARA A PRIMEIRA LIÇÃO!" },
+  { at: 33, speaker: "CARLINHOS", text: "Aterrei na arena grande!" }
+];
+let kairoVoicesPlayed = new Set();
 
 let currentLine = 0;
 let currentLineScene = 0;
@@ -186,6 +202,25 @@ function showLine() {
 
 function isLastLine() {
   return currentLine === scenes[currentLineScene].lines.length - 1;
+}
+
+function startKairoWorld() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  menu.classList.add("hidden");
+  levelsScreen.classList.add("hidden");
+  storyScreen.classList.add("hidden");
+  quizScreen.classList.add("hidden");
+  kairoVoicesPlayed = new Set();
+  kairoVideo.currentTime = 0;
+  kairoVideoScreen.style.display = "flex";
+  kairoVideoScreen.classList.remove("hidden");
+  const playback = kairoVideo.play();
+  if (playback && typeof playback.catch === "function") {
+    playback.catch(() => {
+      kairoVideo.controls = true;
+      kairoVideo.setAttribute("controls", "");
+    });
+  }
 }
 
 function startAdventure() {
@@ -468,6 +503,27 @@ $("#levels-back").addEventListener("click", () => {
   menu.classList.remove("hidden");
 });
 $("#buggy-world").addEventListener("click", startAdventure);
+$("#kairo-world").addEventListener("click", startKairoWorld);
+$("#kairo-video-back").addEventListener("click", () => {
+  kairoVideo.pause();
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  kairoVideoScreen.style.display = "none";
+  kairoVideoScreen.classList.add("hidden");
+  levelsScreen.classList.remove("hidden");
+});
+kairoVideo.addEventListener("timeupdate", () => {
+  const cue = kairoVoiceLines.find((line, index) => line.at <= kairoVideo.currentTime && !kairoVoicesPlayed.has(index));
+  if (!cue) return;
+  const index = kairoVoiceLines.indexOf(cue);
+  kairoVoicesPlayed.add(index);
+  speak(cue.text);
+});
+kairoVideo.addEventListener("ended", () => {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  kairoVideoScreen.style.display = "none";
+  kairoVideoScreen.classList.add("hidden");
+  levelsScreen.classList.remove("hidden");
+});
 nextButton.addEventListener("pointerup", (event) => { event.preventDefault(); advance(); });
 $("#replay-voice").addEventListener("click", () => {
   const line = scenes[currentLineScene].lines[currentLine];
